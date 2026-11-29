@@ -21,4 +21,4 @@ export type SupportMessage = {
   deliveredToAdminAt: number | null;
 };
 
-export type SupportQuery = {limit?: number; before?: number};
+export type SupportQuery = {limit?: number; before?: number; after?: number};

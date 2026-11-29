@@ -30,7 +30,7 @@ export async function fetchSupportMessages(q: SupportQuery = {}) {
   }
   return mapSupportMessages(
     await safeEnvelope(
-      community().get(`${base}/messages`, {...AUTH, query: {limit: q.limit, before: q.before}}),
+      community().get(`${base}/messages`, {...AUTH, query: {limit: q.limit, before: q.before, after: q.after}}),
     ),
   );
 }

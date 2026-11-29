@@ -24,6 +24,9 @@ import {storeRegistry} from '@shared/store';
 import {failureKey} from './communityErrorKeys';
 
 export const SUPPORT_PAGE_SIZE = 50;
+/** Rattrapage après coupure (rapport §8.6.6). */
+export const SUPPORT_CATCH_UP_PAGE_SIZE = 100;
+export const SUPPORT_CATCH_UP_MAX_PAGES = 20;
 
 export type SupportState = {
   status: 'loading' | 'ready' | 'error';
@@ -98,6 +101,39 @@ export const supportStore = {
       return;
     }
     store.setState(s => ({messages: mergeSupport(s.messages, res.items)}));
+  },
+
+  /** Réponse de l'équipe reçue en direct (`support.message`), dédoublonnée par `id`. */
+  receive(message: SupportMessage): boolean {
+    if (store.getState().status !== 'ready') {
+      return false;
+    }
+    store.setState(s => ({messages: mergeSupport(s.messages, [message])}));
+    return true;
+  },
+
+  /** Rattrapage après (re)connexion, comme pour les discussions (`after`, `hasMore`). */
+  async catchUp(): Promise<void> {
+    const start = store.getState();
+    if (start.status !== 'ready' || isRateLimited('community')) {
+      return;
+    }
+    if (start.messages.length === 0) {
+      await supportStore.poll();
+      return;
+    }
+    let after = start.messages[start.messages.length - 1].createdAt;
+    for (let page = 0; page < SUPPORT_CATCH_UP_MAX_PAGES; page += 1) {
+      const res = await fetchSupportMessages({limit: SUPPORT_CATCH_UP_PAGE_SIZE, after});
+      if (res.kind !== 'success') {
+        return;
+      }
+      store.setState(s => ({messages: mergeSupport(s.messages, res.items)}));
+      if (!res.hasMore || res.items.length === 0) {
+        return;
+      }
+      after = res.items[res.items.length - 1].createdAt;
+    }
   },
 
   async loadOlder(): Promise<void> {

@@ -45,7 +45,7 @@ export function sortSupport(items: SupportMessage[]): SupportMessage[] {
  */
 export function mapSupportMessages(
   env: EnvelopeResult,
-): CommunityResult<{items: SupportMessage[]}> {
+): CommunityResult<{items: SupportMessage[]; hasMore?: boolean}> {
   if (!env.success) {
     return failureFromEnvelope(env);
   }
@@ -55,6 +55,10 @@ export function mapSupportMessages(
   const items = env.data.items
     .map(mapSupportMessage)
     .filter((m): m is SupportMessage => m !== null);
+  // `hasMore` n'est présent que pour une lecture avec `after` (rapport 1.12.0).
+  if (typeof env.data.hasMore === 'boolean') {
+    return {kind: 'success', items: sortSupport(items), hasMore: env.data.hasMore};
+  }
   return {kind: 'success', items: sortSupport(items)};
 }
 

@@ -65,7 +65,7 @@ export async function fetchMessages(conversationId: string, q: MessagesQuery = {
     await safeEnvelope(
       community().get(`${base}/${encodeURIComponent(conversationId)}/messages`, {
         ...AUTH,
-        query: {limit: q.limit, before: q.before},
+        query: {limit: q.limit, before: q.before, after: q.after},
       }),
     ),
   );

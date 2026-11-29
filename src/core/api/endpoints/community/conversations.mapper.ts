@@ -74,9 +74,30 @@ export function sortMessages(list: ChatMessage[]): ChatMessage[] {
   );
 }
 
+/** Un message tel que `GET …/messages` ou l'événement `message.created` le donne. */
+export function mapChatMessage(raw: unknown): ChatMessage | null {
+  if (!isRecord(raw)) {
+    return null;
+  }
+  const id = str(raw.id);
+  const createdAt = num(raw.createdAt);
+  if (!id || createdAt === null) {
+    return null;
+  }
+  return {
+    id,
+    authorId: str(raw.authorId) ?? '',
+    author: mapPeer(raw.author, str(raw.authorId)),
+    kind: raw.type === 'file' ? 'file' : 'text',
+    body: str(raw.body) ?? '',
+    createdAt,
+  };
+}
+
+/** `hasMore` n'est présent que pour une lecture avec `after` (rapport 1.12.0). */
 export function mapMessages(
   env: EnvelopeResult,
-): CommunityResult<{items: ChatMessage[]}> {
+): CommunityResult<{items: ChatMessage[]; hasMore?: boolean}> {
   if (!env.success) {
     return failureFromEnvelope(env);
   }
@@ -85,22 +106,14 @@ export function mapMessages(
   }
   const items: ChatMessage[] = [];
   for (const raw of env.data.items) {
-    if (!isRecord(raw)) {
-      continue;
+    const message = mapChatMessage(raw);
+    if (message) {
+      items.push(message);
     }
-    const id = str(raw.id);
-    const createdAt = num(raw.createdAt);
-    if (!id || createdAt === null) {
-      continue;
-    }
-    items.push({
-      id,
-      authorId: str(raw.authorId) ?? '',
-      author: mapPeer(raw.author, str(raw.authorId)),
-      kind: raw.type === 'file' ? 'file' : 'text',
-      body: str(raw.body) ?? '',
-      createdAt,
-    });
+  }
+  const hasMore = typeof env.data.hasMore === 'boolean' ? env.data.hasMore : undefined;
+  if (hasMore !== undefined) {
+    return {kind: 'success', items: sortMessages(items), hasMore};
   }
   return {kind: 'success', items: sortMessages(items)};
 }

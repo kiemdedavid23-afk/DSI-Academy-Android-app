@@ -30,4 +30,5 @@ export type ChatMessage = {
   createdAt: number;
 };
 
-export type MessagesQuery = {limit?: number; before?: number};
+/** `before` (remonter) et `after` (rattrapage) s'excluent : les deux ensemble = `422`. */
+export type MessagesQuery = {limit?: number; before?: number; after?: number};

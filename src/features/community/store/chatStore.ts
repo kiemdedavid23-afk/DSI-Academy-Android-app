@@ -13,6 +13,9 @@ import {storeRegistry} from '@shared/store';
 import {failureKey} from './communityErrorKeys';
 
 export const CHAT_PAGE_SIZE = 50;
+/** Rattrapage après coupure (rapport §8.6.6) : pages de 100, au plus 20 pages. */
+export const CATCH_UP_PAGE_SIZE = 100;
+export const CATCH_UP_MAX_PAGES = 20;
 
 export type ChatState = {
   status: 'loading' | 'ready' | 'error' | 'denied';
@@ -69,9 +72,11 @@ export const chatStore = {
       });
       return;
     }
+    // Messages reçus en direct pendant la lecture : on part de l'état courant.
+    const latest = store.getState().chats[id];
     patch(id, {
       status: 'ready',
-      messages: mergeById(current?.messages ?? [], res.items),
+      messages: mergeById(latest?.messages ?? current?.messages ?? [], res.items),
       hasMore: res.items.length >= CHAT_PAGE_SIZE,
       errorKey: null,
     });
@@ -92,6 +97,52 @@ export const chatStore = {
       return;
     }
     patch(id, {messages: mergeById(latest.messages, res.items)});
+  },
+
+  /**
+   * Message reçu en direct (`message.created`). Ignoré si la conversation n'a
+   * pas été ouverte (la liste des conversations suffit). Dédoublonné par `id`.
+   * @returns vrai si le message a été rangé dans une conversation ouverte
+   */
+  receive(id: string, message: ChatMessage): boolean {
+    const current = store.getState().chats[id];
+    if (!current) {
+      return false;
+    }
+    patch(id, {messages: mergeById(current.messages, [message])});
+    return true;
+  },
+
+  /**
+   * Rattrapage après (re)connexion : relit les messages plus récents que le
+   * dernier connu (`after`), page après page tant que `hasMore`, puis fusionne
+   * par `id`. Les échecs sont silencieux : le prochain rattrapage reprendra.
+   */
+  async catchUp(id: string): Promise<void> {
+    const start = store.getState().chats[id];
+    if (!start || start.status !== 'ready' || isRateLimited('community')) {
+      return;
+    }
+    if (start.messages.length === 0) {
+      await chatStore.poll(id);
+      return;
+    }
+    let after = start.messages[start.messages.length - 1].createdAt;
+    for (let page = 0; page < CATCH_UP_MAX_PAGES; page += 1) {
+      const res = await fetchMessages(id, {limit: CATCH_UP_PAGE_SIZE, after});
+      if (res.kind !== 'success') {
+        return;
+      }
+      const latest = store.getState().chats[id];
+      if (!latest) {
+        return;
+      }
+      patch(id, {messages: mergeById(latest.messages, res.items)});
+      if (!res.hasMore || res.items.length === 0) {
+        return;
+      }
+      after = res.items[res.items.length - 1].createdAt;
+    }
   },
 
   async loadOlder(id: string): Promise<void> {
