@@ -1,2 +1,0 @@
-Supprimer : src/features/commerce/logic/visitTracker.ts
-Supprimer : src/features/commerce/logic/pickImage.ts
