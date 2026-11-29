@@ -8,6 +8,7 @@ import type {
 import {
   createRealtimeStore,
   LIST_RELOAD_MIN_INTERVAL_MS,
+  NOTIFICATIONS_RELOAD_MIN_INTERVAL_MS,
   SEEN_EVENTS_MAX,
   type CallEvent,
   type RealtimePorts,
@@ -98,16 +99,25 @@ function setup(over: Partial<RealtimePorts['lifecycle']> = {}, now = () => 1_000
     chat: {receive: jest.fn(() => true), catchUp: jest.fn(async () => undefined)},
     support: {receive: jest.fn(() => true), catchUp: jest.fn(async () => undefined)},
     conversations: {applyIncoming: jest.fn(() => true), reload: jest.fn()},
+    notifications: {
+      reload: jest.fn(async () => undefined),
+      markConversationRead: jest.fn(async () => undefined),
+      markSupportRead: jest.fn(async () => undefined),
+    },
     lifecycle: {
       isForeground: () => foreground,
       hasProof: () => proof,
       onForegroundChange: (l: () => void) => {
         fg.push(l);
-        return () => undefined;
+        return () => {
+          fg.splice(fg.indexOf(l), 1);
+        };
       },
       onSessionChange: (l: () => void) => {
         sess.push(l);
-        return () => undefined;
+        return () => {
+          sess.splice(sess.indexOf(l), 1);
+        };
       },
       ...over,
     },
@@ -328,5 +338,139 @@ describe('realtimeStore : cycle de vie', () => {
     expect(h.ports.chat.catchUp).not.toHaveBeenCalled();
     h.event(msgEvent('m1'));
     expect(h.ports.chat.receive).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('realtimeStore : notifications (compteur de non lus)', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2026-11-29T10:00:00Z'));
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  const supportEvent = (id: string): RealtimeEvent => ({
+    type: 'support.message',
+    id,
+    at: 5,
+    data: {message: {id, official: true, displayName: 'Support DSI', type: 'text', body: 'Salut', createdAt: 5}},
+  });
+
+  it('un message relit les notifications ; une discussion non affichée n\'est pas marquée lue', async () => {
+    const h = setup({}, () => Date.now());
+    h.event(msgEvent('m1'));
+    await jest.advanceTimersByTimeAsync(0);
+    expect(h.ports.notifications.reload).toHaveBeenCalledTimes(1);
+    expect(h.ports.notifications.markConversationRead).not.toHaveBeenCalled();
+  });
+
+  it('discussion affichée : relecture puis marquée lue', async () => {
+    const h = setup({}, () => Date.now());
+    h.store.setActiveChat('cv_1');
+    h.event(msgEvent('m1'));
+    await jest.advanceTimersByTimeAsync(0);
+    expect(h.ports.notifications.reload).toHaveBeenCalledTimes(1);
+    expect(h.ports.notifications.markConversationRead).toHaveBeenCalledWith('cv_1');
+  });
+
+  it('autre discussion que celle affichée : pas marquée lue', async () => {
+    const h = setup({}, () => Date.now());
+    h.store.setActiveChat('cv_1');
+    h.event(msgEvent('m1', 'cv_2'));
+    await jest.advanceTimersByTimeAsync(0);
+    expect(h.ports.notifications.markConversationRead).not.toHaveBeenCalled();
+  });
+
+  it('Support affiché : réponse de l\'équipe marquée lue', async () => {
+    const h = setup({}, () => Date.now());
+    h.store.setSupportOpen(true);
+    h.event(supportEvent('s1'));
+    await jest.advanceTimersByTimeAsync(0);
+    expect(h.ports.notifications.markSupportRead).toHaveBeenCalledTimes(1);
+  });
+
+  it('Support fermé : seulement relu', async () => {
+    const h = setup({}, () => Date.now());
+    h.event(supportEvent('s1'));
+    await jest.advanceTimersByTimeAsync(0);
+    expect(h.ports.notifications.reload).toHaveBeenCalledTimes(1);
+    expect(h.ports.notifications.markSupportRead).not.toHaveBeenCalled();
+  });
+
+  it('rafale : au plus une relecture toutes les 5 s, la dernière toujours faite et les messages affichés marqués lus', async () => {
+    const h = setup({}, () => Date.now());
+    h.store.setActiveChat('cv_1');
+    h.event(msgEvent('m1'));
+    await jest.advanceTimersByTimeAsync(0);
+    h.event(msgEvent('m2'));
+    h.event(msgEvent('m3'));
+    await jest.advanceTimersByTimeAsync(NOTIFICATIONS_RELOAD_MIN_INTERVAL_MS - 1);
+    expect(h.ports.notifications.reload).toHaveBeenCalledTimes(1);
+    await jest.advanceTimersByTimeAsync(1);
+    expect(h.ports.notifications.reload).toHaveBeenCalledTimes(2);
+    expect(h.ports.notifications.markConversationRead).toHaveBeenCalledTimes(2);
+  });
+
+  it('une relecture qui échoue ne casse rien', async () => {
+    const h = setup({}, () => Date.now());
+    h.ports.notifications.reload.mockImplementation(async () => {
+      throw new Error('réseau');
+    });
+    h.event(msgEvent('m1'));
+    await jest.advanceTimersByTimeAsync(0);
+    h.event(msgEvent('m2'));
+    await jest.advanceTimersByTimeAsync(NOTIFICATIONS_RELOAD_MIN_INTERVAL_MS);
+    expect(h.ports.notifications.reload).toHaveBeenCalledTimes(2);
+  });
+
+  it('à l\'ouverture : notifications relues', async () => {
+    const h = setup({}, () => Date.now());
+    h.open();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(h.ports.notifications.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('reset annule une relecture en attente', async () => {
+    const h = setup({}, () => Date.now());
+    h.event(msgEvent('m1'));
+    await jest.advanceTimersByTimeAsync(0);
+    h.event(msgEvent('m2')); // en attente (5 s)
+    h.store.reset();
+    await jest.advanceTimersByTimeAsync(10_000);
+    expect(h.ports.notifications.reload).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('realtimeStore : ensureLifecycle et discussion active', () => {
+  it('ensureLifecycle : branché une seule fois, rebranchable après reset', () => {
+    const h = setup();
+    h.store.ensureLifecycle();
+    h.store.ensureLifecycle();
+    expect(h.client.start).toHaveBeenCalledTimes(1);
+    h.store.reset();
+    h.store.ensureLifecycle();
+    expect(h.client.start).toHaveBeenCalledTimes(2);
+  });
+
+  it('reset : plus de reprise automatique tant que la Communauté n\'est pas rouverte', () => {
+    const h = setup();
+    h.store.ensureLifecycle();
+    h.store.reset();
+    h.client.start.mockClear();
+    h.setForeground(true);
+    h.setProof(true);
+    expect(h.client.start).not.toHaveBeenCalled();
+  });
+
+  it('releaseActiveChat : ne vide que la discussion encore affichée', () => {
+    const h = setup();
+    h.store.setActiveChat('cv_B'); // la nouvelle discussion s'affiche avant que l'ancienne se ferme
+    h.store.releaseActiveChat('cv_A');
+    h.open();
+    expect(h.ports.chat.catchUp).toHaveBeenCalledWith('cv_B');
+    h.store.releaseActiveChat('cv_B');
+    h.open();
+    expect(h.ports.chat.catchUp).toHaveBeenCalledTimes(1);
   });
 });

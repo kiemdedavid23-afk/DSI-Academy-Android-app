@@ -1,7 +1,6 @@
 /**
  * Discussions (reprend site : CommunityChatsPage.jsx) : recherche locale,
- * filtres Toutes / Privées / Groupes, relecture toutes les 15 s tant que
- * l'écran est au premier plan. Les espaces rejoints apparaissent (filtre
+ * filtres Toutes / Privées / Groupes, mise à jour en direct (WebSocket). Les espaces rejoints apparaissent (filtre
  * Espaces) ; le Support s'ajoute au lot C6.
  */
 
@@ -14,12 +13,12 @@ import {communityErrorKey, initialsOf} from '@shared/community';
 import {refreshAfterImageError} from '@shared/store';
 import {CommunityGate} from '../components/CommunityGate';
 import {formatListTime} from '../format';
-import {useVisiblePolling} from '../hooks/useVisiblePolling';
+import {useCommunityRealtime} from '../hooks/useCommunityRealtime';
+import {useForegroundFallbackRefresh} from '../hooks/useForegroundFallbackRefresh';
 import {conversationsStore, refreshConversations} from '../store/conversationsStore';
 
 type Filter = 'all' | 'direct' | 'group' | 'space';
 const FILTERS: Filter[] = ['all', 'direct', 'group', 'space'];
-const POLL_MS = 15_000;
 
 type Props = {
   onOpenChat: (id: string, title: string, type: 'direct' | 'group' | 'space') => void;
@@ -48,7 +47,9 @@ export function CommunityChatsScreen({
   useEffect(() => {
     void conversationsStore.load({force: true});
   }, []);
-  useVisiblePolling(refreshConversations, POLL_MS);
+  // Mise à jour en direct (aperçus, nouvelles conversations) ; repli sans boucle.
+  useCommunityRealtime();
+  useForegroundFallbackRefresh(refreshConversations);
 
   // Le Support (type `official`) arrive avec le lot C6.
   const items = useMemo(

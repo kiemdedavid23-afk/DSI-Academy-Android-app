@@ -1,7 +1,7 @@
 /**
  * Support DSI (reprend site : CommunitySupportPage.jsx). Fil unique avec
- * l'équipe : messages du plus ancien au plus récent, relecture toutes les 10 s
- * au premier plan, 4 000 caractères au plus. L'envoi passe par
+ * l'équipe : messages du plus ancien au plus récent, réponses reçues en direct
+ * (WebSocket), 4 000 caractères au plus. L'envoi passe par
  * POST /support/messages avec un `messageId` : un texte renvoyé après un échec
  * ne crée jamais de doublon. Pas de pièces jointes.
  */
@@ -20,11 +20,11 @@ import {Button, ErrorState, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {CommunityGate} from '../components/CommunityGate';
 import {formatClock} from '../format';
-import {useVisiblePolling} from '../hooks/useVisiblePolling';
+import {useCommunityRealtime} from '../hooks/useCommunityRealtime';
+import {useForegroundFallbackRefresh} from '../hooks/useForegroundFallbackRefresh';
 import {markSupportRead} from '../store/communityNotificationsStore';
 import {supportStore} from '../store/supportStore';
 
-const POLL_MS = 10_000;
 const MAX_LENGTH = 4000;
 const COUNTER_FROM = 3500;
 
@@ -45,7 +45,9 @@ export function CommunitySupportScreen({onOpenProfile, onOpenSubscription}: Prop
   useEffect(() => {
     void supportStore.open();
   }, []);
-  useVisiblePolling(() => void supportStore.poll(), POLL_MS, chat.status === 'ready');
+  // Réponses de l'équipe en direct ; le fil est rattrapé à chaque (ré)ouverture.
+  useCommunityRealtime({support: true});
+  useForegroundFallbackRefresh(() => void supportStore.poll(), chat.status === 'ready');
   // Les réponses de l'équipe sont lues dès que le fil est ouvert.
   useEffect(() => {
     if (chat.status === 'ready') {

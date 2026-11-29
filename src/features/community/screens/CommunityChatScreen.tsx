@@ -1,6 +1,6 @@
 /**
  * Discussion (reprend site : CommunityChatPage.jsx). Messages du plus ancien au
- * plus récent, relecture toutes les 5 s au premier plan, saisie de 4 000
+ * plus récent, messages reçus en direct (WebSocket), saisie de 4 000
  * caractères au plus. Pas de pièces jointes (Service Fichiers non livré) : un
  * message qui n'en contient qu'une s'affiche comme tel.
  */
@@ -20,11 +20,11 @@ import {useTranslation} from '@shared/i18n';
 import {communityMeStore} from '@shared/store';
 import {CommunityGate} from '../components/CommunityGate';
 import {formatClock} from '../format';
-import {useVisiblePolling} from '../hooks/useVisiblePolling';
+import {useCommunityRealtime} from '../hooks/useCommunityRealtime';
+import {useForegroundFallbackRefresh} from '../hooks/useForegroundFallbackRefresh';
 import {chatStore} from '../store/chatStore';
 import {markConversationRead} from '../store/communityNotificationsStore';
 
-const POLL_MS = 5000;
 const MAX_LENGTH = 4000;
 const COUNTER_FROM = 3500;
 
@@ -57,7 +57,9 @@ export function CommunityChatScreen({
   useEffect(() => {
     void chatStore.open(conversationId);
   }, [conversationId]);
-  useVisiblePolling(() => void chatStore.poll(conversationId), POLL_MS, chat?.status === 'ready');
+  // Messages en direct ; la discussion affichée est rattrapée à chaque (ré)ouverture.
+  useCommunityRealtime({chatId: conversationId});
+  useForegroundFallbackRefresh(() => void chatStore.poll(conversationId), chat?.status === 'ready');
   // Les notifications de cette discussion passent en « lues » à l'ouverture.
   useEffect(() => {
     if (chat?.status === 'ready') {

@@ -22,7 +22,7 @@ export const conversationsStore = createResourceStore<ConversationSummary[]>({
 
 storeRegistry.register(conversationsStore);
 
-/** Relecture périodique : en pause tant que le Worker limite le débit. */
+/** Relecture (repli quand le direct est indisponible) : en pause tant que le Worker limite le débit. */
 export function refreshConversations(): void {
   if (isRateLimited('community')) {
     return;

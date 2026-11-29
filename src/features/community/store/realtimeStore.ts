@@ -21,6 +21,7 @@ import type {SupportMessage} from '@core/api/endpoints/community/support.types';
 import {resolveRealtimeUrl} from '@core/config/serviceRegistry';
 import {
   createRealtimeClient,
+  isRateLimited,
   probeRealtimeAccess,
   REALTIME_PATH,
   type RealtimeClient,
@@ -31,11 +32,22 @@ import {
 import {sessionStore} from '@core/session';
 import {storeRegistry} from '@shared/store';
 import {chatStore} from './chatStore';
+import {
+  communityNotificationsStore,
+  markConversationRead,
+  markSupportRead,
+} from './communityNotificationsStore';
 import {applyIncomingMessage, conversationsStore} from './conversationsStore';
 import {supportStore} from './supportStore';
 
 /** Au plus une relecture de la liste des conversations toutes les 5 s sur événement. */
 export const LIST_RELOAD_MIN_INTERVAL_MS = 5_000;
+/**
+ * Le Worker crée une ligne de notification par message : la relire donne le
+ * compteur de non lus. Au plus une relecture toutes les 5 s (la dernière est
+ * toujours faite, avec un léger retard).
+ */
+export const NOTIFICATIONS_RELOAD_MIN_INTERVAL_MS = 5_000;
 /** Mémoire des derniers événements, pour le dédoublonnage. */
 export const SEEN_EVENTS_MAX = 500;
 
@@ -64,6 +76,11 @@ export type RealtimePorts = {
     applyIncoming: (conversationId: string, message: ChatMessage) => boolean;
     reload: () => void;
   };
+  notifications: {
+    reload: () => Promise<void>;
+    markConversationRead: (conversationId: string) => Promise<void>;
+    markSupportRead: () => Promise<void>;
+  };
   lifecycle: {
     isForeground: () => boolean;
     hasProof: () => boolean;
@@ -88,6 +105,11 @@ export function createRealtimeStore(client: RealtimeClient, ports: RealtimePorts
   let activeChatId: string | null = null;
   let supportOpen = false;
   let lastListReloadAt = -Infinity;
+  let lastNotificationsAt = -Infinity;
+  let notificationsTimer: ReturnType<typeof setTimeout> | null = null;
+  let markChatPending = false;
+  let markSupportPending = false;
+  let unbindLifecycle: (() => void) | null = null;
   const seen = new Set<string>();
   const callListeners = new Set<(event: CallEvent) => void>();
   const resyncListeners = new Set<() => void>();
@@ -116,6 +138,41 @@ export function createRealtimeStore(client: RealtimeClient, ports: RealtimePorts
     ports.conversations.reload();
   }
 
+  /**
+   * Relit les notifications (compteur de non lus). Ce qui arrive dans la
+   * discussion ou le Support actuellement affiché est aussitôt marqué lu :
+   * le membre le voit déjà.
+   */
+  function scheduleNotificationsRefresh(markChat: boolean, markSupport: boolean) {
+    markChatPending = markChatPending || markChat;
+    markSupportPending = markSupportPending || markSupport;
+    if (notificationsTimer) {
+      return;
+    }
+    const wait = Math.max(0, lastNotificationsAt + NOTIFICATIONS_RELOAD_MIN_INTERVAL_MS - now());
+    notificationsTimer = setTimeout(() => {
+      notificationsTimer = null;
+      lastNotificationsAt = now();
+      const chatId = markChatPending ? activeChatId : null;
+      const support = markSupportPending && supportOpen;
+      markChatPending = false;
+      markSupportPending = false;
+      void (async () => {
+        try {
+          await ports.notifications.reload();
+          if (chatId) {
+            await ports.notifications.markConversationRead(chatId);
+          }
+          if (support) {
+            await ports.notifications.markSupportRead();
+          }
+        } catch {
+          // silencieux : la prochaine relecture reprendra
+        }
+      })();
+    }, wait);
+  }
+
   function onMessageCreated(event: RealtimeEvent) {
     const conversationId =
       typeof event.data.conversationId === 'string' ? event.data.conversationId : null;
@@ -128,12 +185,14 @@ export function createRealtimeStore(client: RealtimeClient, ports: RealtimePorts
       // Conversation inconnue de la liste (nouvelle) ou liste non chargée.
       reloadListThrottled();
     }
+    scheduleNotificationsRefresh(conversationId === activeChatId, false);
   }
 
   function onSupportMessage(event: RealtimeEvent) {
     const message = isRecord(event.data) ? mapSupportMessage(event.data.message) : null;
     if (message) {
       ports.support.receive(message);
+      scheduleNotificationsRefresh(false, supportOpen);
     }
   }
 
@@ -169,6 +228,7 @@ export function createRealtimeStore(client: RealtimeClient, ports: RealtimePorts
     if (supportOpen) {
       void ports.support.catchUp();
     }
+    scheduleNotificationsRefresh(activeChatId !== null, supportOpen);
     resyncListeners.forEach(l => {
       try {
         l();
@@ -203,7 +263,23 @@ export function createRealtimeStore(client: RealtimeClient, ports: RealtimePorts
     }
   }
 
-  return {
+  /**
+   * Garde la connexion en phase avec l'app : ouverte au premier plan avec une
+   * session, fermée en arrière-plan (le push prend le relais) et à la
+   * déconnexion. À appeler une fois ; renvoie la fonction d'arrêt.
+   */
+  function bindLifecycle(): () => void {
+    const offForeground = ports.lifecycle.onForegroundChange(sync);
+    const offSession = ports.lifecycle.onSessionChange(sync);
+    sync();
+    return () => {
+      offForeground();
+      offSession();
+      client.stop();
+    };
+  }
+
+  const realtimeApi = {
     getState: () => state.getState(),
     subscribe: (listener: () => void) => state.subscribe(listener),
 
@@ -211,25 +287,28 @@ export function createRealtimeStore(client: RealtimeClient, ports: RealtimePorts
     start: sync,
     stop: () => client.stop(),
 
+    bindLifecycle,
+
     /**
-     * Garde la connexion en phase avec l'app : ouverte au premier plan avec une
-     * session, fermée en arrière-plan (le push prend le relais) et à la
-     * déconnexion. À appeler une fois ; renvoie la fonction d'arrêt.
+     * Branche le cycle de vie une seule fois par session (appel répété sans
+     * effet). La connexion reste ouverte tant que l'app est au premier plan,
+     * y compris hors de la Communauté (sinon plus de push ni de direct).
      */
-    bindLifecycle(): () => void {
-      const offForeground = ports.lifecycle.onForegroundChange(sync);
-      const offSession = ports.lifecycle.onSessionChange(sync);
-      sync();
-      return () => {
-        offForeground();
-        offSession();
-        client.stop();
-      };
+    ensureLifecycle(): void {
+      if (!unbindLifecycle) {
+        unbindLifecycle = bindLifecycle();
+      }
     },
 
     /** Discussion actuellement affichée (rattrapée à chaque ouverture), `null` à la fermeture. */
     setActiveChat(conversationId: string | null) {
       activeChatId = conversationId;
+    },
+    /** Quitte la discussion `conversationId` ; sans effet si une autre est déjà affichée. */
+    releaseActiveChat(conversationId: string) {
+      if (activeChatId === conversationId) {
+        activeChatId = null;
+      }
     },
     /** Écran Support affiché ou non. */
     setSupportOpen(open: boolean) {
@@ -252,13 +331,23 @@ export function createRealtimeStore(client: RealtimeClient, ports: RealtimePorts
     },
 
     reset() {
+      unbindLifecycle?.();
+      unbindLifecycle = null;
       client.stop();
       activeChatId = null;
       supportOpen = false;
       seen.clear();
       lastListReloadAt = -Infinity;
+      lastNotificationsAt = -Infinity;
+      if (notificationsTimer) {
+        clearTimeout(notificationsTimer);
+        notificationsTimer = null;
+      }
+      markChatPending = false;
+      markSupportPending = false;
     },
   };
+  return realtimeApi;
 }
 
 // --- Instance de l'application ---------------------------------------------
@@ -302,6 +391,15 @@ export const realtimeStore = createRealtimeStore(client, {
       return () => sub.remove();
     },
     onSessionChange: listener => sessionStore.subscribe(listener),
+  },
+  notifications: {
+    reload: async () => {
+      if (!isRateLimited('community')) {
+        await communityNotificationsStore.load({force: true});
+      }
+    },
+    markConversationRead,
+    markSupportRead,
   },
 });
 

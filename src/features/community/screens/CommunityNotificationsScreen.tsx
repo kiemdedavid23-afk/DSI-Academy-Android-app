@@ -1,7 +1,7 @@
 /**
  * Notifications (reprend site : CommunityNotificationsPage.jsx). Chaque ligne
- * mène à la discussion ou au Support et passe en « lue ». Relecture toutes les
- * 30 s au premier plan, ou en tirant vers le bas. Les appels entrants relèvent
+ * mène à la discussion ou au Support et passe en « lue ». Relue en direct à
+ * chaque message, ou en tirant vers le bas. Les appels entrants relèvent
  * du lot C7 : la ligne s'affiche, sans destination.
  */
 
@@ -12,7 +12,8 @@ import {Button, EmptyState, ErrorState, Text, useTheme} from '@shared/designsyst
 import {useTranslation} from '@shared/i18n';
 import {CommunityGate} from '../components/CommunityGate';
 import {formatListTime} from '../format';
-import {useVisiblePolling} from '../hooks/useVisiblePolling';
+import {useCommunityRealtime} from '../hooks/useCommunityRealtime';
+import {useForegroundFallbackRefresh} from '../hooks/useForegroundFallbackRefresh';
 import {conversationsStore} from '../store/conversationsStore';
 import {
   communityNotificationsStore,
@@ -21,7 +22,6 @@ import {
   unreadOf,
 } from '../store/communityNotificationsStore';
 
-const POLL_MS = 30_000;
 
 type Props = {
   onOpenChat: (id: string, title: string, type: 'direct' | 'group' | 'space') => void;
@@ -48,7 +48,10 @@ export function CommunityNotificationsScreen({
     // Titre et type de la discussion : repris de la liste des discussions.
     void conversationsStore.load();
   }, []);
-  useVisiblePolling(refreshNotifications, POLL_MS);
+  // Relue à chaque message reçu en direct ; sinon à l'ouverture, au retour au premier plan
+  // (repli) ou en tirant vers le bas.
+  useCommunityRealtime();
+  useForegroundFallbackRefresh(refreshNotifications);
 
   const unread = unreadOf(state.data);
 

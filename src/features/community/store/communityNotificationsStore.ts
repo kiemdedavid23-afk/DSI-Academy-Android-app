@@ -34,9 +34,10 @@ export function unreadOf(items: CommunityNotification[] | null): CommunityNotifi
 }
 
 /**
- * Relecture périodique (30 s au premier plan, fixée par l'écran). Pas de
- * relecture en pause de débit, ni tant que l'accès est refusé (abonnement,
- * profil) : sinon on répéterait un refus.
+ * Relecture à la demande : à chaque message reçu en direct, au retour au
+ * premier plan sans direct, en tirant vers le bas. Pas de relecture en pause
+ * de débit, ni tant que l'accès est refusé (abonnement, profil) : sinon on
+ * répéterait un refus.
  */
 export function refreshNotifications(): void {
   const state = communityNotificationsStore.getState();

@@ -9,15 +9,14 @@ import {Pressable, ScrollView, View} from 'react-native';
 import {Icon, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {CommunityGate} from '../components/CommunityGate';
-import {useVisiblePolling} from '../hooks/useVisiblePolling';
+import {useCommunityRealtime} from '../hooks/useCommunityRealtime';
+import {useForegroundFallbackRefresh} from '../hooks/useForegroundFallbackRefresh';
 import {
   communityNotificationsStore,
   refreshNotifications,
   unreadOf,
 } from '../store/communityNotificationsStore';
 import {contactsStore} from '../store/contactsStore';
-
-const NOTIFICATIONS_POLL_MS = 30_000;
 
 type Props = {
   onOpenChats: () => void;
@@ -107,8 +106,10 @@ export function CommunityHomeScreen({
     void contactsStore.load();
     void communityNotificationsStore.load();
   }, []);
-  // Le Worker n'a pas de compteur de non lus : relecture lente au premier plan.
-  useVisiblePolling(refreshNotifications, NOTIFICATIONS_POLL_MS);
+  // Le compteur de non lus est relu à chaque message reçu en direct ; sans direct,
+  // une seule relecture au retour au premier plan (jamais de boucle).
+  useCommunityRealtime();
+  useForegroundFallbackRefresh(refreshNotifications);
 
   return (
     <CommunityGate onOpenProfile={onOpenProfile} onOpenSubscription={onOpenSubscription}>
