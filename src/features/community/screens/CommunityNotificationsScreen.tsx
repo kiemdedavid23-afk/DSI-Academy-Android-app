@@ -7,7 +7,7 @@
 
 import React, {useEffect, useSyncExternalStore} from 'react';
 import {ActivityIndicator, Pressable, RefreshControl, ScrollView, View} from 'react-native';
-import type {CommunityNotification} from '@core/api/endpoints/community/notifications.types';
+import type {CommunityNotification} from '../store/communityTypes';
 import {Button, EmptyState, ErrorState, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {CommunityGate} from '../components/CommunityGate';

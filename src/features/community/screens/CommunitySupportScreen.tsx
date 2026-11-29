@@ -15,7 +15,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import type {SupportMessage} from '@core/api/endpoints/community/support.types';
+import type {SupportMessage} from '../store/communityTypes';
 import {Button, ErrorState, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {CommunityGate} from '../components/CommunityGate';
@@ -147,7 +147,7 @@ export function CommunitySupportScreen({onOpenProfile, onOpenSubscription}: Prop
                     />
                   )}
                 </View>
-              ) : null
+              ) : undefined
             }
             testID="community-support-list"
           />

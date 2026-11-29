@@ -7,7 +7,7 @@
 
 import React, {useEffect, useMemo, useState, useSyncExternalStore} from 'react';
 import {ActivityIndicator, Pressable, ScrollView, View} from 'react-native';
-import type {ConversationSummary} from '@core/api/endpoints/community/conversations.types';
+import type {ConversationSummary} from '../store/communityTypes';
 import {Button, EmptyState, ErrorState, MemberAvatar, Text, TextField, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {communityErrorKey, initialsOf} from '@shared/community';

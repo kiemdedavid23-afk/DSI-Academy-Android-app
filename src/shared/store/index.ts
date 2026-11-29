@@ -34,6 +34,7 @@ export {getDisplayPricing} from './pricing';
 export type {DisplayPricing} from './pricing';
 
 export {communityMeStore} from './communityMeStore';
+export type {CommunityProfile} from '@core/api/endpoints/community/me.types';
 export {
   createProfile as createCommunityProfileAction,
   saveProfile as saveCommunityProfileAction,

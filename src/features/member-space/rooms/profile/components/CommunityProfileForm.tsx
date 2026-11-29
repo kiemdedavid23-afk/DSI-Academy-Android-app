@@ -6,7 +6,6 @@
 
 import React, {useState} from 'react';
 import {Pressable, Switch, View} from 'react-native';
-import type {CommunityProfile} from '@core/api/endpoints/community/me.types';
 import {Button, Text, TextField, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {
@@ -19,6 +18,7 @@ import {
 import {
   createCommunityProfileAction,
   saveCommunityProfileAction,
+  type CommunityProfile,
 } from '@shared/store';
 
 type Props = {

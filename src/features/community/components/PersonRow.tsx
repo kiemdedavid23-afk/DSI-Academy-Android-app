@@ -1,6 +1,6 @@
 import React from 'react';
 import {Pressable, View} from 'react-native';
-import type {CommunityPeer} from '@core/api/endpoints/community/common.types';
+import type {CommunityPeer} from '../store/communityTypes';
 import {MemberAvatar, Text, useTheme} from '@shared/designsystem';
 import {initialsOf} from '@shared/community';
 import {refreshAfterImageError} from '@shared/store';

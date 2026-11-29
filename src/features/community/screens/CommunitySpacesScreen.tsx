@@ -6,7 +6,7 @@
 
 import React, {useEffect, useState, useSyncExternalStore} from 'react';
 import {ActivityIndicator, ImageBackground, Pressable, ScrollView, View} from 'react-native';
-import type {SpaceSummary} from '@core/api/endpoints/community/spaces.types';
+import type {SpaceSummary} from '../store/communityTypes';
 import {Button, EmptyState, ErrorState, Scrim, Text, TextField, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {communityMeStore} from '@shared/store';

@@ -12,7 +12,7 @@ import {
   type CommunitySettings,
   type PrefsKey,
   type PrivacyKey,
-} from '@core/api/endpoints/community/settings.types';
+} from '../store/communityTypes';
 import {Button, ErrorState, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {CommunityGate} from '../components/CommunityGate';

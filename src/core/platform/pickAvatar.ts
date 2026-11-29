@@ -14,7 +14,7 @@ import type {AvatarFile} from '@core/api/endpoints/community/profile.types';
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 export const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const AVATAR_MAX_SIDE = 512;
-const AVATAR_QUALITY: PhotoQuality = 0.85;
+const AVATAR_QUALITY: PhotoQuality = 0.8;
 
 export type PickAvatarResult =
   | {kind: 'picked'; file: AvatarFile}

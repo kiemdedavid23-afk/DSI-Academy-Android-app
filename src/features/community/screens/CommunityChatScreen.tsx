@@ -14,7 +14,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import type {ChatMessage} from '@core/api/endpoints/community/conversations.types';
+import type {ChatMessage} from '../store/communityTypes';
 import {Button, EmptyState, ErrorState, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {communityMeStore} from '@shared/store';
@@ -166,7 +166,7 @@ export function CommunityChatScreen({
                     />
                   )}
                 </View>
-              ) : null
+              ) : undefined
             }
             testID="community-chat-list"
           />
