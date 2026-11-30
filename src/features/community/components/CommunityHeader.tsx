@@ -30,6 +30,7 @@ export type CommunityTarget =
   | 'support'
   | 'activity'
   | 'settings'
+  | 'chatTheme'
   | 'profile';
 
 const TABS: CommunityTab[] = ['chats', 'spaces', 'contacts'];
@@ -117,6 +118,7 @@ export function CommunityHeader({variant, active, onNavigate}: Props) {
     {id: 'notifications', label: t('communityApp.menu.notifications'), icon: 'BellIcon' as const, onPress: go('notifications')},
     {id: 'support', label: t('communityApp.menu.support'), icon: 'HelpIcon' as const, onPress: go('support')},
     {id: 'activity', label: t('communityApp.titles.activity'), icon: 'ActivityIcon' as const, onPress: go('activity')},
+    {id: 'chatTheme', label: t('communityApp.titles.chatTheme'), icon: 'MoonIcon' as const, onPress: go('chatTheme')},
     {id: 'settings', label: t('communityApp.titles.settings'), icon: 'SettingsIcon' as const, onPress: go('settings')},
     {id: 'profile', label: t('communityApp.menu.profile'), icon: 'UserIcon' as const, onPress: go('profile')},
   ];

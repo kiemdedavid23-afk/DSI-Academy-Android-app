@@ -6,10 +6,12 @@
 
 import React, {useEffect, useState, useSyncExternalStore} from 'react';
 import {ActivityIndicator, ImageBackground, ScrollView, View} from 'react-native';
-import {Button, EmptyState, ErrorState, Scrim, Text, useTheme} from '@shared/designsystem';
+import {Scrim, Text, useTheme, withAlpha} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {communityMeStore} from '@shared/store';
+import {CommunityButton} from '../components/CommunityButton';
 import {CommunityGate} from '../components/CommunityGate';
+import {CommunityState} from '../components/CommunityState';
 import {spaceImageFor} from '../spaceImages';
 import {joinSpaceAction, leaveSpaceAction} from '../store/spaceActions';
 import {spaceStore} from '../store/spaceStore';
@@ -56,20 +58,22 @@ export function CommunitySpaceScreen({
     }
     if (entry.status === 'notFound') {
       return (
-        <EmptyState message={t('communityApp.spaces.notFound')} testID="community-space-notfound" />
+        <CommunityState title={t('communityApp.spaces.notFound')} testID="community-space-notfound" />
       );
     }
     if (entry.status === 'private') {
       return (
-        <EmptyState message={t('communityApp.spaces.private')} testID="community-space-private" />
+        <CommunityState title={t('communityApp.spaces.private')} testID="community-space-private" />
       );
     }
     if (entry.status === 'error' || !entry.space) {
       return (
-        <ErrorState
+        <CommunityState
+          alert
+          title={t('communityApp.errors.title')}
           message={t(entry.errorKey ?? 'communityApp.errors.generic')}
-          retryLabel={t('common.retry')}
-          onRetry={() => void spaceStore.open(spaceId)}
+          actionLabel={t('common.retry')}
+          onAction={() => void spaceStore.open(spaceId)}
           testID="community-space-error"
         />
       );
@@ -100,20 +104,37 @@ export function CommunitySpaceScreen({
       <View style={{gap: spacing.md}}>
         <ImageBackground
           source={spaceImageFor(space.id)}
-          style={{borderRadius: radii.md, overflow: 'hidden', backgroundColor: colors.bgSurfaceAlt}}>
+          style={{
+            minHeight: 190,
+            justifyContent: 'flex-end',
+            borderRadius: 20,
+            overflow: 'hidden',
+            borderWidth: 1,
+            borderColor: colors.goldBorder,
+            backgroundColor: colors.bgDarkPremium,
+          }}>
           <Scrim from={0.2} to={0.92} />
-          <View style={{padding: spacing.lg, paddingTop: spacing.xxl, gap: spacing.xs}}>
+          <View style={{padding: spacing.lg, gap: spacing.xs}}>
             {mine ? (
-              <Text style={{fontSize: 12.5, fontWeight: '700', color: colors.textOnPrimary}}>
-                {t('communityApp.spaces.youOwn')}
-              </Text>
+              <View
+                style={{
+                  alignSelf: 'flex-start',
+                  paddingHorizontal: spacing.md,
+                  paddingVertical: spacing.xs,
+                  borderRadius: radii.pill,
+                  borderWidth: 1,
+                  borderColor: colors.goldBorder,
+                  backgroundColor: withAlpha(colors.bgDarkPremium, 0.6),
+                }}>
+                <Text variant="captionStrong" color="gold">
+                  {t('communityApp.spaces.youOwn')}
+                </Text>
+              </View>
             ) : null}
-            <Text
-              accessibilityRole="header"
-              style={{fontSize: 20, fontWeight: '700', color: colors.textOnPrimary}}>
+            <Text variant="greeting" color="onDark" accessibilityRole="header">
               {space.name}
             </Text>
-            <Text style={{fontSize: 12.5, color: colors.textOnPrimary}}>
+            <Text variant="bodySmall" color="onDark" style={{opacity: 0.85}}>
               {t(
                 space.memberCount === 1
                   ? 'communityApp.home.memberOne'
@@ -125,34 +146,37 @@ export function CommunitySpaceScreen({
         </ImageBackground>
 
         {space.description ? (
-          <Text style={{fontSize: 14.5, color: colors.textSecondary}}>{space.description}</Text>
+          <Text variant="bodyMedium" color="secondary">
+            {space.description}
+          </Text>
         ) : null}
 
         <View style={{gap: spacing.sm}}>
           {space.joined && space.conversationId ? (
             <View style={{flexDirection: 'row'}}>
-              <Button
+              <CommunityButton
+                variant="primary"
                 label={t('communityApp.spaces.openChat')}
                 onPress={() => onOpenChat(space.conversationId as string, space.name)}
                 testID="community-space-open-chat"
               />
             </View>
           ) : (
-            <Text style={{fontSize: 13.5, color: colors.textMuted}}>
+            <Text variant="bodySmall" color="secondary">
               {t('communityApp.spaces.joinToWrite')}
             </Text>
           )}
           {mine ? (
-            <Text style={{fontSize: 13.5, color: colors.textMuted}}>
+            <Text variant="bodySmall" color="secondary">
               {t('communityApp.spaces.ownerCannotLeave')}
             </Text>
           ) : (
             <View style={{flexDirection: 'row'}}>
-              <Button
-                variant={space.joined ? 'secondary' : 'primary'}
+              <CommunityButton
+                variant={space.joined ? 'default' : 'primary'}
                 label={space.joined ? t('communityApp.spaces.leave') : t('communityApp.spaces.join')}
                 onPress={() => void toggle()}
-                loading={busy}
+                disabled={busy}
                 testID="community-space-toggle"
               />
             </View>
@@ -160,12 +184,12 @@ export function CommunitySpaceScreen({
         </View>
 
         {infoKey ? (
-          <Text accessibilityRole="alert" style={{fontSize: 13.5, color: colors.success}}>
+          <Text variant="bodySmall" color="secondary" accessibilityRole="alert">
             {t(infoKey)}
           </Text>
         ) : null}
         {feedbackKey ? (
-          <Text accessibilityRole="alert" style={{fontSize: 13.5, color: colors.error}}>
+          <Text variant="bodySmallStrong" color="error" accessibilityRole="alert">
             {t(feedbackKey)}
           </Text>
         ) : null}

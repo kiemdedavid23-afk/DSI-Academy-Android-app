@@ -13,9 +13,11 @@ import {
   type PrefsKey,
   type PrivacyKey,
 } from '../store/communityTypes';
-import {Button, ErrorState, Text, useTheme} from '@shared/designsystem';
+import {Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
+import {CommunityButton} from '../components/CommunityButton';
 import {CommunityGate} from '../components/CommunityGate';
+import {CommunityState} from '../components/CommunityState';
 import {PushStatusCard} from '../components/PushStatusCard';
 import {saveSettingsAction, settingsStore} from '../store/settingsStore';
 
@@ -26,7 +28,7 @@ type Props = {
 
 export function CommunitySettingsScreen({onOpenProfile, onOpenSubscription}: Props) {
   const {t} = useTranslation();
-  const {colors, spacing, radii} = useTheme();
+  const {colors, spacing, radii, glass} = useTheme();
   const state = useSyncExternalStore(
     cb => settingsStore.subscribe(() => cb()),
     () => settingsStore.getState(),
@@ -73,13 +75,15 @@ export function CommunitySettingsScreen({onOpenProfile, onOpenSubscription}: Pro
     <View
       key={testID}
       style={{flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xs}}>
-      <Text style={{flex: 1, fontSize: 15, color: colors.textPrimary}}>{label}</Text>
+      <Text variant="bodyMedium" style={{flex: 1}}>
+        {label}
+      </Text>
       <Switch
         value={value}
         onValueChange={onChange}
         disabled={saving}
         accessibilityLabel={label}
-        trackColor={{false: colors.borderLight, true: colors.bluePrimary}}
+        trackColor={{false: colors.borderLight, true: colors.goldPrestige}}
         testID={testID}
       />
     </View>
@@ -88,14 +92,16 @@ export function CommunitySettingsScreen({onOpenProfile, onOpenSubscription}: Pro
   const card = (title: string, children: React.ReactNode) => (
     <View
       style={{
-        padding: spacing.md,
+        padding: spacing.lg,
         gap: spacing.xs,
-        borderRadius: radii.md,
+        borderRadius: radii.lg,
         borderWidth: 1,
-        borderColor: colors.borderLight,
-        backgroundColor: colors.bgSurfaceAlt,
+        borderColor: glass.border,
+        backgroundColor: glass.bg,
       }}>
-      <Text style={{fontSize: 16, fontWeight: '700', color: colors.textPrimary}}>{title}</Text>
+      <Text variant="cardTitle" accessibilityRole="header">
+        {title}
+      </Text>
       {children}
     </View>
   );
@@ -104,10 +110,12 @@ export function CommunitySettingsScreen({onOpenProfile, onOpenSubscription}: Pro
     if (!draft) {
       if (state.status === 'error' && state.error) {
         return (
-          <ErrorState
+          <CommunityState
+            alert
+            title={t('communityApp.errors.title')}
             message={t(state.error)}
-            retryLabel={t('common.retry')}
-            onRetry={() => void settingsStore.load({force: true})}
+            actionLabel={t('common.retry')}
+            onAction={() => void settingsStore.load({force: true})}
             testID="community-settings-error"
           />
         );
@@ -120,7 +128,7 @@ export function CommunitySettingsScreen({onOpenProfile, onOpenSubscription}: Pro
     }
     return (
       <>
-        <Text style={{fontSize: 13, color: colors.textMuted}} testID="community-settings-notice">
+        <Text variant="bodySmall" color="secondary" testID="community-settings-notice">
           {t('communityApp.settings.notice')}
         </Text>
         {card(
@@ -136,17 +144,20 @@ export function CommunitySettingsScreen({onOpenProfile, onOpenSubscription}: Pro
           ),
         )}
         <PushStatusCard />
-        <Button
-          label={t('communityApp.settings.save')}
-          onPress={save}
-          loading={saving}
-          disabled={saving}
-          testID="community-settings-save"
-        />
+        <View style={{flexDirection: 'row'}}>
+          <CommunityButton
+            variant="primary"
+            label={t('communityApp.settings.save')}
+            onPress={() => void save()}
+            disabled={saving}
+            testID="community-settings-save"
+          />
+        </View>
         {message ? (
           <Text
+            variant="bodySmallStrong"
+            color={message.error ? 'error' : 'secondary'}
             accessibilityRole="alert"
-            style={{fontSize: 13, color: message.error ? colors.error : colors.textSecondary}}
             testID="community-settings-message">
             {t(message.key)}
           </Text>

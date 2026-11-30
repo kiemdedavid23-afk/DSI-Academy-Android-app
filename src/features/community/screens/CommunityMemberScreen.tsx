@@ -1,25 +1,30 @@
 /**
- * Fiche d'un membre (reprend site : CommunityMemberPage.jsx). Photo, nom,
- * pseudonyme, état du contact, actions selon `contact.status`, blocage.
- * Aucune donnée privée (nom réel, e-mail, WhatsApp). Écrire et appeler
- * arrivent avec les discussions et les appels. `blocked.byThem` n'est jamais
- * affiché (décision D7).
+ * Fiche d'un membre (reprend site : CommunityMemberPage.jsx) : photo ronde (touchez
+ * pour agrandir), nom, état, tuiles d'action, confirmation dans la page, carte
+ * d'infos avec copie du pseudonyme, menu « Plus d'actions » (retirer, bloquer).
+ * Aucune donnée privée. `blocked.byThem` n'est jamais affiché (décision D7).
+ * Écrire arrive ici ; Appeler suivra avec les appels.
  */
 
-import React, {useEffect, useState, useSyncExternalStore} from 'react';
-import {ActivityIndicator, Alert, ScrollView, View} from 'react-native';
+import React, {useEffect, useRef, useState, useSyncExternalStore} from 'react';
+import {ActivityIndicator, ImageBackground, Pressable, ScrollView, View} from 'react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
 import {
-  Button,
-  EmptyState,
-  ErrorState,
+  Icon,
   MemberAvatar,
+  Scrim,
   Text,
   useTheme,
+  type IconName,
 } from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {initialsOf} from '@shared/community';
 import {refreshAfterImageError} from '@shared/store';
+import {CommunityButton} from '../components/CommunityButton';
+import {CommunityConfirm} from '../components/CommunityConfirm';
 import {CommunityGate} from '../components/CommunityGate';
+import {CommunitySheet, type SheetItem} from '../components/CommunitySheet';
+import {CommunityState} from '../components/CommunityState';
 import {
   acceptRequestAction,
   blockMemberAction,
@@ -41,6 +46,8 @@ type Props = {
   onOpenSubscription: () => void;
 };
 
+type Tile = {id: string; icon: IconName; label: string; onPress: () => void};
+
 export function CommunityMemberScreen({
   memberRef,
   onOpenChat,
@@ -48,7 +55,7 @@ export function CommunityMemberScreen({
   onOpenSubscription,
 }: Props) {
   const {t} = useTranslation();
-  const {colors, spacing} = useTheme();
+  const {colors, spacing, radii} = useTheme();
   const ref = memberRef.replace(/^@+/, '');
   const {cards} = useSyncExternalStore(
     cb => memberDirectory.subscribe(cb),
@@ -58,10 +65,24 @@ export function CommunityMemberScreen({
   const [busy, setBusy] = useState(false);
   const [feedbackKey, setFeedbackKey] = useState('');
   const [infoKey, setInfoKey] = useState('');
+  const [confirm, setConfirm] = useState<'block' | 'remove' | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     void memberDirectory.loadCard(ref);
   }, [ref]);
+
+  useEffect(
+    () => () => {
+      if (copyTimer.current) {
+        clearTimeout(copyTimer.current);
+      }
+    },
+    [],
+  );
 
   const run = async (fn: () => Promise<ContactActionResult>) => {
     if (busy) {
@@ -70,6 +91,7 @@ export function CommunityMemberScreen({
     setBusy(true);
     setFeedbackKey('');
     setInfoKey('');
+    setConfirm(null);
     try {
       const res = await fn();
       if (!res.ok) {
@@ -105,11 +127,17 @@ export function CommunityMemberScreen({
     }
   };
 
-  const confirm = (message: string, onConfirm: () => void) => {
-    Alert.alert(message, undefined, [
-      {text: t('communityApp.member.cancel'), style: 'cancel'},
-      {text: t('communityApp.member.confirm'), style: 'destructive', onPress: onConfirm},
-    ]);
+  const copy = (value: string) => {
+    try {
+      Clipboard.setString(value);
+      setCopied(true);
+      if (copyTimer.current) {
+        clearTimeout(copyTimer.current);
+      }
+      copyTimer.current = setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
   };
 
   const renderBody = () => {
@@ -122,17 +150,26 @@ export function CommunityMemberScreen({
     }
     if (entry.status === 'notFound') {
       return (
-        <EmptyState message={t('communityApp.member.notFound')} testID="community-member-notfound" />
+        <View style={{padding: spacing.lg}}>
+          <CommunityState
+            title={t('communityApp.member.notFound')}
+            testID="community-member-notfound"
+          />
+        </View>
       );
     }
     if (entry.status === 'error' || !entry.card) {
       return (
-        <ErrorState
-          message={t(entry.errorKey ?? 'communityApp.errors.generic')}
-          retryLabel={t('common.retry')}
-          onRetry={() => void memberDirectory.loadCard(ref)}
-          testID="community-member-error"
-        />
+        <View style={{padding: spacing.lg}}>
+          <CommunityState
+            alert
+            title={t('communityApp.errors.title')}
+            message={t(entry.errorKey ?? 'communityApp.errors.generic')}
+            actionLabel={t('common.retry')}
+            onAction={() => void memberDirectory.loadCard(ref)}
+            testID="community-member-error"
+          />
+        </View>
       );
     }
     const {member, self, contact, blockedByMe} = entry.card;
@@ -146,147 +183,363 @@ export function CommunityMemberScreen({
           ACCEPTED: t('communityApp.member.status.accepted'),
         }[status];
     const relationId = contact?.relationId ?? null;
+    const handle = member.publicPseudonym || (member.pseudonym ? `@${member.pseudonym}` : '');
+    const photo = member.avatarUrl ?? member.avatarThumbUrl ?? null;
+    const showPhoto = expanded && Boolean(photo);
 
-    return (
-      <View style={{gap: spacing.md}} testID="community-member-ready">
-        <View style={{alignItems: 'center', gap: spacing.sm}}>
-          <MemberAvatar
-            initials={initialsOf(member.displayName)}
-            size="lg"
-            src={member.avatarUrl ?? member.avatarThumbUrl}
-            onImageError={refreshAfterImageError}
-          />
-          <Text style={{fontSize: 20, fontWeight: '700', color: colors.textPrimary}}>
+    // Tuiles : l'action principale d'abord, puis Copier.
+    const tiles: Tile[] = [];
+    if (self) {
+      tiles.push({
+        id: 'edit',
+        icon: 'UserIcon',
+        label: t('communityApp.member.editProfileShort'),
+        onPress: onOpenProfile,
+      });
+    } else if (blockedByMe) {
+      tiles.push({
+        id: 'unblock',
+        icon: 'ShieldIcon',
+        label: t('communityApp.member.unblock'),
+        onPress: () => void run(() => unblockMemberAction(member.userId)),
+      });
+    } else if (status === 'ACCEPTED') {
+      tiles.push({
+        id: 'write',
+        icon: 'UserIcon',
+        label: t('communityApp.member.tileMessage'),
+        onPress: () => void write(member.userId, member.displayName),
+      });
+    } else if (status === 'NONE') {
+      tiles.push({
+        id: 'add',
+        icon: 'PlusIcon',
+        label: t('communityApp.member.tileAdd'),
+        onPress: () => void run(() => requestContactAction(member.userId)),
+      });
+    } else if (status === 'PENDING_INCOMING' && relationId) {
+      tiles.push({
+        id: 'accept',
+        icon: 'CheckIcon',
+        label: t('communityApp.member.accept'),
+        onPress: () => void run(() => acceptRequestAction(relationId)),
+      });
+      tiles.push({
+        id: 'reject',
+        icon: 'CloseIcon',
+        label: t('communityApp.member.reject'),
+        onPress: () => void run(() => rejectRequestAction(relationId)),
+      });
+    } else if (status === 'PENDING_OUTGOING' && relationId) {
+      tiles.push({
+        id: 'cancel',
+        icon: 'CloseIcon',
+        label: t('communityApp.member.cancelRequest'),
+        onPress: () => void run(() => cancelRequestAction(relationId)),
+      });
+    }
+    if (handle) {
+      tiles.push({
+        id: 'copy',
+        icon: copied ? 'CheckIcon' : 'CopyIcon',
+        label: copied ? t('communityApp.member.copied') : t('communityApp.member.copy'),
+        onPress: () => copy(handle),
+      });
+    }
+
+    const menuItems: SheetItem[] = [];
+    if (!self) {
+      if (status === 'ACCEPTED' && !blockedByMe) {
+        menuItems.push({
+          id: 'remove',
+          label: t('communityApp.member.remove'),
+          icon: 'CloseIcon',
+          onPress: () => {
+            setMenuOpen(false);
+            setConfirm('remove');
+          },
+        });
+      }
+      menuItems.push(
+        blockedByMe
+          ? {
+              id: 'unblock',
+              label: t('communityApp.member.unblock'),
+              icon: 'ShieldIcon',
+              onPress: () => {
+                setMenuOpen(false);
+                void run(() => unblockMemberAction(member.userId));
+              },
+            }
+          : {
+              id: 'block',
+              label: t('communityApp.member.block'),
+              icon: 'ShieldIcon',
+              danger: true,
+              onPress: () => {
+                setMenuOpen(false);
+                setConfirm('block');
+              },
+            },
+      );
+    }
+
+    const onPhoto = showPhoto;
+    const roundBtn = {
+      width: 44,
+      height: 44,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      borderRadius: radii.round,
+      borderWidth: 1,
+      borderColor: onPhoto ? 'rgba(255,255,255,0.28)' : colors.borderLight,
+      backgroundColor: onPhoto ? 'rgba(2,8,23,0.45)' : colors.bgSurface,
+    };
+
+    const heroInner = (
+      <View
+        style={{
+          alignItems: onPhoto ? 'stretch' : 'center',
+          justifyContent: 'flex-end',
+          gap: spacing.md,
+          padding: spacing.lg,
+          minHeight: onPhoto ? 460 : undefined,
+        }}>
+        {menuItems.length > 0 ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: onPhoto ? 'space-between' : 'flex-end',
+              ...(onPhoto ? {position: 'absolute', top: spacing.lg, left: spacing.lg, right: spacing.lg} : null),
+            }}>
+            {onPhoto ? (
+              <Pressable
+                onPress={() => setExpanded(false)}
+                accessibilityRole="button"
+                accessibilityLabel={t('communityApp.actions.close')}
+                style={roundBtn}>
+                <Icon name="XIcon" size={20} color="#FFFFFF" />
+              </Pressable>
+            ) : null}
+            <Pressable
+              onPress={() => setMenuOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={t('communityApp.member.more')}
+              testID="community-member-more"
+              style={roundBtn}>
+              <Icon name="MenuIcon" size={20} color={onPhoto ? '#FFFFFF' : colors.textPrimary} />
+            </Pressable>
+          </View>
+        ) : null}
+
+        {!onPhoto ? (
+          <Pressable
+            onPress={() => photo && setExpanded(true)}
+            disabled={!photo}
+            accessibilityRole={photo ? 'button' : undefined}
+            accessibilityLabel={photo ? t('communityApp.member.expandPhoto') : undefined}
+            testID="community-member-photo">
+            <MemberAvatar
+              initials={initialsOf(member.displayName)}
+              size="lg"
+              src={photo}
+              onImageError={refreshAfterImageError}
+            />
+          </Pressable>
+        ) : null}
+
+        <View style={{alignItems: onPhoto ? 'flex-start' : 'center', gap: 2}}>
+          <Text variant="greeting" color={onPhoto ? 'onDark' : 'primary'} style={{textAlign: onPhoto ? 'left' : 'center'}}>
             {member.displayName}
           </Text>
-          <Text style={{fontSize: 14.5, color: colors.textSecondary}}>
-            {member.publicPseudonym}
-          </Text>
-          <Text style={{fontSize: 12.5, color: colors.textMuted}}>{statusLabel}</Text>
+          {statusLabel ? (
+            <Text variant="bodySmall" color={onPhoto ? 'onDark' : 'secondary'} style={onPhoto ? {opacity: 0.85} : undefined}>
+              {statusLabel}
+            </Text>
+          ) : null}
         </View>
 
-        {infoKey ? (
-          <Text accessibilityRole="alert" style={{fontSize: 13, color: colors.success, textAlign: 'center'}}>
-            {t(infoKey)}
-          </Text>
-        ) : null}
-        {feedbackKey ? (
-          <Text
-            accessibilityRole="alert"
-            style={{fontSize: 13, color: colors.error, textAlign: 'center'}}
-            testID="community-member-feedback">
-            {t(feedbackKey)}
-          </Text>
-        ) : null}
-
-        {self ? (
-          <View style={{gap: spacing.sm, alignItems: 'center'}}>
-            <Text style={{fontSize: 13.5, color: colors.textSecondary}}>
-              {t('communityApp.member.self')}
-            </Text>
-            <Button label={t('communityApp.member.editProfile')} onPress={onOpenProfile} />
-          </View>
-        ) : (
-          <View style={{gap: spacing.sm}}>
-            {blockedByMe ? (
-              <>
-                <Text style={{fontSize: 13.5, color: colors.textSecondary, textAlign: 'center'}}>
-                  {t('communityApp.member.blockedByMe')}
+        {tiles.length > 0 ? (
+          <View style={{flexDirection: 'row', gap: spacing.sm}}>
+            {tiles.map(tile => (
+              <Pressable
+                key={tile.id}
+                onPress={tile.onPress}
+                disabled={busy}
+                accessibilityRole="button"
+                accessibilityLabel={tile.label}
+                testID={`community-member-tile-${tile.id}`}
+                style={{
+                  flex: 1,
+                  minHeight: 76,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: spacing.xs,
+                  paddingHorizontal: spacing.xs,
+                  borderRadius: 20,
+                  borderWidth: 1,
+                  borderColor: onPhoto ? 'rgba(255,255,255,0.28)' : colors.borderLight,
+                  backgroundColor: onPhoto ? 'rgba(2,8,23,0.45)' : colors.bgSurface,
+                  opacity: busy ? 0.6 : 1,
+                }}>
+                <Icon name={tile.icon} size={22} color={onPhoto ? '#FFFFFF' : colors.textPrimary} />
+                <Text variant="captionStrong" color={onPhoto ? 'onDark' : 'primary'} style={{textAlign: 'center'}}>
+                  {tile.label}
                 </Text>
-                <Button
-                  variant="secondary"
-                  label={t('communityApp.member.unblock')}
-                  onPress={() => run(() => unblockMemberAction(member.userId))}
-                  disabled={busy}
-                  testID="community-member-unblock"
-                />
-              </>
-            ) : (
-              <>
-                {status === 'NONE' ? (
-                  <Button
-                    label={t('communityApp.member.add')}
-                    onPress={() => run(() => requestContactAction(member.userId))}
-                    disabled={busy}
-                    loading={busy}
-                    testID="community-member-add"
-                  />
-                ) : null}
-                {status === 'PENDING_OUTGOING' && relationId ? (
-                  <Button
-                    variant="secondary"
-                    label={t('communityApp.member.cancelRequest')}
-                    onPress={() => run(() => cancelRequestAction(relationId))}
-                    disabled={busy}
-                    testID="community-member-cancel"
-                  />
-                ) : null}
-                {status === 'PENDING_INCOMING' && relationId ? (
-                  <View style={{flexDirection: 'row', gap: spacing.sm}}>
-                    <Button
-                      label={t('communityApp.member.accept')}
-                      onPress={() => run(() => acceptRequestAction(relationId))}
-                      disabled={busy}
-                      testID="community-member-accept"
-                    />
-                    <Button
-                      variant="secondary"
-                      label={t('communityApp.member.reject')}
-                      onPress={() => run(() => rejectRequestAction(relationId))}
-                      disabled={busy}
-                      testID="community-member-reject"
-                    />
-                  </View>
-                ) : null}
-                {status === 'ACCEPTED' ? (
-                  <Button
-                    label={t('communityApp.member.write')}
-                    onPress={() => void write(member.userId, member.displayName)}
-                    disabled={busy}
-                    testID="community-member-write"
-                  />
-                ) : null}
-                {status === 'ACCEPTED' ? (
-                  <Button
-                    variant="secondary"
-                    label={t('communityApp.member.remove')}
-                    onPress={() =>
-                      confirm(
-                        t('communityApp.member.confirmRemove', {name: member.displayName}),
-                        () => void run(() => removeContactAction(member.userId)),
-                      )
-                    }
-                    disabled={busy}
-                    testID="community-member-remove"
-                  />
-                ) : null}
-                <Button
-                  variant="secondary"
-                  label={t('communityApp.member.block')}
-                  onPress={() =>
-                    confirm(
-                      t('communityApp.member.confirmBlock', {name: member.displayName}),
-                      () => void run(() => blockMemberAction(member.userId)),
-                    )
-                  }
-                  disabled={busy}
-                  testID="community-member-block"
-                />
-              </>
-            )}
+              </Pressable>
+            ))}
           </View>
+        ) : null}
+      </View>
+    );
+
+    return (
+      <View testID="community-member-ready">
+        {showPhoto ? (
+          <ImageBackground
+            source={{uri: photo as string}}
+            onError={() => setExpanded(false)}
+            style={{backgroundColor: colors.bgDarkPremium}}>
+            <Scrim from={0.45} to={0.78} />
+            {heroInner}
+          </ImageBackground>
+        ) : (
+          heroInner
         )}
+
+        <View style={{padding: spacing.lg, paddingTop: 0, gap: spacing.md}}>
+          {confirm ? (
+            <CommunityConfirm
+              message={t(
+                confirm === 'block'
+                  ? 'communityApp.member.confirmBlock'
+                  : 'communityApp.member.confirmRemove',
+                {name: member.displayName},
+              )}
+              disabled={busy}
+              onCancel={() => setConfirm(null)}
+              onConfirm={() =>
+                void run(() =>
+                  confirm === 'block'
+                    ? blockMemberAction(member.userId)
+                    : removeContactAction(member.userId),
+                )
+              }
+              testID="community-member-confirm"
+            />
+          ) : null}
+          {infoKey ? (
+            <Text variant="bodySmall" color="secondary" accessibilityRole="alert">
+              {t(infoKey)}
+            </Text>
+          ) : null}
+          {feedbackKey ? (
+            <Text
+              variant="bodySmallStrong"
+              color="error"
+              accessibilityRole="alert"
+              testID="community-member-feedback">
+              {t(feedbackKey)}
+            </Text>
+          ) : null}
+          {blockedByMe && !self ? (
+            <Text variant="bodySmall" color="secondary">
+              {t('communityApp.member.blockedByMe')}
+            </Text>
+          ) : null}
+
+          <View
+            style={{
+              paddingHorizontal: spacing.lg,
+              borderRadius: radii.lg,
+              borderWidth: 1,
+              borderColor: colors.borderLight,
+              backgroundColor: colors.bgSurface,
+            }}>
+            {handle ? (
+              <InfoRow
+                label={t('communityApp.member.pseudonymLabel')}
+                value={handle}
+                last={self}
+                right={
+                  <Pressable
+                    onPress={() => copy(handle)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('communityApp.member.copy')}
+                    style={{width: 44, height: 44, alignItems: 'center', justifyContent: 'center'}}>
+                    <Icon
+                      name={copied ? 'CheckIcon' : 'CopyIcon'}
+                      size={20}
+                      color={colors.textSecondary}
+                    />
+                  </Pressable>
+                }
+              />
+            ) : null}
+            {!self ? (
+              <InfoRow label={t('communityApp.member.contactLabel')} value={statusLabel} last />
+            ) : null}
+          </View>
+
+          {self ? (
+            <View style={{flexDirection: 'row'}}>
+              <CommunityButton
+                label={t('communityApp.member.editProfile')}
+                onPress={onOpenProfile}
+              />
+            </View>
+          ) : null}
+        </View>
+
+        <CommunitySheet
+          visible={menuOpen}
+          title={member.displayName}
+          items={menuItems}
+          onClose={() => setMenuOpen(false)}
+          testID="community-member-menu"
+        />
       </View>
     );
   };
 
   return (
     <CommunityGate onOpenProfile={onOpenProfile} onOpenSubscription={onOpenSubscription}>
-      <ScrollView
-        contentContainerStyle={{padding: spacing.lg, gap: spacing.md}}
-        testID="screen-community-member">
-        {renderBody()}
-      </ScrollView>
+      <ScrollView testID="screen-community-member">{renderBody()}</ScrollView>
     </CommunityGate>
+  );
+}
+
+/** Ligne de la carte d'infos (site : .cmm-row) : valeur au-dessus du libellé. */
+function InfoRow({
+  label,
+  value,
+  right,
+  last = false,
+}: {
+  label: string;
+  value: string;
+  right?: React.ReactNode;
+  last?: boolean;
+}) {
+  const {colors, spacing} = useTheme();
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: spacing.md,
+        paddingVertical: spacing.md,
+        borderBottomWidth: last ? 0 : 1,
+        borderBottomColor: colors.borderLight,
+      }}>
+      <View style={{flex: 1}}>
+        <Text variant="body">{value}</Text>
+        <Text variant="caption" color="muted">
+          {label}
+        </Text>
+      </View>
+      {right}
+    </View>
   );
 }

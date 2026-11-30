@@ -17,7 +17,8 @@
       "calls": "Appels",
       "space": "Espace",
       "activity": "Activité",
-      "settings": "Réglages"
+      "settings": "Réglages",
+      "chatTheme": "Paramètres des échanges"
     },
     "tabs": {
       "chats": "Discussions",
@@ -305,6 +306,29 @@
       "pushOff": "Désactivées dans Android : vous ne recevrez pas les alertes quand l'application est fermée.",
       "pushOpen": "Ouvrir les réglages Android",
       "notice": "Vos choix sont enregistrés, mais ne sont pas encore appliqués : ils n’empêchent pas, pour l’instant, de recevoir un message ou un appel."
+    },
+    "chatTheme": {
+      "textSize": "Taille de texte des messages",
+      "corners": "Coins des messages",
+      "colorTheme": "Thème de couleur",
+      "nightMode": "Basculer en mode nuit",
+      "dayMode": "Basculer en mode jour",
+      "reset": "Rétablir les réglages",
+      "previewAuthor": "David KIEMDE",
+      "previewIn": "Tu sais quelle heure il est ?",
+      "previewOut": "C’est le matin à Tokyo",
+      "themes": {
+        "dsi": "DSI",
+        "sky": "Ciel",
+        "ocean": "Océan",
+        "forest": "Forêt",
+        "sunset": "Couchant",
+        "violet": "Violet",
+        "rose": "Rose",
+        "mint": "Menthe",
+        "gold": "Or",
+        "night": "Nuit"
+      }
     }
   }
 }

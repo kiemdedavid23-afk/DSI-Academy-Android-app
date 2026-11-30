@@ -13,6 +13,8 @@ export type SheetItem = {
   id: string;
   label: string;
   icon: IconName;
+  /** Action destructive (site : .is-danger). */
+  danger?: boolean;
   onPress: () => void;
 };
 
@@ -98,8 +100,10 @@ export function CommunitySheet({visible, title, items, onClose, testID}: Props) 
                 borderRadius: radii.md,
                 backgroundColor: pressed ? colors.bgSurfaceAlt : 'transparent',
               })}>
-              <Icon name={item.icon} size={22} color={colors.textPrimary} />
-              <Text variant="bodyStrong">{item.label}</Text>
+              <Icon name={item.icon} size={22} color={item.danger ? colors.error : colors.textPrimary} />
+              <Text variant="bodyStrong" color={item.danger ? 'error' : 'primary'}>
+                {item.label}
+              </Text>
             </Pressable>
           ))}
         </Pressable>

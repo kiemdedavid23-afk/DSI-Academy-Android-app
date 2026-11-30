@@ -12,21 +12,25 @@ import {
   FlatList,
   KeyboardAvoidingView,
   Platform,
-  TextInput,
   View,
 } from 'react-native';
 import type {SupportMessage} from '../store/communityTypes';
-import {Button, ErrorState, Text, useTheme} from '@shared/designsystem';
+import {Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
+import {ChatBackground} from '../components/ChatBackground';
+import {CommunityBubble} from '../components/CommunityBubble';
+import {CommunityButton} from '../components/CommunityButton';
+import {CommunityComposer} from '../components/CommunityComposer';
 import {CommunityGate} from '../components/CommunityGate';
+import {CommunityState} from '../components/CommunityState';
 import {formatClock} from '../format';
 import {useCommunityRealtime} from '../hooks/useCommunityRealtime';
 import {useForegroundFallbackRefresh} from '../hooks/useForegroundFallbackRefresh';
 import {markSupportRead} from '../store/communityNotificationsStore';
+import {useChatTheme} from '../store/chatThemeStore';
 import {supportStore} from '../store/supportStore';
 
 const MAX_LENGTH = 4000;
-const COUNTER_FROM = 3500;
 
 type Props = {
   onOpenProfile: () => void;
@@ -35,11 +39,12 @@ type Props = {
 
 export function CommunitySupportScreen({onOpenProfile, onOpenSubscription}: Props) {
   const {t, i18n} = useTranslation();
-  const {colors, spacing, radii} = useTheme();
+  const {colors, spacing} = useTheme();
   const chat = useSyncExternalStore(
     cb => supportStore.subscribe(cb),
     () => supportStore.getState(),
   );
+  const {theme} = useChatTheme();
   const [text, setText] = useState('');
 
   useEffect(() => {
@@ -65,40 +70,15 @@ export function CommunitySupportScreen({onOpenProfile, onOpenSubscription}: Prop
     }
   };
 
-  const renderBubble = ({item}: {item: SupportMessage}) => {
-    const mine = !item.official;
-    return (
-      <View
-        style={{
-          alignSelf: mine ? 'flex-end' : 'flex-start',
-          maxWidth: '82%',
-          marginVertical: spacing.xs,
-          paddingHorizontal: spacing.md,
-          paddingVertical: spacing.sm,
-          borderRadius: radii.lg,
-          backgroundColor: mine ? colors.bluePrimary : colors.bgSurfaceAlt,
-        }}
-        testID={`community-support-message-${item.id}`}>
-        {!mine ? (
-          <Text style={{fontSize: 12, fontWeight: '700', color: colors.textSecondary}}>
-            {item.displayName || t('communityApp.titles.support')}
-          </Text>
-        ) : null}
-        <Text style={{fontSize: 15, color: mine ? colors.textOnPrimary : colors.textPrimary}}>
-          {item.kind === 'file' && !item.body ? t('communityApp.chats.fileMessage') : item.body}
-        </Text>
-        <Text
-          style={{
-            fontSize: 11,
-            alignSelf: 'flex-end',
-            color: mine ? colors.textOnPrimary : colors.textMuted,
-          }}>
-          {mine && item.deliveredToAdminAt ? `${t('communityApp.support.delivered')} · ` : ''}
-          {formatClock(item.createdAt, i18n.language)}
-        </Text>
-      </View>
-    );
-  };
+  const renderBubble = ({item}: {item: SupportMessage}) => (
+    <CommunityBubble
+      mine={!item.official}
+      author={item.displayName || t('communityApp.titles.support')}
+      body={item.kind === 'file' && !item.body ? t('communityApp.chats.fileMessage') : item.body}
+      time={`${!item.official && item.deliveredToAdminAt ? `${t('communityApp.support.delivered')} · ` : ''}${formatClock(item.createdAt, i18n.language)}`}
+      testID={`community-support-message-${item.id}`}
+    />
+  );
 
   const renderBody = () => {
     if (chat.status === 'loading') {
@@ -110,10 +90,12 @@ export function CommunitySupportScreen({onOpenProfile, onOpenSubscription}: Prop
     }
     if (chat.status === 'error') {
       return (
-        <ErrorState
+        <CommunityState
+          alert
+          title={t('communityApp.errors.title')}
           message={t(chat.errorKey ?? 'communityApp.errors.generic')}
-          retryLabel={t('common.retry')}
-          onRetry={() => void supportStore.open()}
+          actionLabel={t('common.retry')}
+          onAction={() => void supportStore.open()}
           testID="community-support-error"
         />
       );
@@ -121,12 +103,13 @@ export function CommunitySupportScreen({onOpenProfile, onOpenSubscription}: Prop
     return (
       <>
         {data.length === 0 ? (
-          <View style={{flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl}}>
-            <Text style={{fontSize: 14, color: colors.textMuted}} testID="community-support-empty">
+          <ChatBackground theme={theme} style={{flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl}}>
+            <Text variant="bodySmall" testID="community-support-empty" style={{color: '#EAF0FF', textAlign: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: 16, backgroundColor: 'rgba(2,8,23,0.45)', overflow: 'hidden'}}>
               {t('communityApp.support.empty')}
             </Text>
-          </View>
+          </ChatBackground>
         ) : (
+          <ChatBackground theme={theme} style={{flex: 1}}>
           <FlatList
             style={{flex: 1}}
             inverted
@@ -142,8 +125,7 @@ export function CommunitySupportScreen({onOpenProfile, onOpenSubscription}: Prop
                   {chat.loadingOlder ? (
                     <ActivityIndicator color={colors.bluePrimary} />
                   ) : (
-                    <Button
-                      variant="secondary"
+                    <CommunityButton
                       label={t('communityApp.chat.older')}
                       onPress={() => void supportStore.loadOlder()}
                     />
@@ -153,60 +135,27 @@ export function CommunitySupportScreen({onOpenProfile, onOpenSubscription}: Prop
             }
             testID="community-support-list"
           />
+          </ChatBackground>
         )}
         {chat.noticeKey ? (
           <Text
+            variant="bodySmallStrong"
+            color="error"
             accessibilityRole="alert"
-            style={{fontSize: 13, color: colors.error, paddingHorizontal: spacing.lg}}
+            style={{paddingHorizontal: spacing.lg, paddingVertical: spacing.xs}}
             testID="community-support-notice">
             {t(chat.noticeKey)}
           </Text>
         ) : null}
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'flex-end',
-            gap: spacing.sm,
-            padding: spacing.md,
-            borderTopWidth: 1,
-            borderColor: colors.borderLight,
-          }}>
-          <View style={{flex: 1}}>
-            <TextInput
-              value={text}
-              onChangeText={setText}
-              placeholder={t('communityApp.support.placeholder')}
-              placeholderTextColor={colors.textMuted}
-              accessibilityLabel={t('communityApp.support.placeholder')}
-              multiline
-              maxLength={MAX_LENGTH}
-              editable={!chat.sending}
-              style={{
-                maxHeight: 120,
-                paddingHorizontal: spacing.md,
-                paddingVertical: spacing.sm,
-                borderRadius: radii.lg,
-                borderWidth: 1,
-                borderColor: colors.borderLight,
-                color: colors.textPrimary,
-                fontSize: 15,
-              }}
-              testID="community-support-input"
-            />
-            {text.length >= COUNTER_FROM ? (
-              <Text style={{fontSize: 11, color: colors.textMuted, alignSelf: 'flex-end'}}>
-                {t('communityApp.chat.counter', {count: text.length, max: MAX_LENGTH})}
-              </Text>
-            ) : null}
-          </View>
-          <Button
-            label={t('communityApp.chat.send')}
-            onPress={send}
-            disabled={chat.sending || text.trim().length === 0}
-            loading={chat.sending}
-            testID="community-support-send"
-          />
-        </View>
+        <CommunityComposer
+          value={text}
+          onChangeText={setText}
+          onSend={() => void send()}
+          placeholder={t('communityApp.support.placeholder')}
+          maxLength={MAX_LENGTH}
+          sending={chat.sending}
+          testIDPrefix="community-support"
+        />
       </>
     );
   };

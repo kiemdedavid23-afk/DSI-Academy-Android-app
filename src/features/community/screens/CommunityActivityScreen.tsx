@@ -6,9 +6,11 @@
 
 import React, {useEffect, useSyncExternalStore} from 'react';
 import {ActivityIndicator, RefreshControl, ScrollView, View} from 'react-native';
-import {EmptyState, ErrorState, Text, useTheme} from '@shared/designsystem';
+import {MemberAvatar, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
+import {initialsOf} from '@shared/community';
 import {CommunityGate} from '../components/CommunityGate';
+import {CommunityState} from '../components/CommunityState';
 import {formatListTime} from '../format';
 import {activityStore} from '../store/activityStore';
 
@@ -19,7 +21,7 @@ type Props = {
 
 export function CommunityActivityScreen({onOpenProfile, onOpenSubscription}: Props) {
   const {t, i18n} = useTranslation();
-  const {colors, spacing, radii} = useTheme();
+  const {colors, spacing, radii, glass} = useTheme();
   const state = useSyncExternalStore(
     cb => activityStore.subscribe(() => cb()),
     () => activityStore.getState(),
@@ -33,10 +35,12 @@ export function CommunityActivityScreen({onOpenProfile, onOpenSubscription}: Pro
     if (!state.data) {
       if (state.status === 'error' && state.error) {
         return (
-          <ErrorState
+          <CommunityState
+            alert
+            title={t('communityApp.errors.title')}
             message={t(state.error)}
-            retryLabel={t('common.retry')}
-            onRetry={() => void activityStore.load({force: true})}
+            actionLabel={t('common.retry')}
+            onAction={() => void activityStore.load({force: true})}
             testID="community-activity-error"
           />
         );
@@ -49,7 +53,7 @@ export function CommunityActivityScreen({onOpenProfile, onOpenSubscription}: Pro
     }
     if (state.data.length === 0) {
       return (
-        <EmptyState
+        <CommunityState
           title={t('communityApp.activity.emptyTitle')}
           message={t('communityApp.activity.emptyText')}
           testID="community-activity-empty"
@@ -68,24 +72,29 @@ export function CommunityActivityScreen({onOpenProfile, onOpenSubscription}: Pro
               key={event.id}
               testID={`community-activity-${event.id}`}
               style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: spacing.md,
                 padding: spacing.md,
-                borderRadius: radii.md,
+                borderRadius: radii.lg,
                 borderWidth: 1,
-                borderColor: colors.borderLight,
-                backgroundColor: colors.bgSurfaceAlt,
-                gap: spacing.xs,
+                borderColor: glass.border,
+                backgroundColor: glass.bg,
               }}>
-              <Text style={{fontSize: 14.5, fontWeight: '600', color: colors.textPrimary}}>
-                {t(
-                  event.type === 'space.created'
-                    ? 'communityApp.activity.created'
-                    : 'communityApp.activity.joined',
-                  {name: who},
-                )}
-              </Text>
-              <Text style={{fontSize: 12, color: colors.textMuted}}>
-                {formatListTime(event.createdAt, i18n.language)}
-              </Text>
+              <MemberAvatar initials={initialsOf(who)} size="sm" src={null} />
+              <View style={{flex: 1, gap: 2}}>
+                <Text variant="bodySmallStrong">
+                  {t(
+                    event.type === 'space.created'
+                      ? 'communityApp.activity.created'
+                      : 'communityApp.activity.joined',
+                    {name: who},
+                  )}
+                </Text>
+                <Text variant="caption" color="muted">
+                  {formatListTime(event.createdAt, i18n.language)}
+                </Text>
+              </View>
             </View>
           );
         })}

@@ -1,16 +1,19 @@
 /**
- * Trouver un membre (reprend site : CommunityFindMemberPage.jsx).
- * Correspondance exacte du pseudonyme ou de l'identifiant DSI : le Worker n'est
- * pas un annuaire à parcourir. Rappelle aussi son propre pseudonyme.
+ * Trouver un membre (reprend site : CommunityFindMemberPage.jsx) : indication,
+ * recherche en pilule + bouton, résultats en lignes de membre, carte « Mon
+ * pseudonyme » avec copie. Correspondance exacte : le Worker n'est pas un annuaire.
  */
 
 import React, {useEffect, useRef, useState, useSyncExternalStore} from 'react';
 import {ActivityIndicator, ScrollView, View} from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
-import {Button, EmptyState, ErrorState, Text, TextField, useTheme} from '@shared/designsystem';
+import {Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {communityMeStore} from '@shared/store';
+import {CommunityButton} from '../components/CommunityButton';
 import {CommunityGate} from '../components/CommunityGate';
+import {CommunitySearch} from '../components/CommunitySearch';
+import {CommunityState} from '../components/CommunityState';
 import {PersonRow} from '../components/PersonRow';
 import {memberDirectory} from '../store/memberDirectoryStore';
 
@@ -26,7 +29,7 @@ export function CommunityFindMemberScreen({
   onOpenSubscription,
 }: Props) {
   const {t} = useTranslation();
-  const {colors, spacing, radii} = useTheme();
+  const {colors, spacing, radii, glass} = useTheme();
   const [query, setQuery] = useState('');
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -49,11 +52,16 @@ export function CommunityFindMemberScreen({
     };
   }, []);
 
+  const submit = () => void memberDirectory.search(query);
+
   const copyOwn = () => {
     const value = own?.publicPseudonym || `@${own?.pseudonym ?? ''}`;
     try {
       Clipboard.setString(value);
       setCopied(true);
+      if (timer.current) {
+        clearTimeout(timer.current);
+      }
       timer.current = setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
@@ -66,21 +74,22 @@ export function CommunityFindMemberScreen({
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{padding: spacing.lg, gap: spacing.md}}
         testID="screen-community-find">
-        <Text style={{fontSize: 13, color: colors.textMuted}}>{t('communityApp.find.hint')}</Text>
-        <TextField
-          label={t('communityApp.find.placeholder')}
-          value={query}
-          onChangeText={setQuery}
-          placeholder={t('communityApp.find.placeholder')}
-          autoCapitalize="none"
-          autoComplete="off"
-          onSubmitEditing={() => void memberDirectory.search(query)}
-          testID="community-find-input"
-        />
-        <View style={{flexDirection: 'row'}}>
-          <Button
+        <Text variant="bodySmall" color="secondary">
+          {t('communityApp.find.hint')}
+        </Text>
+
+        <View style={{flexDirection: 'row', gap: spacing.sm, alignItems: 'center'}}>
+          <CommunitySearch
+            value={query}
+            onChangeText={setQuery}
+            placeholder={t('communityApp.find.placeholder')}
+            onSubmitEditing={submit}
+            testID="community-find-input"
+          />
+          <CommunityButton
+            variant="primary"
             label={t('communityApp.find.submit')}
-            onPress={() => void memberDirectory.search(query)}
+            onPress={submit}
             disabled={search.status === 'loading'}
             testID="community-find-submit"
           />
@@ -90,15 +99,17 @@ export function CommunityFindMemberScreen({
           <ActivityIndicator color={colors.bluePrimary} testID="community-find-loading" />
         ) : null}
         {search.status === 'error' && search.errorKey ? (
-          <ErrorState
+          <CommunityState
+            alert
+            title={t('communityApp.errors.title')}
             message={t(search.errorKey)}
-            retryLabel={t('common.retry')}
-            onRetry={() => void memberDirectory.search(query)}
+            actionLabel={t('common.retry')}
+            onAction={submit}
             testID="community-find-error"
           />
         ) : null}
         {search.status === 'done' && search.items.length === 0 ? (
-          <EmptyState
+          <CommunityState
             title={t('communityApp.find.noResult')}
             message={t('communityApp.find.noResultHint')}
             testID="community-find-empty"
@@ -120,24 +131,26 @@ export function CommunityFindMemberScreen({
             style={{
               gap: spacing.sm,
               padding: spacing.lg,
-              borderRadius: radii.md,
+              borderRadius: radii.lg,
               borderWidth: 1,
-              borderColor: colors.borderLight,
+              borderColor: glass.border,
+              backgroundColor: glass.bg,
             }}>
-            <Text style={{fontSize: 15, fontWeight: '700', color: colors.textPrimary}}>
+            <Text variant="bodySmallStrong" accessibilityRole="header">
               {t('communityApp.find.ownTitle')}
             </Text>
-            <Text style={{fontSize: 17, color: colors.textPrimary}}>
+            <Text variant="bodyStrong" color="gold">
               {own.publicPseudonym || `@${own.pseudonym}`}
             </Text>
-            <Text style={{fontSize: 12.5, color: colors.textMuted}}>
+            <Text variant="bodySmall" color="secondary">
               {t('communityApp.find.ownText')}
             </Text>
             <View style={{flexDirection: 'row'}}>
-              <Button
-                variant="secondary"
+              <CommunityButton
+                icon={copied ? 'CheckIcon' : 'CopyIcon'}
                 label={copied ? t('communityApp.find.copied') : t('communityApp.find.copy')}
                 onPress={copyOwn}
+                testID="community-find-copy"
               />
             </View>
           </View>

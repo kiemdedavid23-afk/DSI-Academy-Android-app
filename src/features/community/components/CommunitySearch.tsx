@@ -8,10 +8,11 @@ type Props = {
   value: string;
   onChangeText: (value: string) => void;
   placeholder: string;
+  onSubmitEditing?: () => void;
   testID?: string;
 };
 
-export function CommunitySearch({value, onChangeText, placeholder, testID}: Props) {
+export function CommunitySearch({value, onChangeText, placeholder, onSubmitEditing, testID}: Props) {
   const theme = useTheme();
   const {colors, spacing, radii} = theme;
   const [focused, setFocused] = useState(false);
@@ -40,6 +41,7 @@ export function CommunitySearch({value, onChangeText, placeholder, testID}: Prop
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"
+        onSubmitEditing={onSubmitEditing}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         testID={testID}

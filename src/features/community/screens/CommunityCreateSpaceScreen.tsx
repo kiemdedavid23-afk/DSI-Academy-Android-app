@@ -6,8 +6,9 @@
 
 import React, {useState} from 'react';
 import {ScrollView, View} from 'react-native';
-import {Button, Text, TextField, useTheme} from '@shared/designsystem';
+import {Text, TextField, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
+import {CommunityButton} from '../components/CommunityButton';
 import {CommunityGate} from '../components/CommunityGate';
 import {
   createSpaceAction,
@@ -23,7 +24,7 @@ type Props = {
 
 export function CommunityCreateSpaceScreen({onCreated, onOpenProfile, onOpenSubscription}: Props) {
   const {t} = useTranslation();
-  const {colors, spacing} = useTheme();
+  const {spacing} = useTheme();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [saving, setSaving] = useState(false);
@@ -55,7 +56,7 @@ export function CommunityCreateSpaceScreen({onCreated, onOpenProfile, onOpenSubs
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{padding: spacing.lg, gap: spacing.md}}
         testID="screen-community-create-space">
-        <Text style={{fontSize: 13.5, color: colors.textMuted}}>
+        <Text variant="bodySmall" color="secondary">
           {t('communityApp.spaces.createHint')}
         </Text>
         <TextField
@@ -79,15 +80,16 @@ export function CommunityCreateSpaceScreen({onCreated, onOpenProfile, onOpenSubs
           testID="community-space-description"
         />
         {errorKey && !nameInvalid ? (
-          <Text accessibilityRole="alert" style={{fontSize: 13.5, color: colors.error}}>
+          <Text variant="bodySmallStrong" color="error" accessibilityRole="alert">
             {t(errorKey)}
           </Text>
         ) : null}
         <View style={{flexDirection: 'row'}}>
-          <Button
+          <CommunityButton
+            variant="primary"
             label={saving ? t('communityApp.spaces.creating') : t('communityApp.spaces.submit')}
             onPress={() => void submit()}
-            loading={saving}
+            disabled={saving}
             testID="community-space-submit"
           />
         </View>

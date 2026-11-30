@@ -16,6 +16,7 @@ import {useTranslation} from '@shared/i18n';
 import type {CommunityTarget} from '@features/community/components/CommunityHeader';
 import {CommunityActivityScreen} from '@features/community/screens/CommunityActivityScreen';
 import {CommunityChatScreen} from '@features/community/screens/CommunityChatScreen';
+import {CommunityChatThemeScreen} from '@features/community/screens/CommunityChatThemeScreen';
 import {CommunityChatsScreen} from '@features/community/screens/CommunityChatsScreen';
 import {CommunityContactsScreen} from '@features/community/screens/CommunityContactsScreen';
 import {CommunityCreateSpaceScreen} from '@features/community/screens/CommunityCreateSpaceScreen';
@@ -42,6 +43,7 @@ export type CommunityStackParamList = {
   Notifications: undefined;
   Support: undefined;
   Settings: undefined;
+  ChatTheme: undefined;
   Find: undefined;
   Contacts: undefined;
   Member: {ref: string};
@@ -81,6 +83,9 @@ function navigateTo(
       return;
     case 'settings':
       navigation.navigate('Settings');
+      return;
+    case 'chatTheme':
+      navigation.navigate('ChatTheme');
       return;
     case 'profile':
       navigation.getParent()?.navigate('MemberSpace', {screen: 'MemberProfile'});
@@ -255,6 +260,9 @@ export function CommunityStack() {
             />
           );
         }}
+      </Stack.Screen>
+      <Stack.Screen name="ChatTheme" options={{title: t('communityApp.titles.chatTheme')}}>
+        {() => <CommunityChatThemeScreen />}
       </Stack.Screen>
       <Stack.Screen name="Find" options={{title: t('communityApp.titles.find')}}>
         {({navigation}) => {

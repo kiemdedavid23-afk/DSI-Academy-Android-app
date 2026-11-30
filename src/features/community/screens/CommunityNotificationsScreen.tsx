@@ -8,9 +8,12 @@
 import React, {useEffect, useSyncExternalStore} from 'react';
 import {ActivityIndicator, Pressable, RefreshControl, ScrollView, View} from 'react-native';
 import type {CommunityNotification} from '../store/communityTypes';
-import {Button, EmptyState, ErrorState, Text, useTheme} from '@shared/designsystem';
+import {MemberAvatar, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
+import {initialsOf} from '@shared/community';
+import {CommunityButton} from '../components/CommunityButton';
 import {CommunityGate} from '../components/CommunityGate';
+import {CommunityState} from '../components/CommunityState';
 import {formatListTime} from '../format';
 import {useCommunityRealtime} from '../hooks/useCommunityRealtime';
 import {useForegroundFallbackRefresh} from '../hooks/useForegroundFallbackRefresh';
@@ -37,7 +40,7 @@ export function CommunityNotificationsScreen({
   onOpenSubscription,
 }: Props) {
   const {t, i18n} = useTranslation();
-  const {colors, spacing, radii} = useTheme();
+  const {colors, spacing, radii, glass} = useTheme();
   const state = useSyncExternalStore(
     cb => communityNotificationsStore.subscribe(() => cb()),
     () => communityNotificationsStore.getState(),
@@ -90,10 +93,12 @@ export function CommunityNotificationsScreen({
     if (!state.data) {
       if (state.status === 'error' && state.error) {
         return (
-          <ErrorState
+          <CommunityState
+            alert
+            title={t('communityApp.errors.title')}
             message={t(state.error)}
-            retryLabel={t('common.retry')}
-            onRetry={() => void communityNotificationsStore.load({force: true})}
+            actionLabel={t('common.retry')}
+            onAction={() => void communityNotificationsStore.load({force: true})}
             testID="community-notifications-error"
           />
         );
@@ -106,7 +111,7 @@ export function CommunityNotificationsScreen({
     }
     if (state.data.length === 0) {
       return (
-        <EmptyState
+        <CommunityState
           title={t('communityApp.notifications.empty')}
           message={t('communityApp.notifications.emptyText')}
           testID="community-notifications-empty"
@@ -116,12 +121,13 @@ export function CommunityNotificationsScreen({
     return (
       <View style={{gap: spacing.sm}}>
         {unread.length > 0 ? (
-          <Button
-            variant="secondary"
-            label={t('communityApp.notifications.markAllRead')}
-            onPress={() => void markNotificationsRead(unread.map(n => n.id))}
-            testID="community-notifications-mark-all"
-          />
+          <View style={{flexDirection: 'row'}}>
+            <CommunityButton
+              label={t('communityApp.notifications.markAllRead')}
+              onPress={() => void markNotificationsRead(unread.map(n => n.id))}
+              testID="community-notifications-mark-all"
+            />
+          </View>
         ) : null}
         {state.data.map(n => (
           <Pressable
@@ -135,30 +141,41 @@ export function CommunityNotificationsScreen({
               alignItems: 'center',
               gap: spacing.md,
               padding: spacing.md,
-              borderRadius: radii.md,
+              borderRadius: radii.lg,
               borderWidth: 1,
-              borderColor: colors.borderLight,
-              backgroundColor: colors.bgSurfaceAlt,
+              borderColor: glass.border,
+              backgroundColor: glass.bg,
             }}>
-            <View style={{flex: 1, gap: spacing.xs}}>
-              <Text
-                style={{
-                  fontSize: 14.5,
-                  fontWeight: n.read ? '400' : '700',
-                  color: colors.textPrimary,
-                }}>
-                {labelOf(n)}
-              </Text>
+            <MemberAvatar
+              initials={initialsOf(
+                n.type === 'support.message'
+                  ? t('communityApp.titles.support')
+                  : n.fromDisplayName || t('communityApp.notifications.someone'),
+              )}
+              size="sm"
+              src={null}
+            />
+            <View style={{flex: 1, gap: 2}}>
+              <Text variant={n.read ? 'bodySmall' : 'bodySmallStrong'}>{labelOf(n)}</Text>
               {n.type === 'message.created' && n.fromPseudonym ? (
-                <Text style={{fontSize: 12, color: colors.textMuted}}>@{n.fromPseudonym}</Text>
+                <Text variant="captionStrong" color="gold">
+                  @{n.fromPseudonym}
+                </Text>
               ) : null}
-              <Text style={{fontSize: 12, color: colors.textMuted}}>
-                {formatListTime(n.createdAt, i18n.language)}
-              </Text>
             </View>
+            <Text variant="caption" color="muted" style={{alignSelf: 'flex-start'}}>
+              {formatListTime(n.createdAt, i18n.language)}
+            </Text>
             {!n.read ? (
               <View
-                style={{width: 10, height: 10, borderRadius: radii.round, backgroundColor: colors.bluePrimary}}
+                style={{
+                  width: 10,
+                  height: 10,
+                  borderRadius: radii.round,
+                  borderWidth: 2,
+                  borderColor: colors.bgSurface,
+                  backgroundColor: colors.goldPrestige,
+                }}
                 testID={`community-notification-unread-${n.id}`}
               />
             ) : null}

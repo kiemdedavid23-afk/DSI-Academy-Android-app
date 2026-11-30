@@ -6,10 +6,14 @@
 
 import React, {useEffect, useState, useSyncExternalStore} from 'react';
 import {ActivityIndicator, Pressable, ScrollView, View} from 'react-native';
-import {Button, EmptyState, ErrorState, Icon, Text, TextField, useTheme} from '@shared/designsystem';
+import {Icon, MemberAvatar, Text, TextField, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {communityErrorKey} from '@shared/community';
+import {initialsOf} from '@shared/community';
+import {refreshAfterImageError} from '@shared/store';
+import {CommunityButton} from '../components/CommunityButton';
 import {CommunityGate} from '../components/CommunityGate';
+import {CommunityState} from '../components/CommunityState';
 import {contactsStore} from '../store/contactsStore';
 import {createGroupChat, GROUP_TITLE_MAX_LENGTH} from '../store/conversationActions';
 
@@ -27,7 +31,7 @@ export function CommunityNewGroupScreen({
   onOpenSubscription,
 }: Props) {
   const {t} = useTranslation();
-  const {colors, spacing, radii} = useTheme();
+  const {colors, spacing, radii, glass} = useTheme();
   const state = useSyncExternalStore(
     cb => contactsStore.subscribe(() => cb()),
     () => contactsStore.getState(),
@@ -71,10 +75,12 @@ export function CommunityNewGroupScreen({
   const renderContacts = () => {
     if (!state.data) {
       return state.status === 'error' ? (
-        <ErrorState
+        <CommunityState
+          alert
+          title={t('communityApp.errors.title')}
           message={t(communityErrorKey(state.error))}
-          retryLabel={t('common.retry')}
-          onRetry={() => void contactsStore.load({force: true})}
+          actionLabel={t('common.retry')}
+          onAction={() => void contactsStore.load({force: true})}
         />
       ) : (
         <ActivityIndicator color={colors.bluePrimary} />
@@ -82,7 +88,7 @@ export function CommunityNewGroupScreen({
     }
     if (state.data.contacts.length === 0) {
       return (
-        <EmptyState
+        <CommunityState
           title={t('communityApp.groups.noContactsTitle')}
           message={t('communityApp.groups.noContactsText')}
           actionLabel={t('communityApp.actions.findMember')}
@@ -93,9 +99,6 @@ export function CommunityNewGroupScreen({
     }
     return (
       <View style={{gap: spacing.sm}}>
-        <Text style={{fontSize: 13, color: colors.textMuted}}>
-          {t('communityApp.groups.selectedCount', {count: selected.length})}
-        </Text>
         {state.data.contacts.map(c => {
           const on = selected.includes(c.peer.userId);
           return (
@@ -106,27 +109,48 @@ export function CommunityNewGroupScreen({
               accessibilityState={{checked: on}}
               testID={`community-newgroup-contact-${c.peer.userId}`}
               style={{
+                minHeight: 56,
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: spacing.md,
-                padding: spacing.md,
-                borderRadius: radii.md,
+                paddingHorizontal: spacing.md,
+                paddingVertical: spacing.sm,
+                borderRadius: radii.lg,
                 borderWidth: 1,
-                borderColor: on ? colors.bluePrimary : colors.borderLight,
-                backgroundColor: colors.bgSurfaceAlt,
+                borderColor: glass.border,
+                backgroundColor: glass.bg,
               }}>
-              <View style={{flex: 1}}>
-                <Text style={{fontSize: 15, fontWeight: '600', color: colors.textPrimary}}>
-                  {c.peer.displayName}
-                </Text>
-                <Text style={{fontSize: 12.5, color: colors.textSecondary}}>
+              <View
+                style={{
+                  width: 22,
+                  height: 22,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: 4,
+                  borderWidth: 2,
+                  borderColor: colors.goldPrestige,
+                  backgroundColor: on ? colors.goldPrestige : 'transparent',
+                }}>
+                {on ? <Icon name="CheckIcon" size={14} color={colors.bgDarkPremium} /> : null}
+              </View>
+              <MemberAvatar
+                initials={initialsOf(c.peer.displayName)}
+                size="sm"
+                src={c.peer.avatarThumbUrl ?? c.peer.avatarUrl}
+                onImageError={refreshAfterImageError}
+              />
+              <View style={{flex: 1, gap: 2}}>
+                <Text variant="bodyStrong">{c.peer.displayName}</Text>
+                <Text variant="captionStrong" color="gold">
                   {c.peer.publicPseudonym}
                 </Text>
               </View>
-              {on ? <Icon name="CheckIcon" size={18} color={colors.bluePrimary} /> : null}
             </Pressable>
           );
         })}
+        <Text variant="bodySmall" color="secondary" accessibilityLiveRegion="polite">
+          {t('communityApp.groups.selectedCount', {count: selected.length})}
+        </Text>
       </View>
     );
   };
@@ -145,24 +169,27 @@ export function CommunityNewGroupScreen({
           disabled={saving}
           testID="community-newgroup-title"
         />
-        <Text style={{fontSize: 15, fontWeight: '700', color: colors.textPrimary}}>
+        <Text variant="label" color="secondary" accessibilityRole="header">
           {t('communityApp.groups.membersLabel')}
         </Text>
-        <Text style={{fontSize: 12.5, color: colors.textMuted}}>{t('communityApp.groups.note')}</Text>
+        <Text variant="bodySmall" color="secondary">
+          {t('communityApp.groups.note')}
+        </Text>
         {renderContacts()}
         {errorKey ? (
           <Text
+            variant="bodySmallStrong"
+            color="error"
             accessibilityRole="alert"
-            style={{fontSize: 13, color: colors.error}}
             testID="community-newgroup-error">
             {t(errorKey, {max: GROUP_TITLE_MAX_LENGTH})}
           </Text>
         ) : null}
         <View style={{flexDirection: 'row'}}>
-          <Button
+          <CommunityButton
+            variant="primary"
             label={saving ? t('communityApp.groups.creating') : t('communityApp.groups.submit')}
-            onPress={submit}
-            loading={saving}
+            onPress={() => void submit()}
             disabled={saving}
             testID="community-newgroup-submit"
           />

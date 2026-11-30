@@ -11,22 +11,26 @@ import {
   FlatList,
   KeyboardAvoidingView,
   Platform,
-  TextInput,
   View,
 } from 'react-native';
 import type {ChatMessage} from '../store/communityTypes';
-import {Button, EmptyState, ErrorState, Text, useTheme} from '@shared/designsystem';
+import {Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {communityMeStore} from '@shared/store';
+import {ChatBackground} from '../components/ChatBackground';
+import {CommunityBubble} from '../components/CommunityBubble';
+import {CommunityButton} from '../components/CommunityButton';
+import {CommunityComposer} from '../components/CommunityComposer';
 import {CommunityGate} from '../components/CommunityGate';
+import {CommunityState} from '../components/CommunityState';
 import {formatClock} from '../format';
 import {useCommunityRealtime} from '../hooks/useCommunityRealtime';
 import {useForegroundFallbackRefresh} from '../hooks/useForegroundFallbackRefresh';
+import {useChatTheme} from '../store/chatThemeStore';
 import {chatStore} from '../store/chatStore';
 import {markConversationRead} from '../store/communityNotificationsStore';
 
 const MAX_LENGTH = 4000;
-const COUNTER_FROM = 3500;
 
 type Props = {
   conversationId: string;
@@ -42,7 +46,7 @@ export function CommunityChatScreen({
   onOpenSubscription,
 }: Props) {
   const {t, i18n} = useTranslation();
-  const {colors, spacing, radii} = useTheme();
+  const {colors, spacing} = useTheme();
   const chat = useSyncExternalStore(
     cb => chatStore.subscribe(cb),
     () => chatStore.getState().chats[conversationId],
@@ -52,6 +56,7 @@ export function CommunityChatScreen({
     () => communityMeStore.getState(),
   );
   const myId = me.data?.userId ?? '';
+  const {theme} = useChatTheme();
   const [text, setText] = useState('');
 
   useEffect(() => {
@@ -77,39 +82,15 @@ export function CommunityChatScreen({
     }
   };
 
-  const renderBubble = ({item}: {item: ChatMessage}) => {
-    const mine = item.authorId === myId;
-    return (
-      <View
-        style={{
-          alignSelf: mine ? 'flex-end' : 'flex-start',
-          maxWidth: '82%',
-          marginVertical: spacing.xs,
-          paddingHorizontal: spacing.md,
-          paddingVertical: spacing.sm,
-          borderRadius: radii.lg,
-          backgroundColor: mine ? colors.bluePrimary : colors.bgSurfaceAlt,
-        }}
-        testID={`community-message-${item.id}`}>
-        {isGroup && !mine && item.author ? (
-          <Text style={{fontSize: 12, fontWeight: '700', color: colors.textSecondary}}>
-            {item.author.displayName}
-          </Text>
-        ) : null}
-        <Text style={{fontSize: 15, color: mine ? colors.textOnPrimary : colors.textPrimary}}>
-          {item.kind === 'file' && !item.body ? t('communityApp.chats.fileMessage') : item.body}
-        </Text>
-        <Text
-          style={{
-            fontSize: 11,
-            alignSelf: 'flex-end',
-            color: mine ? colors.textOnPrimary : colors.textMuted,
-          }}>
-          {formatClock(item.createdAt, i18n.language)}
-        </Text>
-      </View>
-    );
-  };
+  const renderBubble = ({item}: {item: ChatMessage}) => (
+    <CommunityBubble
+      mine={item.authorId === myId}
+      author={isGroup ? item.author?.displayName : null}
+      body={item.kind === 'file' && !item.body ? t('communityApp.chats.fileMessage') : item.body}
+      time={formatClock(item.createdAt, i18n.language)}
+      testID={`community-message-${item.id}`}
+    />
+  );
 
   const renderBody = () => {
     if (!chat || chat.status === 'loading') {
@@ -121,18 +102,21 @@ export function CommunityChatScreen({
     }
     if (chat.status === 'denied') {
       return (
-        <EmptyState
-          message={t(chat.errorKey ?? 'communityApp.errors.accessDenied')}
+        <CommunityState
+          alert
+          title={t(chat.errorKey ?? 'communityApp.errors.accessDenied')}
           testID="community-chat-denied"
         />
       );
     }
     if (chat.status === 'error') {
       return (
-        <ErrorState
+        <CommunityState
+          alert
+          title={t('communityApp.errors.title')}
           message={t(chat.errorKey ?? 'communityApp.errors.generic')}
-          retryLabel={t('common.retry')}
-          onRetry={() => void chatStore.open(conversationId)}
+          actionLabel={t('common.retry')}
+          onAction={() => void chatStore.open(conversationId)}
           testID="community-chat-error"
         />
       );
@@ -140,12 +124,13 @@ export function CommunityChatScreen({
     return (
       <>
         {data.length === 0 ? (
-          <View style={{flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl}}>
-            <Text style={{fontSize: 14, color: colors.textMuted}} testID="community-chat-empty">
+          <ChatBackground theme={theme} style={{flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl}}>
+            <Text variant="bodySmall" testID="community-chat-empty" style={{color: '#EAF0FF', textAlign: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: 16, backgroundColor: 'rgba(2,8,23,0.45)', overflow: 'hidden'}}>
               {t('communityApp.chat.empty')}
             </Text>
-          </View>
+          </ChatBackground>
         ) : (
+          <ChatBackground theme={theme} style={{flex: 1}}>
           <FlatList
             style={{flex: 1}}
             inverted
@@ -161,8 +146,7 @@ export function CommunityChatScreen({
                   {chat.loadingOlder ? (
                     <ActivityIndicator color={colors.bluePrimary} />
                   ) : (
-                    <Button
-                      variant="secondary"
+                    <CommunityButton
                       label={t('communityApp.chat.older')}
                       onPress={() => void chatStore.loadOlder(conversationId)}
                     />
@@ -172,60 +156,27 @@ export function CommunityChatScreen({
             }
             testID="community-chat-list"
           />
+          </ChatBackground>
         )}
         {chat.noticeKey ? (
           <Text
+            variant="bodySmallStrong"
+            color="error"
             accessibilityRole="alert"
-            style={{fontSize: 13, color: colors.error, paddingHorizontal: spacing.lg}}
+            style={{paddingHorizontal: spacing.lg, paddingVertical: spacing.xs}}
             testID="community-chat-notice">
             {t(chat.noticeKey)}
           </Text>
         ) : null}
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'flex-end',
-            gap: spacing.sm,
-            padding: spacing.md,
-            borderTopWidth: 1,
-            borderColor: colors.borderLight,
-          }}>
-          <View style={{flex: 1}}>
-            <TextInput
-              value={text}
-              onChangeText={setText}
-              placeholder={t('communityApp.chat.placeholder')}
-              placeholderTextColor={colors.textMuted}
-              accessibilityLabel={t('communityApp.chat.placeholder')}
-              multiline
-              maxLength={MAX_LENGTH}
-              editable={!chat.sending}
-              style={{
-                maxHeight: 120,
-                paddingHorizontal: spacing.md,
-                paddingVertical: spacing.sm,
-                borderRadius: radii.lg,
-                borderWidth: 1,
-                borderColor: colors.borderLight,
-                color: colors.textPrimary,
-                fontSize: 15,
-              }}
-              testID="community-chat-input"
-            />
-            {text.length >= COUNTER_FROM ? (
-              <Text style={{fontSize: 11, color: colors.textMuted, alignSelf: 'flex-end'}}>
-                {t('communityApp.chat.counter', {count: text.length, max: MAX_LENGTH})}
-              </Text>
-            ) : null}
-          </View>
-          <Button
-            label={t('communityApp.chat.send')}
-            onPress={send}
-            disabled={chat.sending || text.trim().length === 0}
-            loading={chat.sending}
-            testID="community-chat-send"
-          />
-        </View>
+        <CommunityComposer
+          value={text}
+          onChangeText={setText}
+          onSend={() => void send()}
+          placeholder={t('communityApp.chat.placeholder')}
+          maxLength={MAX_LENGTH}
+          sending={chat.sending}
+          testIDPrefix="community-chat"
+        />
       </>
     );
   };
