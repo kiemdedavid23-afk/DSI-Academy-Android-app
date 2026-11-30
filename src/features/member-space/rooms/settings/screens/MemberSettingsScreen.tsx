@@ -7,8 +7,7 @@ import {View, Pressable, Alert, BackHandler} from 'react-native';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {Text, useTheme, Icon, MemberAvatar} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
-import {memberProfileStore} from '@shared/store';
-import {sessionStore} from '@core/session';
+import {logoutMember, memberProfileStore} from '@shared/store';
 import {SettingsVersionFooter} from '../views/SettingsVersionFooter';
 import {SettingsAccountView} from '../views/SettingsAccountView';
 import {SettingsPreferencesView} from '../views/SettingsPreferencesView';
@@ -55,7 +54,7 @@ export function MemberSettingsScreen() {
         text: t('settings.logout'),
         style: 'destructive',
         onPress: () => {
-          void sessionStore.expireSession('loggedOut');
+          void logoutMember();
         },
       },
     ]);

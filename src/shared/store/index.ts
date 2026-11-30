@@ -47,3 +47,6 @@ export type {
   CommunityActionResult,
   PickAndUploadResult,
 } from './communityProfileActions';
+
+export {installationsStore} from './installationsStore';
+export {logoutMember} from './logoutAction';

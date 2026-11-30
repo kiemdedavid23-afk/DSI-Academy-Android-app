@@ -8,6 +8,7 @@ import {View, StyleSheet} from 'react-native';
 import {ThemeProvider, LoadingState, useTheme} from '@shared/designsystem';
 import {initI18n, changeLanguage, i18n} from '@shared/i18n';
 import {preferencesStore} from '@shared/preferences';
+import {installationsStore} from '@shared/store';
 import {sessionStore, sessionExpiryWatch} from '@core/session';
 import {RootNavigator} from '../navigation/RootNavigator';
 import {featureFlags} from '@core/config/featureFlags';
@@ -34,6 +35,10 @@ function Bootstrap({children}: {children: React.ReactNode}) {
           void sessionStore.expireSession(reason);
         },
       });
+      installationsStore.configure({
+        getLocale: () => preferencesStore.get().language,
+      });
+      installationsStore.start();
       if (!cancelled) {
         setReady(true);
       }
@@ -47,6 +52,7 @@ function Bootstrap({children}: {children: React.ReactNode}) {
     const unsub = preferencesStore.subscribe(() => {
       const lang = preferencesStore.get().language;
       void changeLanguage(lang);
+      installationsStore.request('locale');
     });
     return unsub;
   }, []);

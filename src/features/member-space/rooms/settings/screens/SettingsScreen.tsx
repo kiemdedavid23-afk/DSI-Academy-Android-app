@@ -7,7 +7,7 @@ import React from 'react';
 import {Alert, StyleSheet, View} from 'react-native';
 import {Button, Card, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
-import {sessionStore} from '@core/session';
+import {logoutMember} from '@shared/store';
 
 export function SettingsScreen() {
   const {t} = useTranslation();
@@ -20,7 +20,7 @@ export function SettingsScreen() {
         text: t('settings.security.logoutBtn'),
         style: 'destructive',
         onPress: () => {
-          void sessionStore.expireSession('loggedOut');
+          void logoutMember();
         },
       },
     ]);

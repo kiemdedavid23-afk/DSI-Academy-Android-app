@@ -45,3 +45,6 @@ coverage/
 # Polices et images : hébergées dans la Release assets-v1 (récupérées par le CI)
 src/assets/fonts/
 src/assets/images/
+
+# Firebase (secret GitHub GOOGLE_SERVICES_JSON)
+android/app/google-services.json
