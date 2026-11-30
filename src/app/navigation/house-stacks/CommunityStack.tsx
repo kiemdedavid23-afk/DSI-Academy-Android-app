@@ -114,6 +114,20 @@ function CommunityBrandHeader({navigation}: NativeStackHeaderProps) {
   );
 }
 
+/** En-tête d'une discussion : avatar, nom et accès à la fiche du membre. */
+function CommunityChatNavHeader({route, navigation}: NativeStackHeaderProps) {
+  const {id, title, type} = route.params as CommunityStackParamList['Chat'];
+  return (
+    <CommunityChatHeader
+      conversationId={id}
+      title={title}
+      type={type}
+      onBack={() => navigation.goBack()}
+      onOpenMember={ref => navigation.navigate('Member', {ref})}
+    />
+  );
+}
+
 export function CommunityStack() {
   const {t} = useTranslation();
   return (
@@ -134,22 +148,7 @@ export function CommunityStack() {
           );
         }}
       </Stack.Screen>
-      <Stack.Screen
-        name="Chat"
-        options={{
-          header: ({route, navigation}) => {
-            const {id, title, type} = route.params as CommunityStackParamList['Chat'];
-            return (
-              <CommunityChatHeader
-                conversationId={id}
-                title={title}
-                type={type}
-                onBack={() => navigation.goBack()}
-                onOpenMember={ref => navigation.navigate('Member', {ref})}
-              />
-            );
-          },
-        }}>
+      <Stack.Screen name="Chat" options={{header: CommunityChatNavHeader}}>
         {({route, navigation}) => {
           const parent = navigation.getParent();
           return (

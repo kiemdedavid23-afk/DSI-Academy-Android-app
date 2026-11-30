@@ -9,10 +9,10 @@
 
 import React from 'react';
 import {Image, View, StyleSheet} from 'react-native';
-import type {CommunityPeer} from '@core/api/endpoints/community/common.types';
 import {Text, useTheme} from '@shared/designsystem';
 import {initialsOf} from '@shared/community';
 import {refreshAfterImageError} from '@shared/store';
+import type {CommunityPeer} from '../store/communityTypes';
 import {useChatTheme} from '../store/chatThemeStore';
 
 const SENDER_AVATAR = 28;
@@ -65,12 +65,13 @@ export function CommunityBubble({
   const text = mine ? theme.outText : theme.inText;
   const tail = Math.min(radius, 6);
   const name = author ?? sender?.displayName ?? '';
+  const topGap = first ? spacing.sm : 2;
   return (
     <View
       style={[
         styles.line,
         mine ? styles.lineMine : styles.lineTheirs,
-        {marginTop: first ? spacing.sm : 2, gap: spacing.xs},
+        {marginTop: topGap, gap: spacing.xs},
       ]}>
       {!mine && withAvatarSlot ? (
         <View style={styles.slot}>{last ? <SenderAvatar sender={sender} name={name} /> : null}</View>

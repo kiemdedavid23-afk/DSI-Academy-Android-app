@@ -37,6 +37,7 @@ type Props = {
 };
 
 const BADGE = 48;
+const AVATAR_SM = 44;
 
 function ActionRow({
   icon,
@@ -83,6 +84,8 @@ function PersonLine({
   testID: string;
 }) {
   const {colors, spacing, radii} = useTheme();
+  // Les boutons d'une demande s'alignent sous le nom, après l'avatar.
+  const indent = AVATAR_SM + spacing.md;
   return (
     <View testID={testID} style={{paddingVertical: spacing.xs}}>
       <View style={[styles.row, {gap: spacing.md}]}>
@@ -114,7 +117,7 @@ function PersonLine({
           </Text>
         </Pressable>
       </View>
-      {extra ? <View style={[styles.extra, {gap: spacing.sm, marginLeft: 44 + spacing.md, marginTop: spacing.xs}]}>{extra}</View> : null}
+      {extra ? <View style={[styles.extra, {gap: spacing.sm, marginLeft: indent, marginTop: spacing.xs}]}>{extra}</View> : null}
     </View>
   );
 }

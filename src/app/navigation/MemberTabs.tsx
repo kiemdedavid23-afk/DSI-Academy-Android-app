@@ -276,9 +276,10 @@ function CommunityHouse() {
   const hidden = useCommunityBarHidden();
   const inChat = getFocusedRouteNameFromRoute(route) === 'Chat';
   const barVisible = !inChat && !hidden;
+  const bottomPad = barVisible ? 0 : insets.bottom;
   return (
     <View
-      style={[styles.house, {backgroundColor: colors.bgApp, paddingBottom: barVisible ? 0 : insets.bottom}]}>
+      style={[styles.house, {backgroundColor: colors.bgApp, paddingBottom: bottomPad}]}>
       <CommunityStack />
       {inChat ? null : <CommunityBarToggle />}
     </View>
