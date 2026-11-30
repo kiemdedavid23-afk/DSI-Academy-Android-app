@@ -43,6 +43,9 @@ export function mapConversationList(
       peer: mapPeer(raw.peer),
       lastMessage: str(raw.lastMessage),
       lastMessageAt: num(raw.lastMessageAt),
+      lastMessageAuthor: isRecord(raw.lastMessageAuthor)
+        ? str(raw.lastMessageAuthor.displayName)
+        : str(raw.lastMessageAuthor),
       createdAt: num(raw.createdAt),
     });
   }

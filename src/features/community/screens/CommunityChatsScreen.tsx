@@ -118,7 +118,7 @@ export function CommunityChatsScreen({
         {visible.length === 0 ? (
           <CommunityState title={t('communityApp.chats.noResults')} testID="community-chats-nomatch" />
         ) : (
-          <View style={{gap: spacing.sm}}>
+          <View>
             {visible.map(c => (
               <ConversationRow
                 key={c.id}

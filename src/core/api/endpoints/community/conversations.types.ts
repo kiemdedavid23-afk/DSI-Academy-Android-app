@@ -15,6 +15,10 @@ export type ConversationSummary = {
   lastMessage: string | null;
   /** Millisecondes. */
   lastMessageAt: number | null;
+  /** Nom affiché de l'auteur du dernier message (aperçu des groupes et espaces). Absent si le Worker ne le fournit pas. */
+  lastMessageAuthor?: string | null;
+  /** Vrai si le dernier message est celui du membre connecté (renseigné en direct). */
+  lastMessageMine?: boolean;
   createdAt: number | null;
 };
 

@@ -70,7 +70,8 @@
       "typeSpace": "Espace",
       "typeOfficial": "Support DSI",
       "fileMessage": "Pièce jointe",
-      "noMessage": "Aucun message"
+      "noMessage": "Aucun message",
+      "you": "Vous"
     },
     "chat": {
       "placeholder": "Écrire un message",

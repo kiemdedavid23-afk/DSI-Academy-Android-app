@@ -3,7 +3,7 @@
 import {listConversations} from '@core/api/endpoints/community/conversations.api';
 import type {ChatMessage, ConversationSummary} from '@core/api/endpoints/community/conversations.types';
 import {isRateLimited} from '@core/network';
-import {createResourceStore, storeRegistry} from '@shared/store';
+import {communityMeStore, createResourceStore, storeRegistry} from '@shared/store';
 
 const TTL_MS = 10_000;
 
@@ -49,6 +49,8 @@ export function applyIncomingMessage(conversationId: string, message: ChatMessag
     ...found,
     lastMessage: message.kind === 'text' ? message.body : null,
     lastMessageAt: message.createdAt,
+    lastMessageAuthor: message.author?.displayName ?? null,
+    lastMessageMine: message.authorId !== '' && message.authorId === communityMeStore.getState().data?.userId,
   };
   conversationsStore.api.setState({
     data: [updated, ...list.filter(c => c.id !== conversationId)],

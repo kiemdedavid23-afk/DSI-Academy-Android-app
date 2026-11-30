@@ -70,7 +70,8 @@
       "typeSpace": "Space",
       "typeOfficial": "DSI Support",
       "fileMessage": "Attachment",
-      "noMessage": "No messages"
+      "noMessage": "No messages",
+      "you": "You"
     },
     "chat": {
       "placeholder": "Write a message",
