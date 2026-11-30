@@ -179,7 +179,7 @@ export function CommunitySpacesScreen({
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{padding: spacing.lg, gap: spacing.lg}}
         testID="screen-community-spaces">
-        <CommunityHeader variant="page" active="spaces" onNavigate={onNavigate} />
+        <CommunityHeader active="spaces" onNavigate={onNavigate} />
         <View style={[styles.view4, {gap: spacing.sm}]}>
           <CommunitySearch
             value={query}

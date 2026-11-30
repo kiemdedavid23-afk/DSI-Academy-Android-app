@@ -13,7 +13,7 @@ import {refreshAfterImageError} from '@shared/store';
 import {formatListTime} from '../format';
 
 type Props = {
-  conversation: ConversationSummary & {type: 'direct' | 'group' | 'space'};
+  conversation: ConversationSummary;
   unread: number;
   locale: string;
   onPress: () => void;
@@ -27,7 +27,9 @@ export function ConversationRow({conversation: c, unread, locale, onPress}: Prop
       ? t('communityApp.chats.typeGroup')
       : c.type === 'space'
         ? t('communityApp.chats.typeSpace')
-        : c.peer?.pseudonym
+        : c.type === 'official'
+          ? t('communityApp.chats.typeOfficial')
+          : c.peer?.pseudonym
           ? `@${c.peer.pseudonym}`
           : '';
   const preview =

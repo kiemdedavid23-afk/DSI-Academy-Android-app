@@ -6,8 +6,8 @@
  * | message_created              | Discussion (id, titre et type connus si possible) |
  * | support_message_created      | Support DSI                                  |
  * | contact_requested / accepted | Contacts                                     |
- * | call_missed / call_unanswered| Accueil Communauté (écran d'appels : Partie D) |
- * | call_monthly_quota_exhausted | Accueil Communauté                           |
+ * | call_missed / call_unanswered| Discussions (écran d'appels : Partie D)      |
+ * | call_monthly_quota_exhausted | Discussions                                  |
  * | call_incoming / call_cancelled | aucun (Partie D)                           |
  */
 
@@ -20,8 +20,7 @@ export type PushRoute =
   | {screen: 'Chat'; id: string; title: string; type: ChatType}
   | {screen: 'Chats'}
   | {screen: 'Support'}
-  | {screen: 'Contacts'}
-  | {screen: 'Home'};
+  | {screen: 'Contacts'};
 
 export type KnownConversation = {title: string; type: ChatType};
 
@@ -55,7 +54,7 @@ export function resolvePushRoute(
     case 'call_missed':
     case 'call_unanswered':
     case 'quota':
-      return {screen: 'Home'};
+      return {screen: 'Chats'};
     default:
       return null;
   }

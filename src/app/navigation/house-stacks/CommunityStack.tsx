@@ -1,6 +1,7 @@
 /**
  * Pile Communauté. Les écrans ne connaissent pas la navigation : elle est
- * branchée ici. Lots livrés : accueil, trouver un membre, fiche membre,
+ * branchée ici. On entre directement sur les Discussions (pas de page d'accueil).
+ * Lots livrés : trouver un membre, fiche membre,
  * contacts (C3), discussions, discussion, nouveau groupe (C4), espaces, espace,
  * nouvel espace et fil d'activité (C5), notifications, Support DSI et
  * réglages (C6). La création du
@@ -10,9 +11,11 @@
 import React from 'react';
 import {
   createNativeStackNavigator,
+  type NativeStackHeaderProps,
   type NativeStackNavigationProp,
 } from '@react-navigation/native-stack';
 import {useTranslation} from '@shared/i18n';
+import {MemberHeader} from '@features/member-space/shell/components/MemberHeader';
 import type {CommunityTarget} from '@features/community/components/CommunityHeader';
 import {CommunityActivityScreen} from '@features/community/screens/CommunityActivityScreen';
 import {CommunityChatScreen} from '@features/community/screens/CommunityChatScreen';
@@ -21,7 +24,6 @@ import {CommunityChatsScreen} from '@features/community/screens/CommunityChatsSc
 import {CommunityContactsScreen} from '@features/community/screens/CommunityContactsScreen';
 import {CommunityCreateSpaceScreen} from '@features/community/screens/CommunityCreateSpaceScreen';
 import {CommunityFindMemberScreen} from '@features/community/screens/CommunityFindMemberScreen';
-import {CommunityHomeScreen} from '@features/community/screens/CommunityHomeScreen';
 import {CommunityNotificationsScreen} from '@features/community/screens/CommunityNotificationsScreen';
 import {CommunityMemberScreen} from '@features/community/screens/CommunityMemberScreen';
 import {CommunityNewGroupScreen} from '@features/community/screens/CommunityNewGroupScreen';
@@ -31,7 +33,6 @@ import {CommunitySpacesScreen} from '@features/community/screens/CommunitySpaces
 import {CommunitySupportScreen} from '@features/community/screens/CommunitySupportScreen';
 
 export type CommunityStackParamList = {
-  Home: undefined;
   Chats: undefined;
   /** `title` : nom affiché du pair, titre du groupe ou nom de l'espace, connu de l'écran appelant. */
   Chat: {id: string; title: string; type: 'direct' | 'group' | 'space'};
@@ -93,33 +94,33 @@ function navigateTo(
   }
 }
 
+/** En-tête de marque du site (icône, DSI Academy, mot d'accueil, cloche, heure). */
+function CommunityBrandHeader({navigation}: NativeStackHeaderProps) {
+  return (
+    <MemberHeader
+      showMenu={false}
+      bellFirst
+      welcomeKey="houses.welcome.community"
+      onOpenDrawer={() => {}}
+      onOpenNotifications={() =>
+        navigation.getParent()?.navigate('MemberSpace', {screen: 'MemberNotifications'})
+      }
+    />
+  );
+}
+
 export function CommunityStack() {
   const {t} = useTranslation();
   return (
     <Stack.Navigator screenOptions={{headerShown: true}}>
-      <Stack.Screen name="Home" options={{headerShown: false}}>
-        {({navigation}) => {
-          const parent = navigation.getParent();
-          return (
-            <CommunityHomeScreen
-              onNavigate={target => navigateTo(navigation, target)}
-              onOpenChat={(id, title, type) => navigation.navigate('Chat', {id, title, type})}
-              onOpenSpace={id => navigation.navigate('Space', {id})}
-              onOpenProfile={() => parent?.navigate('MemberSpace', {screen: 'MemberProfile'})}
-              onOpenSubscription={() =>
-                parent?.navigate('MemberSpace', {screen: 'MemberSubscription'})
-              }
-            />
-          );
-        }}
-      </Stack.Screen>
-      <Stack.Screen name="Chats" options={{headerShown: false}}>
+      <Stack.Screen name="Chats" options={{header: CommunityBrandHeader}}>
         {({navigation}) => {
           const parent = navigation.getParent();
           return (
             <CommunityChatsScreen
               onNavigate={target => navigateTo(navigation, target)}
               onOpenChat={(id, title, type) => navigation.navigate('Chat', {id, title, type})}
+              onOpenSupport={() => navigation.navigate('Support')}
               onOpenProfile={() => parent?.navigate('MemberSpace', {screen: 'MemberProfile'})}
               onOpenSubscription={() =>
                 parent?.navigate('MemberSpace', {screen: 'MemberSubscription'})
@@ -161,7 +162,7 @@ export function CommunityStack() {
           );
         }}
       </Stack.Screen>
-      <Stack.Screen name="Spaces" options={{headerShown: false}}>
+      <Stack.Screen name="Spaces" options={{header: CommunityBrandHeader}}>
         {({navigation}) => {
           const parent = navigation.getParent();
           return (
@@ -278,7 +279,7 @@ export function CommunityStack() {
           );
         }}
       </Stack.Screen>
-      <Stack.Screen name="Contacts" options={{headerShown: false}}>
+      <Stack.Screen name="Contacts" options={{header: CommunityBrandHeader}}>
         {({navigation}) => {
           const parent = navigation.getParent();
           return (

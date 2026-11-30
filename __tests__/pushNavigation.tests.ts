@@ -71,7 +71,7 @@ describe('app prête', () => {
     expect(nav.navigate.mock.calls.map((c: unknown[]) => (c[1] as {screen: string}).screen)).toEqual([
       'Support',
       'Contacts',
-      'Home',
+      'Chats',
     ]);
   });
   it('push d\'appel (famille A) : rien', () => {

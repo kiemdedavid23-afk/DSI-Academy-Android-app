@@ -278,7 +278,7 @@ export function CommunityContactsScreen({
           />
         }
         testID="screen-community-contacts">
-        <CommunityHeader variant="page" active="contacts" onNavigate={onNavigate} />
+        <CommunityHeader active="contacts" onNavigate={onNavigate} />
         {renderBody()}
       </ScrollView>
     </CommunityGate>

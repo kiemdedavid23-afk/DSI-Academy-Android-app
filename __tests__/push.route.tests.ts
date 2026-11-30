@@ -32,14 +32,14 @@ describe('table de routage : les 9 types du contrat', () => {
   it('4. contact_accepted → Contacts', () => {
     expect(resolvePushRoute(opened('contacts', {relationId: 'r2'}))).toEqual({screen: 'Contacts'});
   });
-  it('5. call_missed → Accueil Communauté', () => {
-    expect(resolvePushRoute(opened('calls_missed', {callId: 'c1', mode: 'audio', raison: 'NO_ANSWER'}))).toEqual({screen: 'Home'});
+  it('5. call_missed → Discussions', () => {
+    expect(resolvePushRoute(opened('calls_missed', {callId: 'c1', mode: 'audio', raison: 'NO_ANSWER'}))).toEqual({screen: 'Chats'});
   });
-  it('6. call_unanswered → Accueil Communauté', () => {
-    expect(resolvePushRoute(opened('calls_missed', {callId: 'c1'}))).toEqual({screen: 'Home'});
+  it('6. call_unanswered → Discussions', () => {
+    expect(resolvePushRoute(opened('calls_missed', {callId: 'c1'}))).toEqual({screen: 'Chats'});
   });
-  it('7. call_monthly_quota_exhausted → Accueil Communauté', () => {
-    expect(resolvePushRoute(opened('quota', {periode: '2026-11', quotaSecondes: '600', secondesRestantes: '0'}))).toEqual({screen: 'Home'});
+  it('7. call_monthly_quota_exhausted → Discussions', () => {
+    expect(resolvePushRoute(opened('quota', {periode: '2026-11', quotaSecondes: '600', secondesRestantes: '0'}))).toEqual({screen: 'Chats'});
   });
   it('8. call_incoming (famille A) → aucun écran (Partie D)', () => {
     expect(resolvePushRoute(opened(null, {dsi_type: 'call_incoming', callId: 'c1', mode: 'audio'}))).toBeNull();

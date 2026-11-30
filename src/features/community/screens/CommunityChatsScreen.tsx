@@ -6,7 +6,6 @@
 
 import React, {useEffect, useMemo, useState, useSyncExternalStore} from 'react';
 import {ActivityIndicator, ScrollView, View, StyleSheet} from 'react-native';
-import type {ConversationSummary} from '../store/communityTypes';
 import {useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {communityErrorKey} from '@shared/community';
@@ -28,11 +27,18 @@ const FILTERS: Filter[] = ['all', 'direct', 'group', 'space'];
 type Props = {
   onNavigate: (target: CommunityTarget) => void;
   onOpenChat: (id: string, title: string, type: 'direct' | 'group' | 'space') => void;
+  onOpenSupport: () => void;
   onOpenProfile: () => void;
   onOpenSubscription: () => void;
 };
 
-export function CommunityChatsScreen({onNavigate, onOpenChat, onOpenProfile, onOpenSubscription}: Props) {
+export function CommunityChatsScreen({
+  onNavigate,
+  onOpenChat,
+  onOpenSupport,
+  onOpenProfile,
+  onOpenSubscription,
+}: Props) {
   const {t, i18n} = useTranslation();
   const {colors, spacing} = useTheme();
   const state = useSyncExternalStore(
@@ -50,15 +56,8 @@ export function CommunityChatsScreen({onNavigate, onOpenChat, onOpenProfile, onO
   useCommunityRealtime();
   useForegroundFallbackRefresh(refreshConversations);
 
-  // Le Support (type `official`) arrive avec le lot C6.
-  const items = useMemo(
-    () =>
-      (state.data ?? []).filter(
-        (c): c is ConversationSummary & {type: 'direct' | 'group' | 'space'} =>
-          c.type === 'direct' || c.type === 'group' || c.type === 'space',
-      ),
-    [state.data],
-  );
+  // Le Support DSI (type `official`) figure dans la liste, sous « Toutes ».
+  const items = useMemo(() => state.data ?? [], [state.data]);
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter(c => {
@@ -126,7 +125,9 @@ export function CommunityChatsScreen({onNavigate, onOpenChat, onOpenProfile, onO
                 conversation={c}
                 unread={unreadByChat[c.id] ?? 0}
                 locale={i18n.language}
-                onPress={() => onOpenChat(c.id, c.title, c.type)}
+                onPress={() =>
+                  c.type === 'official' ? onOpenSupport() : onOpenChat(c.id, c.title, c.type)
+                }
               />
             ))}
           </View>
@@ -142,7 +143,7 @@ export function CommunityChatsScreen({onNavigate, onOpenChat, onOpenProfile, onO
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{padding: spacing.lg, paddingBottom: spacing.xxxl * 3, gap: spacing.lg}}
           testID="screen-community-chats">
-          <CommunityHeader variant="page" active="chats" onNavigate={onNavigate} />
+          <CommunityHeader active="chats" onNavigate={onNavigate} />
           {renderBody()}
         </ScrollView>
         <CommunityNewButton onNavigate={onNavigate} />
