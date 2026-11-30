@@ -148,7 +148,7 @@ export function CommunityStack() {
           );
         }}
       </Stack.Screen>
-      <Stack.Screen name="Chat" options={{header: CommunityChatNavHeader}}>
+      <Stack.Screen name="Chat" options={{header: CommunityChatNavHeader, headerTransparent: true}}>
         {({route, navigation}) => {
           const parent = navigation.getParent();
           return (

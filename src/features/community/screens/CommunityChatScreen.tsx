@@ -10,15 +10,16 @@ import {
   ActivityIndicator,
   FlatList,
   KeyboardAvoidingView,
-  Platform,
   View,
   StyleSheet,
 } from 'react-native';
 import type {ChatMessage} from '../store/communityTypes';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {communityMeStore} from '@shared/store';
 import {ChatBackground} from '../components/ChatBackground';
+import {CHAT_HEADER_BODY} from '../components/CommunityChatHeader';
 import {CommunityBubble} from '../components/CommunityBubble';
 import {CommunityButton} from '../components/CommunityButton';
 import {CommunityComposer} from '../components/CommunityComposer';
@@ -49,6 +50,8 @@ export function CommunityChatScreen({
 }: Props) {
   const {t, i18n} = useTranslation();
   const {colors, spacing} = useTheme();
+  // L'en-tête est transparent : le contenu commence sous ses capsules.
+  const headerSpace = useSafeAreaInsets().top + CHAT_HEADER_BODY;
   const chat = useSyncExternalStore(
     cb => chatStore.subscribe(cb),
     () => chatStore.getState().chats[conversationId],
@@ -123,36 +126,40 @@ export function CommunityChatScreen({
   const renderBody = () => {
     if (!chat || chat.status === 'loading') {
       return (
-        <View style={styles.view1} testID="community-chat-loading">
+        <View style={[styles.view1, {paddingTop: headerSpace}]} testID="community-chat-loading">
           <ActivityIndicator color={colors.bluePrimary} />
         </View>
       );
     }
     if (chat.status === 'denied') {
       return (
-        <CommunityState
-          alert
-          title={t(chat.errorKey ?? 'communityApp.errors.accessDenied')}
-          testID="community-chat-denied"
-        />
+        <View style={{paddingTop: headerSpace}}>
+          <CommunityState
+            alert
+            title={t(chat.errorKey ?? 'communityApp.errors.accessDenied')}
+            testID="community-chat-denied"
+          />
+        </View>
       );
     }
     if (chat.status === 'error') {
       return (
-        <CommunityState
-          alert
-          title={t('communityApp.errors.title')}
-          message={t(chat.errorKey ?? 'communityApp.errors.generic')}
-          actionLabel={t('common.retry')}
-          onAction={() => { chatStore.open(conversationId); }}
-          testID="community-chat-error"
-        />
+        <View style={{paddingTop: headerSpace}}>
+          <CommunityState
+            alert
+            title={t('communityApp.errors.title')}
+            message={t(chat.errorKey ?? 'communityApp.errors.generic')}
+            actionLabel={t('common.retry')}
+            onAction={() => { chatStore.open(conversationId); }}
+            testID="community-chat-error"
+          />
+        </View>
       );
     }
     return (
       <>
         {data.length === 0 ? (
-          <ChatBackground theme={theme} style={[styles.chatBackground1, {padding: spacing.xl}]}>
+          <ChatBackground theme={theme} style={[styles.chatBackground1, {padding: spacing.xl, paddingTop: headerSpace}]}>
             <Text variant="bodySmall" testID="community-chat-empty" style={[
               styles.text1,
               {color: colors.onPhotoText, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: colors.onPhotoScrim},
@@ -172,18 +179,20 @@ export function CommunityChatScreen({
             onEndReachedThreshold={0.3}
             onEndReached={() => { chatStore.loadOlder(conversationId); }}
             ListFooterComponent={
-              chat.hasMore ? (
-                <View style={[styles.view2, {padding: spacing.sm}]}>
-                  {chat.loadingOlder ? (
-                    <ActivityIndicator color={colors.bluePrimary} />
-                  ) : (
-                    <CommunityButton
-                      label={t('communityApp.chat.older')}
-                      onPress={() => { chatStore.loadOlder(conversationId); }}
-                    />
-                  )}
-                </View>
-              ) : undefined
+              <View style={{paddingTop: headerSpace}}>
+                {chat.hasMore ? (
+                  <View style={[styles.view2, {padding: spacing.sm}]}>
+                    {chat.loadingOlder ? (
+                      <ActivityIndicator color={colors.bluePrimary} />
+                    ) : (
+                      <CommunityButton
+                        label={t('communityApp.chat.older')}
+                        onPress={() => { chatStore.loadOlder(conversationId); }}
+                      />
+                    )}
+                  </View>
+                ) : null}
+              </View>
             }
             testID="community-chat-list"
           />
@@ -216,7 +225,8 @@ export function CommunityChatScreen({
     <CommunityGate onOpenProfile={onOpenProfile} onOpenSubscription={onOpenSubscription}>
       <KeyboardAvoidingView
         style={styles.keyboardAvoidingView1}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        // Android en mode bord à bord : la fenêtre ne se redimensionne plus, le clavier recouvrirait la saisie.
+        behavior="padding"
         testID="screen-community-chat">
         {renderBody()}
       </KeyboardAvoidingView>

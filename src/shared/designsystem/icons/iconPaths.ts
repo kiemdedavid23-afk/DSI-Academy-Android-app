@@ -183,6 +183,14 @@ export const iconShapes = {
   /** Plus (ajouter à la liste) — PlusIcon (site) */
   PlusIcon: [{type: 'path', d: 'M12 5v14M5 12h14'}],
 
+  /** Téléphone — appel (en-tête d'une discussion ; tracé Feather, même style 24 / trait 1,8) */
+  PhoneIcon: [
+    {
+      type: 'path',
+      d: 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z',
+    },
+  ],
+
   /** Menu (trois barres) — MenuIcon (site : Communauté) */
   MenuIcon: [{type: 'path', d: 'M4 7h16M4 12h16M4 17h10'}],
   /** Activité (pouls) — fil d'activité de la Communauté */
