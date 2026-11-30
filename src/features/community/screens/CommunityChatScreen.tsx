@@ -125,7 +125,7 @@ export function CommunityChatScreen({
       <>
         {data.length === 0 ? (
           <ChatBackground theme={theme} style={{flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl}}>
-            <Text variant="bodySmall" testID="community-chat-empty" style={{color: '#EAF0FF', textAlign: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: 16, backgroundColor: 'rgba(2,8,23,0.45)', overflow: 'hidden'}}>
+            <Text variant="bodySmall" testID="community-chat-empty" style={{color: colors.onPhotoText, textAlign: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: 16, backgroundColor: colors.onPhotoScrim, overflow: 'hidden'}}>
               {t('communityApp.chat.empty')}
             </Text>
           </ChatBackground>

@@ -8,7 +8,7 @@ import {readInitialOpenedPush, watchOpenedPush, type OpenedPush} from '@core/pla
 import {sessionStore} from '@core/session';
 import {conversationsStore} from '@features/community/store/conversationsStore';
 import {navigationRef} from './navigationRef';
-import {resolvePushRoute, type PushRoute} from './pushRoute';
+import {resolvePushRoute, type KnownConversation, type PushRoute} from './pushRoute';
 
 export const PENDING_TTL_MS = 2 * 60 * 1000;
 
@@ -16,9 +16,13 @@ let pending: {route: PushRoute; at: number} | null = null;
 let lastKey: string | null = null;
 let stopStart: (() => void) | null = null;
 
-function known(id: string) {
+function known(id: string): KnownConversation | null {
   const c = conversationsStore.getState().data?.find(x => x.id === id);
-  return c ? {title: c.title, type: c.type} : null;
+  if (!c) {
+    return null;
+  }
+  // « official » n'a pas d'écran de discussion propre : il s'ouvre comme une discussion directe.
+  return {title: c.title, type: c.type === 'official' ? 'direct' : c.type};
 }
 
 function alreadyThere(route: PushRoute): boolean {

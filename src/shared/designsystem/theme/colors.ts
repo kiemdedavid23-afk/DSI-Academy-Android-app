@@ -160,6 +160,15 @@ export type ColorTokens = {
   skeletonShine: string;
   skeletonBaseOnDark: string;
   skeletonShineOnDark: string;
+  // Texte et pastilles posés sur une photo de fond (discussions, profil membre)
+  /** Texte d'un message d'état affiché sur le fond d'une discussion. */
+  onPhotoText: string;
+  /** Voile sombre derrière un texte ou un bouton posé sur une photo. */
+  onPhotoScrim: string;
+  /** Bordure d'un bouton rond posé sur une photo. */
+  onPhotoBorder: string;
+  /** Icône posée sur une photo. */
+  onPhotoIcon: string;
 };
 
 /** Couleur `#RRGGBB` avec transparence, au format `rgba(r, g, b, a)`. */
@@ -259,6 +268,11 @@ const FEATURE_TOKENS = {
   badgeExpiredOnDarkText: '#FCA5A5',
   drawerActiveIconBgDark: '#2563EB',
   drawerSubBtnText: '#0F172A',
+
+  onPhotoText: '#EAF0FF',
+  onPhotoScrim: withAlpha('#020817', 0.45),
+  onPhotoBorder: withAlpha('#FFFFFF', 0.28),
+  onPhotoIcon: '#FFFFFF',
 };
 
 export const lightColors: ColorTokens = {

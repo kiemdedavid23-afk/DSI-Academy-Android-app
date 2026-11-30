@@ -292,8 +292,8 @@ export function CommunityMemberScreen({
       justifyContent: 'center' as const,
       borderRadius: radii.round,
       borderWidth: 1,
-      borderColor: onPhoto ? 'rgba(255,255,255,0.28)' : colors.borderLight,
-      backgroundColor: onPhoto ? 'rgba(2,8,23,0.45)' : colors.bgSurface,
+      borderColor: onPhoto ? colors.onPhotoBorder : colors.borderLight,
+      backgroundColor: onPhoto ? colors.onPhotoScrim : colors.bgSurface,
     };
 
     const heroInner = (
@@ -318,7 +318,7 @@ export function CommunityMemberScreen({
                 accessibilityRole="button"
                 accessibilityLabel={t('communityApp.actions.close')}
                 style={roundBtn}>
-                <Icon name="XIcon" size={20} color="#FFFFFF" />
+                <Icon name="XIcon" size={20} color={colors.onPhotoIcon} />
               </Pressable>
             ) : null}
             <Pressable
@@ -327,7 +327,7 @@ export function CommunityMemberScreen({
               accessibilityLabel={t('communityApp.member.more')}
               testID="community-member-more"
               style={roundBtn}>
-              <Icon name="MenuIcon" size={20} color={onPhoto ? '#FFFFFF' : colors.textPrimary} />
+              <Icon name="MenuIcon" size={20} color={onPhoto ? colors.onPhotoIcon : colors.textPrimary} />
             </Pressable>
           </View>
         ) : null}
@@ -378,11 +378,11 @@ export function CommunityMemberScreen({
                   paddingHorizontal: spacing.xs,
                   borderRadius: 20,
                   borderWidth: 1,
-                  borderColor: onPhoto ? 'rgba(255,255,255,0.28)' : colors.borderLight,
-                  backgroundColor: onPhoto ? 'rgba(2,8,23,0.45)' : colors.bgSurface,
+                  borderColor: onPhoto ? colors.onPhotoBorder : colors.borderLight,
+                  backgroundColor: onPhoto ? colors.onPhotoScrim : colors.bgSurface,
                   opacity: busy ? 0.6 : 1,
                 }}>
-                <Icon name={tile.icon} size={22} color={onPhoto ? '#FFFFFF' : colors.textPrimary} />
+                <Icon name={tile.icon} size={22} color={onPhoto ? colors.onPhotoIcon : colors.textPrimary} />
                 <Text variant="captionStrong" color={onPhoto ? 'onDark' : 'primary'} style={{textAlign: 'center'}}>
                   {tile.label}
                 </Text>
