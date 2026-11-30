@@ -300,6 +300,10 @@
       "notifySpaces": "Notifications des espaces",
       "save": "Enregistrer",
       "saved": "Réglages enregistrés.",
+      "pushTitle": "Notifications de cet appareil",
+      "pushOn": "Activées : vous recevez les alertes, même application fermée.",
+      "pushOff": "Désactivées dans Android : vous ne recevrez pas les alertes quand l'application est fermée.",
+      "pushOpen": "Ouvrir les réglages Android",
       "notice": "Vos choix sont enregistrés, mais ne sont pas encore appliqués : ils n’empêchent pas, pour l’instant, de recevoir un message ou un appel."
     }
   }

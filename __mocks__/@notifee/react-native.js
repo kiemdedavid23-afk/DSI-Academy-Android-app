@@ -9,6 +9,7 @@ module.exports = {
     getInitialNotification: jest.fn(async () => null),
     onForegroundEvent: jest.fn(() => jest.fn()),
     onBackgroundEvent: jest.fn(),
+    openNotificationSettings: jest.fn(async () => undefined),
   },
   AndroidImportance: {DEFAULT: 3, HIGH: 4},
   AuthorizationStatus: {NOT_DETERMINED: -1, DENIED: 0, AUTHORIZED: 1, PROVISIONAL: 2},

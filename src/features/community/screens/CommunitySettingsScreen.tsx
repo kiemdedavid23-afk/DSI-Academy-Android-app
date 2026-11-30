@@ -16,6 +16,7 @@ import {
 import {Button, ErrorState, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {CommunityGate} from '../components/CommunityGate';
+import {PushStatusCard} from '../components/PushStatusCard';
 import {saveSettingsAction, settingsStore} from '../store/settingsStore';
 
 type Props = {
@@ -134,6 +135,7 @@ export function CommunitySettingsScreen({onOpenProfile, onOpenSubscription}: Pro
             row(t(`communityApp.settings.${k}`), draft.prefs[k], v => setPrefs(k, v), `community-setting-${k}`),
           ),
         )}
+        <PushStatusCard />
         <Button
           label={t('communityApp.settings.save')}
           onPress={save}

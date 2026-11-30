@@ -17,6 +17,7 @@ import {
   type ChannelId,
 } from '@core/platform/notificationChannels';
 import {
+  openSystemNotificationSettings,
   readNotificationPermission,
   requestNotificationPermission,
   type NotificationPermission,
@@ -116,6 +117,16 @@ export const pushStore = {
     }
     await storageSet(PERMISSION_ASKED_KEY, true);
     return requestNotificationPermission();
+  },
+
+  /** État de la permission, lecture locale (écran de réglages). */
+  readPermission(): Promise<NotificationPermission> {
+    return readNotificationPermission();
+  },
+
+  /** Ouvre les réglages de notification d'Android. */
+  openSystemSettings(): Promise<void> {
+    return openSystemNotificationSettings();
   },
 
   /** Tests uniquement. */

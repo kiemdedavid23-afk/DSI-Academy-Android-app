@@ -39,3 +39,12 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
     return 'undetermined';
   }
 }
+
+/** Ouvre les réglages de notification d'Android pour cette app. */
+export async function openSystemNotificationSettings(): Promise<void> {
+  try {
+    await notifee.openNotificationSettings();
+  } catch {
+    // rien : le membre peut les ouvrir lui-même
+  }
+}

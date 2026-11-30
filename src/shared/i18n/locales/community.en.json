@@ -300,6 +300,10 @@
       "notifySpaces": "Space notifications",
       "save": "Save",
       "saved": "Settings saved.",
+      "pushTitle": "Notifications on this device",
+      "pushOn": "On: you receive alerts, even when the app is closed.",
+      "pushOff": "Off in Android: you will not receive alerts when the app is closed.",
+      "pushOpen": "Open Android settings",
       "notice": "Your choices are saved but not applied yet: for now they do not prevent you from receiving a message or a call."
     }
   }
