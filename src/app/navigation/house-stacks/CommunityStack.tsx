@@ -22,7 +22,7 @@ import {CommunityActivityScreen} from '@features/community/screens/CommunityActi
 import {CommunityChatScreen} from '@features/community/screens/CommunityChatScreen';
 import {CommunityChatThemeScreen} from '@features/community/screens/CommunityChatThemeScreen';
 import {CommunityChatsScreen} from '@features/community/screens/CommunityChatsScreen';
-import {CommunityContactsScreen} from '@features/community/screens/CommunityContactsScreen';
+import {CommunityNewChatScreen} from '@features/community/screens/CommunityNewChatScreen';
 import {CommunityCreateSpaceScreen} from '@features/community/screens/CommunityCreateSpaceScreen';
 import {CommunityFindMemberScreen} from '@features/community/screens/CommunityFindMemberScreen';
 import {CommunityNotificationsScreen} from '@features/community/screens/CommunityNotificationsScreen';
@@ -65,8 +65,12 @@ function navigateTo(
     case 'spaces':
       navigation.navigate('Spaces');
       return;
-    case 'contacts':
+    case 'newChat':
+      // La route garde le nom « Contacts » : les notifications de contact y mènent.
       navigation.navigate('Contacts');
+      return;
+    case 'newSpace':
+      navigation.navigate('NewSpace');
       return;
     case 'find':
       navigation.navigate('Find');
@@ -295,15 +299,14 @@ export function CommunityStack() {
           );
         }}
       </Stack.Screen>
-      <Stack.Screen name="Contacts" options={{header: CommunityBrandHeader}}>
+      <Stack.Screen name="Contacts" options={{title: t('communityApp.titles.newChat')}}>
         {({navigation}) => {
           const parent = navigation.getParent();
           return (
-            <CommunityContactsScreen
+            <CommunityNewChatScreen
               onNavigate={target => navigateTo(navigation, target)}
               onOpenMember={ref => navigation.navigate('Member', {ref})}
               onOpenChat={(id, title) => navigation.navigate('Chat', {id, title, type: 'direct'})}
-              onOpenFind={() => navigation.navigate('Find')}
               onOpenProfile={() => parent?.navigate('MemberSpace', {screen: 'MemberProfile'})}
               onOpenSubscription={() =>
                 parent?.navigate('MemberSpace', {screen: 'MemberSubscription'})

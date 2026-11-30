@@ -1,58 +1,53 @@
-/** Bouton flottant « Nouvelle » (site : CommunityNewMenu.jsx) et sa feuille. Accueil et Discussions. */
+/**
+ * Bouton flottant « + » des Discussions : ouvre l'écran « Nouvelle discussion »
+ * (nouveau groupe, nouveau contact, nouvel espace, contacts).
+ */
 
-import React, {useState} from 'react';
+import React from 'react';
 import {Pressable, StyleSheet} from 'react-native';
-import {Icon, Text, touch, useTheme} from '@shared/designsystem';
+import {Icon, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import type {CommunityTarget} from './CommunityHeader';
-import {CommunitySheet} from './CommunitySheet';
+
+const SIZE = 56;
 
 type Props = {onNavigate: (target: CommunityTarget) => void};
 
 export function CommunityNewButton({onNavigate}: Props) {
   const {t} = useTranslation();
-  const {colors, spacing, radii, glass} = useTheme();
-  const [open, setOpen] = useState(false);
-  const go = (target: CommunityTarget) => () => {
-    setOpen(false);
-    onNavigate(target);
-  };
+  const {colors, spacing, glass} = useTheme();
   return (
-    <>
-      <Pressable
-        onPress={() => setOpen(true)}
-        accessibilityRole="button"
-        testID="community-new-button"
-        style={[
-          styles.pressable1,
-          {right: spacing.lg, bottom: spacing.lg, minHeight: touch.min + spacing.xs, gap: spacing.sm, paddingHorizontal: spacing.xl, borderRadius: radii.pill, borderColor: colors.goldBorder, backgroundColor: colors.bgDarkPremium, shadowColor: glass.shadowColor, shadowOffset: {width: 0, height: 8}},
-        ]}>
-        <Icon name="PlusIcon" size={20} color={colors.goldPrestige} />
-        <Text variant="bodyStrong" color="gold">
-          {t('communityApp.actions.new')}
-        </Text>
-      </Pressable>
-      <CommunitySheet
-        visible={open}
-        title={t('communityApp.newMenu.title')}
-        onClose={() => setOpen(false)}
-        testID="community-new-menu"
-        items={[
-          {id: 'write', label: t('communityApp.newMenu.writeContact'), icon: 'UserIcon', onPress: go('contacts')},
-          {id: 'group', label: t('communityApp.newMenu.newGroup'), icon: 'PlusIcon', onPress: go('newGroup')},
-          {id: 'find', label: t('communityApp.newMenu.findMember'), icon: 'SearchIcon', onPress: go('find')},
-        ]}
-      />
-    </>
+    <Pressable
+      onPress={() => onNavigate('newChat')}
+      accessibilityRole="button"
+      accessibilityLabel={t('communityApp.actions.new')}
+      testID="community-new-button"
+      style={({pressed}) => [
+        styles.fab,
+        {
+          right: spacing.lg,
+          bottom: spacing.lg,
+          borderColor: colors.goldBorder,
+          backgroundColor: colors.bgDarkPremium,
+          shadowColor: glass.shadowColor,
+          opacity: pressed ? 0.9 : 1,
+        },
+      ]}>
+      <Icon name="PlusIcon" size={26} color={colors.goldPrestige} />
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  pressable1: {
+  fab: {
     position: 'absolute',
-    flexDirection: 'row',
-    alignItems: 'center',
+    width: SIZE,
+    height: SIZE,
+    borderRadius: SIZE / 2,
     borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowOffset: {width: 0, height: 8},
     shadowOpacity: 0.3,
     shadowRadius: 12,
     elevation: 8,

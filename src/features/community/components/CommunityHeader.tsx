@@ -1,7 +1,7 @@
 /**
  * Coque de la Communauté (site : CommunityShell.jsx + CommunityShell.css) :
- * en-tête compact avec le titre de l'onglet, trois onglets (Discussions, Espaces,
- * Contacts) et menu en feuille du bas. Le bandeau de marque est dans la pile.
+ * en-tête compact avec le titre de l'onglet, deux onglets (Discussions, Espaces)
+ * et menu en feuille du bas. Les contacts se trouvent derrière le bouton « + ». Le bandeau de marque est dans la pile.
  * Le composant ne connaît pas la navigation : il appelle `onNavigate`.
  */
 
@@ -11,9 +11,11 @@ import {Icon, Text, touch, useTheme, type IconName} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {CommunitySheet} from './CommunitySheet';
 
-export type CommunityTab = 'chats' | 'spaces' | 'contacts';
+export type CommunityTab = 'chats' | 'spaces';
 export type CommunityTarget =
   | CommunityTab
+  | 'newChat'
+  | 'newSpace'
   | 'find'
   | 'newGroup'
   | 'notifications'
@@ -23,7 +25,7 @@ export type CommunityTarget =
   | 'chatTheme'
   | 'profile';
 
-const TABS: CommunityTab[] = ['chats', 'spaces', 'contacts'];
+const TABS: CommunityTab[] = ['chats', 'spaces'];
 
 type Props = {
   active: CommunityTab;

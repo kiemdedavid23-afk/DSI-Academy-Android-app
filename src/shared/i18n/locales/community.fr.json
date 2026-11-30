@@ -18,7 +18,8 @@
       "space": "Espace",
       "activity": "Activité",
       "settings": "Réglages",
-      "chatTheme": "Paramètres des échanges"
+      "chatTheme": "Paramètres des échanges",
+      "newChat": "Nouvelle discussion"
     },
     "tabs": {
       "chats": "Discussions",
@@ -216,6 +217,14 @@
       "acceptedInfo": "Contact ajouté.",
       "emptyTitle": "Aucun contact pour l’instant",
       "emptyText": "Cherchez un membre par son pseudonyme pour lui envoyer une demande."
+    },
+    "newChat": {
+      "searchPlaceholder": "Rechercher un contact",
+      "newGroup": "Nouveau groupe",
+      "newContact": "Nouveau contact",
+      "newSpace": "Nouvel espace",
+      "contactsCount": "Contacts sur DSI Academy ({{count}})",
+      "noMatch": "Aucun contact ne correspond."
     },
     "groups": {
       "titleLabel": "Nom du groupe",

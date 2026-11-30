@@ -18,7 +18,8 @@
       "space": "Space",
       "activity": "Activity",
       "settings": "Settings",
-      "chatTheme": "Chat settings"
+      "chatTheme": "Chat settings",
+      "newChat": "New chat"
     },
     "tabs": {
       "chats": "Chats",
@@ -216,6 +217,14 @@
       "acceptedInfo": "Contact added.",
       "emptyTitle": "No contacts yet",
       "emptyText": "Search for a member by username to send a request."
+    },
+    "newChat": {
+      "searchPlaceholder": "Search contacts",
+      "newGroup": "New group",
+      "newContact": "New contact",
+      "newSpace": "New space",
+      "contactsCount": "Contacts on DSI Academy ({{count}})",
+      "noMatch": "No contact matches."
     },
     "groups": {
       "titleLabel": "Group name",
