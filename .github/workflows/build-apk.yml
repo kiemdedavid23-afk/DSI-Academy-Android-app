@@ -65,6 +65,16 @@ jobs:
           DSI_REGISTRY_JSON: ${{ secrets.DSI_REGISTRY_JSON }}
         run: node scripts/generate-build-config.js
 
+      - name: Firebase config (push, optionnel)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          else
+            echo "::warning::Secret GOOGLE_SERVICES_JSON absent : APK sans push."
+          fi
+
       - name: Copy fonts
         run: node scripts/copy-fonts.js
 
