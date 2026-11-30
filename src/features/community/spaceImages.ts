@@ -1,3 +1,6 @@
+/** Bandeau de l'accueil (site : /community/banner.webp). Fichier hébergé dans la Release assets-v1. */
+export const COMMUNITY_BANNER = require('@assets/images/community-banner.webp');
+
 /** Visuels des cartes et du héros d'un espace (site : /community/space-1 à 3.webp). */
 
 export const SPACE_IMAGES = [

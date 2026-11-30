@@ -11,6 +11,7 @@ import {Button, EmptyState, ErrorState, Scrim, Text, TextField, useTheme} from '
 import {useTranslation} from '@shared/i18n';
 import {communityMeStore} from '@shared/store';
 import {CommunityGate} from '../components/CommunityGate';
+import {CommunityHeader, type CommunityTarget} from '../components/CommunityHeader';
 import {SPACE_IMAGES} from '../spaceImages';
 import {joinSpaceAction, leaveSpaceAction} from '../store/spaceActions';
 import {spacesStore} from '../store/spacesStore';
@@ -18,6 +19,7 @@ import {spacesStore} from '../store/spacesStore';
 const SEARCH_DELAY_MS = 300;
 
 type Props = {
+  onNavigate: (target: CommunityTarget) => void;
   onOpenSpace: (id: string) => void;
   onCreateSpace: () => void;
   onOpenProfile: () => void;
@@ -25,6 +27,7 @@ type Props = {
 };
 
 export function CommunitySpacesScreen({
+  onNavigate,
   onOpenSpace,
   onCreateSpace,
   onOpenProfile,
@@ -165,6 +168,7 @@ export function CommunitySpacesScreen({
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{padding: spacing.lg, gap: spacing.md}}
         testID="screen-community-spaces">
+        <CommunityHeader variant="page" active="spaces" onNavigate={onNavigate} />
         <TextField
           label={t('communityApp.spaces.searchPlaceholder')}
           value={query}

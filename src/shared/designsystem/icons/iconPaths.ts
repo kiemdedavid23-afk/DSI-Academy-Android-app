@@ -183,6 +183,11 @@ export const iconShapes = {
   /** Plus (ajouter à la liste) — PlusIcon (site) */
   PlusIcon: [{type: 'path', d: 'M12 5v14M5 12h14'}],
 
+  /** Menu (trois barres) — MenuIcon (site : Communauté) */
+  MenuIcon: [{type: 'path', d: 'M4 7h16M4 12h16M4 17h10'}],
+  /** Activité (pouls) — fil d'activité de la Communauté */
+  ActivityIcon: [{type: 'path', d: 'M3 12h4l3-8 4 16 3-8h4'}],
+
 } as const satisfies Record<string, readonly IconShape[]>;
 
 export type IconName = keyof typeof iconShapes;

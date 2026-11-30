@@ -12,6 +12,7 @@ import {useTranslation} from '@shared/i18n';
 import {communityErrorKey, initialsOf} from '@shared/community';
 import {refreshAfterImageError} from '@shared/store';
 import {CommunityGate} from '../components/CommunityGate';
+import {CommunityHeader, type CommunityTarget} from '../components/CommunityHeader';
 import {formatListTime} from '../format';
 import {useCommunityRealtime} from '../hooks/useCommunityRealtime';
 import {useForegroundFallbackRefresh} from '../hooks/useForegroundFallbackRefresh';
@@ -21,6 +22,7 @@ type Filter = 'all' | 'direct' | 'group' | 'space';
 const FILTERS: Filter[] = ['all', 'direct', 'group', 'space'];
 
 type Props = {
+  onNavigate: (target: CommunityTarget) => void;
   onOpenChat: (id: string, title: string, type: 'direct' | 'group' | 'space') => void;
   onOpenFind: () => void;
   onNewGroup: () => void;
@@ -29,6 +31,7 @@ type Props = {
 };
 
 export function CommunityChatsScreen({
+  onNavigate,
   onOpenChat,
   onOpenFind,
   onNewGroup,
@@ -205,6 +208,7 @@ export function CommunityChatsScreen({
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{padding: spacing.lg, gap: spacing.md}}
         testID="screen-community-chats">
+        <CommunityHeader variant="page" active="chats" onNavigate={onNavigate} />
         <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm}}>
           <Button
             label={t('communityApp.newMenu.newGroup')}

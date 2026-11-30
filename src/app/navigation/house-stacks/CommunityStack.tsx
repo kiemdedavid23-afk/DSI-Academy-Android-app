@@ -8,8 +8,12 @@
  */
 
 import React from 'react';
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import {
+  createNativeStackNavigator,
+  type NativeStackNavigationProp,
+} from '@react-navigation/native-stack';
 import {useTranslation} from '@shared/i18n';
+import type {CommunityTarget} from '@features/community/components/CommunityHeader';
 import {CommunityActivityScreen} from '@features/community/screens/CommunityActivityScreen';
 import {CommunityChatScreen} from '@features/community/screens/CommunityChatScreen';
 import {CommunityChatsScreen} from '@features/community/screens/CommunityChatsScreen';
@@ -45,23 +49,57 @@ export type CommunityStackParamList = {
 
 const Stack = createNativeStackNavigator<CommunityStackParamList>();
 
+/** Destinations de la coque (bandeau, onglets, menu) : une seule table pour les quatre écrans. */
+function navigateTo(
+  navigation: NativeStackNavigationProp<CommunityStackParamList>,
+  target: CommunityTarget,
+): void {
+  switch (target) {
+    case 'chats':
+      navigation.navigate('Chats');
+      return;
+    case 'spaces':
+      navigation.navigate('Spaces');
+      return;
+    case 'contacts':
+      navigation.navigate('Contacts');
+      return;
+    case 'find':
+      navigation.navigate('Find');
+      return;
+    case 'newGroup':
+      navigation.navigate('NewGroup');
+      return;
+    case 'notifications':
+      navigation.navigate('Notifications');
+      return;
+    case 'support':
+      navigation.navigate('Support');
+      return;
+    case 'activity':
+      navigation.navigate('Activity');
+      return;
+    case 'settings':
+      navigation.navigate('Settings');
+      return;
+    case 'profile':
+      navigation.getParent()?.navigate('MemberSpace', {screen: 'MemberProfile'});
+      return;
+  }
+}
+
 export function CommunityStack() {
   const {t} = useTranslation();
   return (
     <Stack.Navigator screenOptions={{headerShown: true}}>
-      <Stack.Screen name="Home" options={{title: t('houses.community')}}>
+      <Stack.Screen name="Home" options={{headerShown: false}}>
         {({navigation}) => {
           const parent = navigation.getParent();
           return (
             <CommunityHomeScreen
-              onOpenChats={() => navigation.navigate('Chats')}
-              onOpenSpaces={() => navigation.navigate('Spaces')}
-              onOpenActivity={() => navigation.navigate('Activity')}
-              onOpenNotifications={() => navigation.navigate('Notifications')}
-              onOpenSupport={() => navigation.navigate('Support')}
-              onOpenSettings={() => navigation.navigate('Settings')}
-              onOpenFind={() => navigation.navigate('Find')}
-              onOpenContacts={() => navigation.navigate('Contacts')}
+              onNavigate={target => navigateTo(navigation, target)}
+              onOpenChat={(id, title, type) => navigation.navigate('Chat', {id, title, type})}
+              onOpenSpace={id => navigation.navigate('Space', {id})}
               onOpenProfile={() => parent?.navigate('MemberSpace', {screen: 'MemberProfile'})}
               onOpenSubscription={() =>
                 parent?.navigate('MemberSpace', {screen: 'MemberSubscription'})
@@ -70,11 +108,12 @@ export function CommunityStack() {
           );
         }}
       </Stack.Screen>
-      <Stack.Screen name="Chats" options={{title: t('communityApp.titles.chats')}}>
+      <Stack.Screen name="Chats" options={{headerShown: false}}>
         {({navigation}) => {
           const parent = navigation.getParent();
           return (
             <CommunityChatsScreen
+              onNavigate={target => navigateTo(navigation, target)}
               onOpenChat={(id, title, type) => navigation.navigate('Chat', {id, title, type})}
               onOpenFind={() => navigation.navigate('Find')}
               onNewGroup={() => navigation.navigate('NewGroup')}
@@ -119,11 +158,12 @@ export function CommunityStack() {
           );
         }}
       </Stack.Screen>
-      <Stack.Screen name="Spaces" options={{title: t('communityApp.titles.spaces')}}>
+      <Stack.Screen name="Spaces" options={{headerShown: false}}>
         {({navigation}) => {
           const parent = navigation.getParent();
           return (
             <CommunitySpacesScreen
+              onNavigate={target => navigateTo(navigation, target)}
               onOpenSpace={id => navigation.navigate('Space', {id})}
               onCreateSpace={() => navigation.navigate('NewSpace')}
               onOpenProfile={() => parent?.navigate('MemberSpace', {screen: 'MemberProfile'})}
@@ -232,11 +272,12 @@ export function CommunityStack() {
           );
         }}
       </Stack.Screen>
-      <Stack.Screen name="Contacts" options={{title: t('communityApp.titles.contacts')}}>
+      <Stack.Screen name="Contacts" options={{headerShown: false}}>
         {({navigation}) => {
           const parent = navigation.getParent();
           return (
             <CommunityContactsScreen
+              onNavigate={target => navigateTo(navigation, target)}
               onOpenMember={ref => navigation.navigate('Member', {ref})}
               onOpenChat={(id, title) => navigation.navigate('Chat', {id, title, type: 'direct'})}
               onOpenFind={() => navigation.navigate('Find')}

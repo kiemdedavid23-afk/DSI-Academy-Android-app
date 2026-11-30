@@ -9,6 +9,7 @@ import {useTranslation} from '@shared/i18n';
 import {Button, EmptyState, ErrorState, Text, useTheme} from '@shared/designsystem';
 import {communityErrorKey} from '@shared/community';
 import {CommunityGate} from '../components/CommunityGate';
+import {CommunityHeader, type CommunityTarget} from '../components/CommunityHeader';
 import {PersonRow} from '../components/PersonRow';
 import {
   acceptRequestAction,
@@ -21,6 +22,7 @@ import {contactsStore} from '../store/contactsStore';
 import {startDirectChat} from '../store/conversationActions';
 
 type Props = {
+  onNavigate: (target: CommunityTarget) => void;
   onOpenMember: (ref: string) => void;
   onOpenChat: (id: string, title: string) => void;
   onOpenFind: () => void;
@@ -29,6 +31,7 @@ type Props = {
 };
 
 export function CommunityContactsScreen({
+  onNavigate,
   onOpenMember,
   onOpenChat,
   onOpenFind,
@@ -269,6 +272,7 @@ export function CommunityContactsScreen({
           />
         }
         testID="screen-community-contacts">
+        <CommunityHeader variant="page" active="contacts" onNavigate={onNavigate} />
         {renderBody()}
       </ScrollView>
     </CommunityGate>
