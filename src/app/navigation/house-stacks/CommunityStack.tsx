@@ -16,6 +16,7 @@ import {
 } from '@react-navigation/native-stack';
 import {useTranslation} from '@shared/i18n';
 import {MemberHeader} from '@features/member-space/shell/components/MemberHeader';
+import {CommunityChatHeader} from '@features/community/components/CommunityChatHeader';
 import type {CommunityTarget} from '@features/community/components/CommunityHeader';
 import {CommunityActivityScreen} from '@features/community/screens/CommunityActivityScreen';
 import {CommunityChatScreen} from '@features/community/screens/CommunityChatScreen';
@@ -129,7 +130,22 @@ export function CommunityStack() {
           );
         }}
       </Stack.Screen>
-      <Stack.Screen name="Chat" options={({route}) => ({title: route.params.title})}>
+      <Stack.Screen
+        name="Chat"
+        options={{
+          header: ({route, navigation}) => {
+            const {id, title, type} = route.params as CommunityStackParamList['Chat'];
+            return (
+              <CommunityChatHeader
+                conversationId={id}
+                title={title}
+                type={type}
+                onBack={() => navigation.goBack()}
+                onOpenMember={ref => navigation.navigate('Member', {ref})}
+              />
+            );
+          },
+        }}>
         {({route, navigation}) => {
           const parent = navigation.getParent();
           return (

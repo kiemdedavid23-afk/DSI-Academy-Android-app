@@ -9,14 +9,12 @@
  */
 
 import React from 'react';
-import {Image, Pressable, View, StyleSheet} from 'react-native';
+import {Pressable, View, StyleSheet} from 'react-native';
 import type {ConversationSummary} from '../store/communityTypes';
-import {MemberAvatar, Text, useTheme} from '@shared/designsystem';
+import {Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
-import {initialsOf} from '@shared/community';
-import {refreshAfterImageError} from '@shared/store';
-import {spaceImageFor} from '../spaceImages';
 import {formatListTime} from '../format';
+import {ConversationAvatar} from './ConversationAvatar';
 
 type Props = {
   conversation: ConversationSummary;
@@ -24,29 +22,6 @@ type Props = {
   locale: string;
   onPress: () => void;
 };
-
-const AVATAR = 44;
-
-function ConversationAvatar({conversation: c}: {conversation: ConversationSummary}) {
-  const {colors} = useTheme();
-  if (c.type === 'space') {
-    return (
-      <Image
-        source={spaceImageFor(c.spaceId ?? c.id)}
-        accessibilityIgnoresInvertColors
-        style={[styles.spaceAvatar, {borderColor: colors.memberCardAvatarBorder, backgroundColor: colors.bgDarkPremium}]}
-      />
-    );
-  }
-  return (
-    <MemberAvatar
-      initials={initialsOf(c.title)}
-      size="sm"
-      src={c.type === 'direct' ? c.peer?.avatarThumbUrl ?? c.peer?.avatarUrl ?? null : null}
-      onImageError={refreshAfterImageError}
-    />
-  );
-}
 
 export function ConversationRow({conversation: c, unread, locale, onPress}: Props) {
   const {t} = useTranslation();
@@ -114,6 +89,5 @@ const styles = StyleSheet.create({
   content: {flex: 1, gap: 2},
   line: {flexDirection: 'row', alignItems: 'center'},
   grow: {flex: 1},
-  spaceAvatar: {width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, borderWidth: 2},
   badge: {minWidth: 22, height: 22, alignItems: 'center', justifyContent: 'center'},
 });

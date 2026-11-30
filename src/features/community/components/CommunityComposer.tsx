@@ -1,4 +1,7 @@
-/** Saisie d'une discussion (site : .cmx-composer) : champ arrondi et bouton d'envoi rond, or sur fond sombre. */
+/**
+ * Saisie d'une discussion (site : .cmx-composer) : champ en pilule et bouton d'envoi rond.
+ * Le bouton est doré quand on peut envoyer, discret sinon.
+ */
 
 import React from 'react';
 import {Pressable, TextInput, View, StyleSheet} from 'react-native';
@@ -31,8 +34,8 @@ export function CommunityComposer({
   const {colors, spacing} = theme;
   const disabled = sending || value.trim().length === 0;
   return (
-    <View style={[styles.view1, {borderColor: colors.borderLight, backgroundColor: colors.bgSurface}]}>
-      <View style={[styles.view2, {gap: spacing.sm, padding: spacing.md}]}>
+    <View style={[styles.wrap, {backgroundColor: colors.bgApp, borderColor: colors.borderLight}]}>
+      <View style={[styles.row, {gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm}]}>
         <TextInput
           value={value}
           onChangeText={onChangeText}
@@ -45,8 +48,15 @@ export function CommunityComposer({
           testID={`${testIDPrefix}-input`}
           style={[
             textStyle(theme, 'field'),
-            styles.textInput1,
-            {minHeight: touch.min, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderColor: colors.borderLight, backgroundColor: colors.bgSurfaceAlt, color: colors.textPrimary},
+            styles.input,
+            {
+              minHeight: touch.min,
+              paddingHorizontal: spacing.lg,
+              paddingVertical: spacing.sm,
+              borderColor: colors.borderLight,
+              backgroundColor: colors.bgSurface,
+              color: colors.textPrimary,
+            },
           ]}
         />
         <Pressable
@@ -56,19 +66,24 @@ export function CommunityComposer({
           accessibilityLabel={t('communityApp.chat.send')}
           accessibilityState={{disabled}}
           testID={`${testIDPrefix}-send`}
-          style={[
-            styles.pressable3,
-            disabled ? styles.pressable1 : styles.pressable2,
-            {width: touch.min, height: touch.min, borderRadius: touch.min / 2, borderColor: colors.goldBorder, backgroundColor: colors.bgDarkPremium},
+          style={({pressed}) => [
+            styles.send,
+            {
+              width: touch.min,
+              height: touch.min,
+              borderRadius: touch.min / 2,
+              backgroundColor: disabled ? colors.bgSurfaceAlt : colors.goldPrestige,
+              opacity: pressed ? 0.85 : 1,
+            },
           ]}>
-          <Icon name="ArrowRightIcon" size={20} color={colors.goldPrestige} />
+          <Icon name="ArrowRightIcon" size={20} color={disabled ? colors.textMuted : colors.bgDarkPremium} />
         </Pressable>
       </View>
       {value.length >= COUNTER_FROM ? (
-        <Text variant="micro" color="muted" style={[
-          styles.text1,
-          {paddingHorizontal: spacing.lg, paddingBottom: spacing.sm},
-        ]}>
+        <Text
+          variant="micro"
+          color="muted"
+          style={[styles.counter, {paddingHorizontal: spacing.lg, paddingBottom: spacing.sm}]}>
           {t('communityApp.chat.counter', {count: value.length, max: maxLength})}
         </Text>
       ) : null}
@@ -77,11 +92,9 @@ export function CommunityComposer({
 }
 
 const styles = StyleSheet.create({
-  view1: {borderTopWidth: 1},
-  view2: {flexDirection: 'row', alignItems: 'flex-end'},
-  textInput1: {flex: 1, maxHeight: 120, borderRadius: 22, borderWidth: 1},
-  pressable1: {opacity: 0.45},
-  pressable2: {opacity: 1},
-  pressable3: {alignItems: 'center', justifyContent: 'center', borderWidth: 1},
-  text1: {alignSelf: 'flex-end'},
+  wrap: {borderTopWidth: StyleSheet.hairlineWidth},
+  row: {flexDirection: 'row', alignItems: 'flex-end'},
+  input: {flex: 1, maxHeight: 120, borderRadius: 22, borderWidth: 1},
+  send: {alignItems: 'center', justifyContent: 'center'},
+  counter: {alignSelf: 'flex-end'},
 });

@@ -22,9 +22,10 @@ import {ChatBackground} from '../components/ChatBackground';
 import {CommunityBubble} from '../components/CommunityBubble';
 import {CommunityButton} from '../components/CommunityButton';
 import {CommunityComposer} from '../components/CommunityComposer';
+import {CommunityDaySeparator} from '../components/CommunityDaySeparator';
 import {CommunityGate} from '../components/CommunityGate';
 import {CommunityState} from '../components/CommunityState';
-import {formatClock} from '../format';
+import {formatClock, formatDayLabel, GROUP_WINDOW_MS, sameDay} from '../format';
 import {useCommunityRealtime} from '../hooks/useCommunityRealtime';
 import {useForegroundFallbackRefresh} from '../hooks/useForegroundFallbackRefresh';
 import {useChatTheme} from '../store/chatThemeStore';
@@ -83,15 +84,41 @@ export function CommunityChatScreen({
     }
   };
 
-  const renderBubble = ({item}: {item: ChatMessage}) => (
-    <CommunityBubble
-      mine={item.authorId === myId}
-      author={isGroup ? item.author?.displayName : null}
-      body={item.kind === 'file' && !item.body ? t('communityApp.chats.fileMessage') : item.body}
-      time={formatClock(item.createdAt, i18n.language)}
-      testID={`community-message-${item.id}`}
-    />
-  );
+  // `data` va du plus récent au plus ancien : le voisin « plus ancien » est à l'index suivant.
+  const renderBubble = ({item, index}: {item: ChatMessage; index: number}) => {
+    const older = data[index + 1];
+    const newer = data[index - 1];
+    const sameRun = (a: ChatMessage, b: ChatMessage) =>
+      a.authorId === b.authorId &&
+      sameDay(new Date(a.createdAt), new Date(b.createdAt)) &&
+      Math.abs(a.createdAt - b.createdAt) <= GROUP_WINDOW_MS;
+    const dayStart = !older || !sameDay(new Date(older.createdAt), new Date(item.createdAt));
+    const mine = item.authorId === myId;
+    return (
+      <View>
+        {dayStart ? (
+          <CommunityDaySeparator
+            label={formatDayLabel(item.createdAt, i18n.language, {
+              today: t('communityApp.chat.today'),
+              yesterday: t('communityApp.chat.yesterday'),
+            })}
+            testID={`community-day-${item.id}`}
+          />
+        ) : null}
+        <CommunityBubble
+          mine={mine}
+          author={isGroup ? item.author?.displayName : null}
+          sender={isGroup ? item.author : null}
+          first={!older || !sameRun(older, item)}
+          last={!newer || !sameRun(item, newer)}
+          withAvatarSlot={isGroup && !mine}
+          body={item.kind === 'file' && !item.body ? t('communityApp.chats.fileMessage') : item.body}
+          time={formatClock(item.createdAt, i18n.language)}
+          testID={`community-message-${item.id}`}
+        />
+      </View>
+    );
+  };
 
   const renderBody = () => {
     if (!chat || chat.status === 'loading') {
