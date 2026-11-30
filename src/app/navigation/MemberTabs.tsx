@@ -255,7 +255,7 @@ export function MemberTabs() {
   return (
     <Tab.Navigator
       initialRouteName="MemberSpace"
-      tabBar={props => <MemberTabBar {...props} />}
+      tabBar={MemberTabBar}
       screenOptions={{headerShown: false}}>
       <Tab.Screen name="Community" component={CommunityStack} />
       <Tab.Screen name="Academy" component={AcademyStack} />

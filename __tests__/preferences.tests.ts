@@ -5,7 +5,6 @@
 import {preferencesStore} from '@shared/preferences';
 import {themePreferences} from '@shared/designsystem/theme/themePreferences';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const asyncStorageMock = require('@react-native-async-storage/async-storage');
 
 describe('preferencesStore', () => {

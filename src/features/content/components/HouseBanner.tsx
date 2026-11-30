@@ -31,7 +31,6 @@ export function HouseBanner({houseId, section, onSwitchHouse, onSection}: HouseB
   const {colors, spacing, radii} = useTheme();
   const visual = HOUSE_VISUALS[houseId];
   const sections: HouseSection[] = ['discover', 'explore'];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const scroller = useRef<any>(null);
   const xs = useRef<Partial<Record<HouseId, number>>>({});
 

@@ -62,7 +62,7 @@ export function ContentRail({
         keyExtractor={item => String(item.id)}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.flatList1}
-        ItemSeparatorComponent={() => <View style={styles.view2} />}
+        ItemSeparatorComponent={RailSeparator}
         renderItem={({item}) => (
           <View style={{width}}>
             <ContentCard
@@ -80,6 +80,10 @@ export function ContentRail({
       />
     </View>
   );
+}
+
+function RailSeparator() {
+  return <View style={styles.view2} />;
 }
 
 const styles = StyleSheet.create({

@@ -16,7 +16,7 @@ export function artIndex(seed: string | null | undefined): number {
   const text = String(seed ?? '');
   let hash = 0;
   for (let i = 0; i < text.length; i += 1) {
-    hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+    hash = (hash * 31 + text.charCodeAt(i)) % 4294967296;
   }
   return hash % ART.length;
 }

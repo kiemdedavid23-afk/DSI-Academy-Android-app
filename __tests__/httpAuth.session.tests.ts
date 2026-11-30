@@ -5,7 +5,6 @@ import {
   resetHttpAuth,
 } from '@core/network/authProviders';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const keychain = require('react-native-keychain');
 
 describe('http auth branching', () => {

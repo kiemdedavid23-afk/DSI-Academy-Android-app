@@ -187,7 +187,7 @@ export function MemberNotificationsScreen() {
       data={st.items}
       keyExtractor={i => i.id}
       contentContainerStyle={styles.flatList1}
-      ItemSeparatorComponent={() => <View style={styles.view6} />}
+      ItemSeparatorComponent={ItemGap}
       ListHeaderComponent={
         <PageHeader
           title={t('notifications.title')}
@@ -224,6 +224,10 @@ export function MemberNotificationsScreen() {
       renderItem={renderItem}
     />
   );
+}
+
+function ItemGap() {
+  return <View style={styles.view6} />;
 }
 
 const styles = StyleSheet.create({

@@ -3,7 +3,6 @@ import * as authApi from '@core/api/endpoints/payment/auth.api';
 import {sessionStore, registrationTracking} from '@core/session';
 jest.mock('@core/api/endpoints/payment/auth.api');
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const keychain = require('react-native-keychain');
 
 const connecter = authApi.connecter as jest.MockedFunction<

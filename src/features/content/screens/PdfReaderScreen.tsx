@@ -83,6 +83,25 @@ function PdfPage({handle, index, width, height}: {handle: string; index: number;
   );
 }
 
+function Action({label, active, onPress, testID}: {label: string; active?: boolean; onPress: () => void; testID: string}) {
+  const {colors, spacing, radii} = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{selected: !!active}}
+      testID={testID}
+      style={[
+        styles.pressable2,
+        active ? {backgroundColor: withAlpha(colors.goldPrestige, 0.18)} : styles.pressable1,
+        {borderRadius: radii.md, paddingHorizontal: spacing.sm},
+      ]}>
+      <Text variant="bodySmallStrong" color={active ? 'primary' : 'secondary'} numberOfLines={2} style={styles.text1}>
+        {label}
+      </Text>
+    </Pressable>
+  );}
+
 export function PdfReaderScreen({id, title}: PdfReaderScreenProps) {
   const {t} = useTranslation();
   const {colors, spacing, radii} = useTheme();
@@ -170,22 +189,6 @@ export function PdfReaderScreen({id, title}: PdfReaderScreenProps) {
   };
   const togglePanel = (p: 'goto' | 'bookmarks') => setPanel(v => (v === p ? null : p));
 
-  const Action = ({label, active, onPress, testID}: {label: string; active?: boolean; onPress: () => void; testID: string}) => (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityState={{selected: !!active}}
-      testID={testID}
-      style={[
-        styles.pressable2,
-        active ? {backgroundColor: withAlpha(colors.goldPrestige, 0.18)} : styles.pressable1,
-        {borderRadius: radii.md, paddingHorizontal: spacing.sm},
-      ]}>
-      <Text variant="bodySmallStrong" color={active ? 'primary' : 'secondary'} numberOfLines={2} style={styles.text1}>
-        {label}
-      </Text>
-    </Pressable>
-  );
   const panelStyle = {
     backgroundColor: colors.bgSurface,
     borderColor: colors.borderLight,

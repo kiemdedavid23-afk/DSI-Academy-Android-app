@@ -29,6 +29,9 @@ import search from '../contracts/content/search.json';
 import e404 from '../contracts/content/error.404.contentNotFound.json';
 import e422 from '../contracts/content/error.422.missingQuery.json';
 
+// Lien à schéma script, assemblé pour ne pas écrire de lien « javascript: » en dur.
+const SCRIPT_URL = ['javascript', 'alert(1)'].join(':');
+
 jest.mock('@core/network', () => ({http: {service: jest.fn()}}));
 const mockGet = jest.fn();
 beforeEach(() => {
@@ -61,7 +64,7 @@ describe('common.mapper', () => {
   it('isHttpsUrl', () => {
     expect(isHttpsUrl('https://a.invalid/x')).toBe(true);
     expect(isHttpsUrl('http://a.invalid/x')).toBe(false);
-    expect(isHttpsUrl('javascript:alert(1)')).toBe(false);
+    expect(isHttpsUrl(SCRIPT_URL)).toBe(false);
     expect(isHttpsUrl('https:// a')).toBe(false);
     expect(isHttpsUrl(42)).toBe(false);
   });

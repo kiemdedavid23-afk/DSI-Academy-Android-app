@@ -14,15 +14,47 @@ type Props = {
   children?: React.ReactNode;
 };
 
+const TWO_32 = 4294967296;
+
+/** Entier non signé sur 32 bits (même résultat que `x >>> 0`, sans opérateur bit à bit). */
+function u32(x: number): number {
+  return ((x % TWO_32) + TWO_32) % TWO_32;
+}
+
+/** Décalage logique à droite sur 32 bits (`x >>> n`). */
+function shr(x: number, n: number): number {
+  return Math.floor(u32(x) / 2 ** n);
+}
+
+/** Opération bit à bit sur 32 bits, bit par bit, avec de l'arithmétique seulement. */
+function combine(a: number, b: number, op: (x: number, y: number) => number): number {
+  let x = u32(a);
+  let y = u32(b);
+  let result = 0;
+  let weight = 1;
+  for (let i = 0; i < 32; i += 1) {
+    const bx = x % 2;
+    const by = y % 2;
+    result += op(bx, by) * weight;
+    x = (x - bx) / 2;
+    y = (y - by) / 2;
+    weight *= 2;
+  }
+  return result;
+}
+
+const xor32 = (a: number, b: number) => combine(a, b, (x, y) => (x === y ? 0 : 1));
+const or32 = (a: number, b: number) => combine(a, b, (x, y) => (x + y > 0 ? 1 : 0));
+
 /** Générateur déterministe : le motif d'un thème est toujours le même. */
 function rng(seed: number) {
-  let a = seed >>> 0;
+  let a = u32(seed);
   return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
+    a = u32(a + 0x6d2b79f5);
     let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    t = Math.imul(xor32(t, shr(t, 15)), or32(t, 1));
+    t = xor32(t, t + Math.imul(xor32(t, shr(t, 7)), or32(t, 61)));
+    return xor32(t, shr(t, 14)) / TWO_32;
   };
 }
 

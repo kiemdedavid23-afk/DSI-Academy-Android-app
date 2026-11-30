@@ -7,7 +7,7 @@
 
 import React from 'react';
 import {Linking} from 'react-native';
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import {createNativeStackNavigator, type NativeStackHeaderProps} from '@react-navigation/native-stack';
 import {useTranslation} from '@shared/i18n';
 import {MemberHeader} from '@features/member-space/shell/components/MemberHeader';
 import {MarketplaceProductExtras} from '@features/commerce/components/MarketplaceProductExtras';
@@ -53,6 +53,32 @@ function openAccess(access: CommerceAccess, onWebview: (url: string) => void) {
   }
 }
 
+type DiscoverHeaderProps = NativeStackHeaderProps & {
+  welcomeKey: React.ComponentProps<typeof MemberHeader>['welcomeKey'];
+};
+
+function DiscoverHeader({navigation, welcomeKey}: DiscoverHeaderProps) {
+  return (
+    <MemberHeader
+      showMenu={false}
+      bellFirst
+      welcomeKey={welcomeKey}
+      onOpenDrawer={() => {}}
+      onOpenNotifications={() =>
+        navigation.getParent()?.navigate('MemberSpace', {screen: 'MemberNotifications'})
+      }
+    />
+  );
+}
+
+function ShopDiscoverHeader(props: NativeStackHeaderProps) {
+  return <DiscoverHeader {...props} welcomeKey="houses.welcome.shop" />;
+}
+
+function MarketplaceDiscoverHeader(props: NativeStackHeaderProps) {
+  return <DiscoverHeader {...props} welcomeKey="houses.welcome.marketplace" />;
+}
+
 export function CommerceStack({source}: {source: CommerceSource}) {
   const {t} = useTranslation();
 
@@ -60,20 +86,10 @@ export function CommerceStack({source}: {source: CommerceSource}) {
     <Stack.Navigator screenOptions={{headerShown: true}}>
       <Stack.Screen
         name="Discover"
-        options={({navigation}) => ({
+        options={{
           title: t(source === 'shop' ? 'houses.shop' : 'houses.marketplace'),
-          header: () => (
-            <MemberHeader
-              showMenu={false}
-              bellFirst
-              welcomeKey={source === 'shop' ? 'houses.welcome.shop' : 'houses.welcome.marketplace'}
-              onOpenDrawer={() => {}}
-              onOpenNotifications={() =>
-                navigation.getParent()?.navigate('MemberSpace', {screen: 'MemberNotifications'})
-              }
-            />
-          ),
-        })}>
+          header: source === 'shop' ? ShopDiscoverHeader : MarketplaceDiscoverHeader,
+        }}>
         {({route, navigation}) => (
           <CommerceHouseScreen
             source={source}

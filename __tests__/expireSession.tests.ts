@@ -7,7 +7,6 @@ import {
 import {createResourceStore, storeRegistry} from '@shared/store';
 import {preferencesStore} from '@shared/preferences';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const keychain = require('react-native-keychain');
 
 describe('expireSession', () => {

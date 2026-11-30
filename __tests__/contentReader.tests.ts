@@ -9,7 +9,6 @@ import {
   SAVE_DELAY_MS,
 } from '../src/features/content/store/textReaderStore';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const asyncStorage = require('@react-native-async-storage/async-storage');
 
 jest.mock('@core/media/engine');

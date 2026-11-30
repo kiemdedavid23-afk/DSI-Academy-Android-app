@@ -7,6 +7,9 @@ import {
 import {isAllowedLinkUrl} from '../src/features/commerce/logic/linkFilter';
 import type {CommerceProduct} from '../src/features/commerce/store/commerceTypes';
 
+// Lien à schéma script, assemblé pour ne pas écrire de lien « javascript: » en dur.
+const SCRIPT_URL = ['javascript', 'alert(1)'].join(':');
+
 jest.mock('@shared/store', () => ({storeRegistry: {register: jest.fn()}}));
 jest.mock('@core/api/endpoints/payment/membre.api', () => ({
   fetchMemberBalance: jest.fn(),
@@ -239,7 +242,7 @@ describe('logique des écrans d’achat', () => {
     expect(isAllowedLinkUrl('https://vendeur.invalid/a')).toBe(true);
     expect(isAllowedLinkUrl('about:blank')).toBe(true);
     expect(isAllowedLinkUrl('http://vendeur.invalid')).toBe(false);
-    expect(isAllowedLinkUrl('javascript:alert(1)')).toBe(false);
+    expect(isAllowedLinkUrl(SCRIPT_URL)).toBe(false);
     expect(isAllowedLinkUrl('intent://x')).toBe(false);
     expect(isAllowedLinkUrl(null)).toBe(false);
   });

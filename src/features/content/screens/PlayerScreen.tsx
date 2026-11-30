@@ -155,6 +155,10 @@ function VideoGestures({enabled, onSingleTap}: {enabled: boolean; onSingleTap: (
   );
 }
 
+function renderVideoGestures(g: {enabled: boolean; onSingleTap: () => void}) {
+  return <VideoGestures enabled={g.enabled} onSingleTap={g.onSingleTap} />;
+}
+
 export function PlayerScreen({id, title, thumbnailUrl, onBack}: PlayerScreenProps) {
   const {t} = useTranslation();
   const {spacing} = useTheme();
@@ -265,7 +269,7 @@ export function PlayerScreen({id, title, thumbnailUrl, onBack}: PlayerScreenProp
           durationMs={st.durationMs}
           speed={st.speed}
           video={<NativeVideo style={styles.nativeVideo1} />}
-          gestures={g => <VideoGestures enabled={g.enabled} onSingleTap={g.onSingleTap} />}
+          gestures={renderVideoGestures}
           onBack={onBack}
         />
         {overlay}

@@ -4,7 +4,6 @@ import {
   secureRemove,
 } from '@core/storage/secureStorage';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const keychain = require('react-native-keychain');
 
 describe('secureStorage', () => {

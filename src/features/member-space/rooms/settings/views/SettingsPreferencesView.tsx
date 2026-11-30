@@ -11,31 +11,17 @@ import {
   SettingsLabel,
 } from '../components/SettingsKit';
 
-export function SettingsPreferencesView({onBack}: {onBack: () => void}) {
-  const {t, i18n} = useTranslation();
+function Segment({
+  options,
+  value,
+  onChange,
+}: {
+  options: {id: string; label: string}[];
+  value: string;
+  onChange: (id: string) => void;
+}) {
   const {colors, radii} = useTheme();
-  const prefs = useSyncExternalStore(
-    preferencesStore.subscribe,
-    () => preferencesStore.get(),
-  );
-
-  const setLang = (language: 'fr' | 'en') => {
-    preferencesStore.set({language});
-    i18n.changeLanguage(language);
-  };
-  const setTheme = (theme: ThemePreference) => preferencesStore.set({theme});
-  const toggleMotion = () =>
-    preferencesStore.set({reduceMotion: !prefs.reduceMotion});
-
-  const Segment = ({
-    options,
-    value,
-    onChange,
-  }: {
-    options: {id: string; label: string}[];
-    value: string;
-    onChange: (id: string) => void;
-  }) => (
+  return (
     <View
       style={[styles.view1, {borderRadius: radii.md + 4, backgroundColor: colors.bgSurfaceAlt}]}>
       {options.map(o => {
@@ -65,7 +51,24 @@ export function SettingsPreferencesView({onBack}: {onBack: () => void}) {
         );
       })}
     </View>
+  );}
+
+export function SettingsPreferencesView({onBack}: {onBack: () => void}) {
+  const {t, i18n} = useTranslation();
+  const {colors} = useTheme();
+  const prefs = useSyncExternalStore(
+    preferencesStore.subscribe,
+    () => preferencesStore.get(),
   );
+
+  const setLang = (language: 'fr' | 'en') => {
+    preferencesStore.set({language});
+    i18n.changeLanguage(language);
+  };
+  const setTheme = (theme: ThemePreference) => preferencesStore.set({theme});
+  const toggleMotion = () =>
+    preferencesStore.set({reduceMotion: !prefs.reduceMotion});
+
 
   return (
     <SettingsScaffold

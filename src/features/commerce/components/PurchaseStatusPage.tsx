@@ -97,7 +97,6 @@ export function PurchaseStatusPage({
   useEffect(() => {
     setLeft(paid ? REDIRECT_SECONDS : null);
     setAccessMsg(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paid, orderId]);
 
   useEffect(() => {

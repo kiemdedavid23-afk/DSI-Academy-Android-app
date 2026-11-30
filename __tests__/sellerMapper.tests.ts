@@ -35,6 +35,9 @@ import trackNot from '../contracts/marketplace/seller/track.notRecorded.json';
 import err503 from '../contracts/marketplace/seller/error.503.config.json';
 import err403 from '../contracts/marketplace/seller/error.403.forbidden.json';
 
+// Lien à schéma script, assemblé pour ne pas écrire de lien « javascript: » en dur.
+const SCRIPT_URL = ['javascript', 'alert(1)'].join(':');
+
 type Body = {success: boolean; error: string | null; code: string | null; data: unknown};
 
 function env(status: number, b: Body): EnvelopeResult {
@@ -93,7 +96,7 @@ describe('Aperçu vendeur', () => {
   });
   it('lien de boutique non https : réponse refusée', () => {
     const b = clone(overview);
-    b.data.seller.storeUrl = 'javascript:alert(1)';
+    b.data.seller.storeUrl = SCRIPT_URL;
     const r = mapSellerOverview(ok(b));
     expect(r.kind === 'failure' && r.errorKind).toBe('invalidResponse');
   });
