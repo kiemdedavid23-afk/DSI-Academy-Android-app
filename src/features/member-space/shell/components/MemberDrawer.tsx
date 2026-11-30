@@ -19,7 +19,14 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {Text, Icon, useTheme, type IconName} from '@shared/designsystem';
+import {
+  Text,
+  Icon,
+  BrandIcon,
+  isBrandIconName,
+  useTheme,
+  type IconName,
+} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {preferencesStore} from '@shared/preferences';
 import {
@@ -483,33 +490,46 @@ export function MemberDrawer({open, onClose, activeRoom, onNavigateRoom}: Props)
             <View
               style={styles.social}
               accessibilityLabel={t('drawer.follow')}>
-              {socialLinksStore.list().map(s =>
-                s.href ? (
+              {socialLinksStore.list().map(s => {
+                const brand = isBrandIconName(s.id) ? s.id : null;
+                const glyph = brand ? (
+                  <BrandIcon name={brand} color={colors.textSecondary} />
+                ) : (
+                  <Text style={[styles.text10, {color: colors.textSecondary}]}>
+                    {s.label.slice(0, 2).toUpperCase()}
+                  </Text>
+                );
+                return s.href ? (
                   <Pressable
                     key={s.id}
                     onPress={() => openSocial(s.href!)}
                     accessibilityRole="link"
                     accessibilityLabel={s.label}
+                    testID={`drawer-social-${s.id}`}
+                    android_ripple={{color: colors.blueLight}}
                     style={[
                       styles.socialBtn,
                       {backgroundColor: colors.bgSurfaceAlt},
                     ]}>
-                    <Text
-                      style={[styles.text10, {color: colors.textSecondary}]}>
-                      {s.label.slice(0, 2).toUpperCase()}
-                    </Text>
+                    {glyph}
                   </Pressable>
                 ) : (
                   <View
                     key={s.id}
-                    style={[styles.socialBtn, styles.view1, {backgroundColor: colors.bgSurfaceAlt}]}>
-                    <Text
-                      style={[styles.text11, {color: colors.textMuted}]}>
-                      {s.label.slice(0, 2).toUpperCase()}
-                    </Text>
+                    accessible
+                    accessibilityRole="button"
+                    accessibilityLabel={`${s.label}, ${t('drawer.comingSoon')}`}
+                    accessibilityState={{disabled: true}}
+                    testID={`drawer-social-${s.id}`}
+                    style={[
+                      styles.socialBtn,
+                      styles.view1,
+                      {backgroundColor: colors.bgSurfaceAlt},
+                    ]}>
+                    {glyph}
                   </View>
-                ),
-              )}
+                );
+              })}
             </View>
 
             {/* Interrupteur thème */}
@@ -769,7 +789,6 @@ const styles = StyleSheet.create({
   text9: {fontSize: 11.5, fontWeight: '700'},
   text10: {fontSize: 12, fontWeight: '600'},
   view1: {opacity: 0.45},
-  text11: {fontSize: 12},
   view2: {opacity: 0.4},
   view3: {opacity: 1},
 });
