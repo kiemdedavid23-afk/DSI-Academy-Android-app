@@ -115,8 +115,6 @@ export function CommunityStack() {
             <CommunityChatsScreen
               onNavigate={target => navigateTo(navigation, target)}
               onOpenChat={(id, title, type) => navigation.navigate('Chat', {id, title, type})}
-              onOpenFind={() => navigation.navigate('Find')}
-              onNewGroup={() => navigation.navigate('NewGroup')}
               onOpenProfile={() => parent?.navigate('MemberSpace', {screen: 'MemberProfile'})}
               onOpenSubscription={() =>
                 parent?.navigate('MemberSpace', {screen: 'MemberSubscription'})

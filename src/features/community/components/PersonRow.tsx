@@ -16,15 +16,15 @@ type Props = {
 
 /** Ligne de membre : photo (miniature en liste), nom, pseudonyme. */
 export function PersonRow({peer, subtitle, onPress, actions, testID}: Props) {
-  const {colors, spacing, radii} = useTheme();
+  const {spacing, radii, glass} = useTheme();
   return (
     <View
       testID={testID}
       style={{
         borderWidth: 1,
-        borderColor: colors.borderLight,
-        backgroundColor: colors.bgSurfaceAlt,
-        borderRadius: radii.md,
+        borderColor: glass.border,
+        backgroundColor: glass.bg,
+        borderRadius: radii.lg,
         padding: spacing.md,
         gap: spacing.sm,
       }}>
@@ -40,15 +40,15 @@ export function PersonRow({peer, subtitle, onPress, actions, testID}: Props) {
           src={peer.avatarThumbUrl ?? peer.avatarUrl}
           onImageError={refreshAfterImageError}
         />
-        <View style={{flex: 1}}>
-          <Text style={{fontSize: 15.2, fontWeight: '700', color: colors.textPrimary}}>
-            {peer.displayName}
-          </Text>
-          <Text style={{fontSize: 13, color: colors.textSecondary}}>
+        <View style={{flex: 1, gap: 2}}>
+          <Text variant="bodyStrong">{peer.displayName}</Text>
+          <Text variant="captionStrong" color="gold">
             {peer.publicPseudonym}
           </Text>
           {subtitle ? (
-            <Text style={{fontSize: 12, color: colors.textMuted}}>{subtitle}</Text>
+            <Text variant="bodySmall" color="secondary">
+              {subtitle}
+            </Text>
           ) : null}
         </View>
       </Pressable>

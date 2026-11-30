@@ -7,21 +7,19 @@
 import React, {useEffect, useMemo, useSyncExternalStore} from 'react';
 import {ActivityIndicator, ImageBackground, Pressable, ScrollView, View} from 'react-native';
 import type {ConversationSummary} from '../store/communityTypes';
-import {EmptyState, ErrorState, Icon, Scrim, Text, touch, useTheme} from '@shared/designsystem';
+import {Scrim, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {communityErrorKey} from '@shared/community';
 import {CommunityGate} from '../components/CommunityGate';
 import {CommunityHeader, type CommunityTarget} from '../components/CommunityHeader';
-import {CommunitySheet} from '../components/CommunitySheet';
+import {CommunityNewButton} from '../components/CommunityNewButton';
+import {CommunityState} from '../components/CommunityState';
 import {ConversationRow} from '../components/ConversationRow';
 import {useCommunityRealtime} from '../hooks/useCommunityRealtime';
 import {useForegroundFallbackRefresh} from '../hooks/useForegroundFallbackRefresh';
+import {useUnreadByChat} from '../hooks/useUnreadByChat';
 import {spaceImageFor} from '../spaceImages';
-import {
-  communityNotificationsStore,
-  refreshNotifications,
-  unreadOf,
-} from '../store/communityNotificationsStore';
+import {refreshNotifications} from '../store/communityNotificationsStore';
 import {conversationsStore, refreshConversations} from '../store/conversationsStore';
 import {spacesStore} from '../store/spacesStore';
 
@@ -51,8 +49,7 @@ export function CommunityHomeScreen({
   onOpenSubscription,
 }: Props) {
   const {t, i18n} = useTranslation();
-  const {colors, spacing, radii, glass} = useTheme();
-  const [newOpen, setNewOpen] = React.useState(false);
+  const {colors, spacing, radii} = useTheme();
   const chats = useSyncExternalStore(
     cb => conversationsStore.subscribe(() => cb()),
     () => conversationsStore.getState(),
@@ -61,15 +58,11 @@ export function CommunityHomeScreen({
     cb => spacesStore.subscribe(() => cb()),
     () => spacesStore.getState(),
   );
-  const notifications = useSyncExternalStore(
-    cb => communityNotificationsStore.subscribe(() => cb()),
-    () => communityNotificationsStore.getState(),
-  );
+  const unreadByChat = useUnreadByChat();
 
   useEffect(() => {
     void conversationsStore.load();
     void spacesStore.load();
-    void communityNotificationsStore.load();
   }, []);
   useCommunityRealtime();
   useForegroundFallbackRefresh(refreshHome);
@@ -88,15 +81,6 @@ export function CommunityHomeScreen({
     () => (spaces.data ?? []).filter(s => !s.joined).slice(0, SPACES_COUNT),
     [spaces.data],
   );
-  const unreadByChat = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const n of unreadOf(notifications.data)) {
-      if (n.type === 'message.created') {
-        counts[n.payload.conversationId] = (counts[n.payload.conversationId] ?? 0) + 1;
-      }
-    }
-    return counts;
-  }, [notifications.data]);
 
   const sectionHead = (title: string, onSeeAll: () => void, testID: string) => (
     <View style={{flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between'}}>
@@ -119,10 +103,12 @@ export function CommunityHomeScreen({
     if (!chats.data) {
       if (chats.status === 'error') {
         return (
-          <ErrorState
+          <CommunityState
+            alert
+            title={t('communityApp.errors.title')}
             message={t(communityErrorKey(chats.error))}
-            retryLabel={t('common.retry')}
-            onRetry={() => void conversationsStore.load({force: true})}
+            actionLabel={t('common.retry')}
+            onAction={() => void conversationsStore.load({force: true})}
             testID="community-home-error"
           />
         );
@@ -135,7 +121,7 @@ export function CommunityHomeScreen({
     }
     if (recent.length === 0) {
       return (
-        <EmptyState
+        <CommunityState
           title={t('communityApp.home.emptyTitle')}
           message={t('communityApp.home.emptyText')}
           actionLabel={t('communityApp.actions.findMember')}
@@ -157,11 +143,6 @@ export function CommunityHomeScreen({
         ))}
       </View>
     );
-  };
-
-  const closeThen = (target: CommunityTarget) => () => {
-    setNewOpen(false);
-    onNavigate(target);
   };
 
   return (
@@ -225,47 +206,8 @@ export function CommunityHomeScreen({
           </View>
         </ScrollView>
 
-        <Pressable
-          onPress={() => setNewOpen(true)}
-          accessibilityRole="button"
-          testID="community-home-new"
-          style={{
-            position: 'absolute',
-            right: spacing.lg,
-            bottom: spacing.lg,
-            minHeight: touch.min + spacing.xs,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: spacing.sm,
-            paddingHorizontal: spacing.xl,
-            borderRadius: radii.pill,
-            borderWidth: 1,
-            borderColor: colors.goldBorder,
-            backgroundColor: colors.bgDarkPremium,
-            shadowColor: glass.shadowColor,
-            shadowOpacity: 0.3,
-            shadowRadius: 12,
-            shadowOffset: {width: 0, height: 8},
-            elevation: 8,
-          }}>
-          <Icon name="PlusIcon" size={20} color={colors.goldPrestige} />
-          <Text variant="bodyStrong" color="gold">
-            {t('communityApp.actions.new')}
-          </Text>
-        </Pressable>
+        <CommunityNewButton onNavigate={onNavigate} />
       </View>
-
-      <CommunitySheet
-        visible={newOpen}
-        title={t('communityApp.newMenu.title')}
-        onClose={() => setNewOpen(false)}
-        testID="community-new-menu"
-        items={[
-          {id: 'write', label: t('communityApp.newMenu.writeContact'), icon: 'UserIcon', onPress: closeThen('contacts')},
-          {id: 'group', label: t('communityApp.newMenu.newGroup'), icon: 'PlusIcon', onPress: closeThen('newGroup')},
-          {id: 'find', label: t('communityApp.newMenu.findMember'), icon: 'SearchIcon', onPress: closeThen('find')},
-        ]}
-      />
     </CommunityGate>
   );
 }

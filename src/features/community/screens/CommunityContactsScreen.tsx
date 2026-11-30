@@ -6,10 +6,12 @@
 import React, {useEffect, useRef, useState, useSyncExternalStore} from 'react';
 import {ActivityIndicator, Alert, RefreshControl, ScrollView, View} from 'react-native';
 import {useTranslation} from '@shared/i18n';
-import {Button, EmptyState, ErrorState, Text, useTheme} from '@shared/designsystem';
+import {Text, useTheme} from '@shared/designsystem';
 import {communityErrorKey} from '@shared/community';
+import {CommunityButton} from '../components/CommunityButton';
 import {CommunityGate} from '../components/CommunityGate';
 import {CommunityHeader, type CommunityTarget} from '../components/CommunityHeader';
+import {CommunityState} from '../components/CommunityState';
 import {PersonRow} from '../components/PersonRow';
 import {
   acceptRequestAction,
@@ -115,10 +117,12 @@ export function CommunityContactsScreen({
     if (!data) {
       if (state.status === 'error') {
         return (
-          <ErrorState
+          <CommunityState
+            alert
+            title={t('communityApp.errors.title')}
             message={t(communityErrorKey(state.error))}
-            retryLabel={t('common.retry')}
-            onRetry={() => void contactsStore.load({force: true})}
+            actionLabel={t('common.retry')}
+            onAction={() => void contactsStore.load({force: true})}
             testID="community-contacts-error"
           />
         );
@@ -132,34 +136,37 @@ export function CommunityContactsScreen({
     const {contacts, incoming, outgoing} = data;
     const nothing = contacts.length + incoming.length + outgoing.length === 0;
     const heading = (key: string) => (
-      <Text style={{fontSize: 15, fontWeight: '700', color: colors.textPrimary}}>{t(key)}</Text>
+      <Text variant="cardTitle" accessibilityRole="header">
+        {t(key)}
+      </Text>
     );
     const busy = busyKey !== null;
     return (
-      <View style={{gap: spacing.md}}>
+      <View style={{gap: spacing.lg}}>
         <View style={{flexDirection: 'row'}}>
-          <Button
-            variant="secondary"
+          <CommunityButton
+            icon="SearchIcon"
             label={t('communityApp.contacts.find')}
             onPress={onOpenFind}
             testID="community-contacts-find"
           />
         </View>
         {infoKey ? (
-          <Text accessibilityRole="alert" style={{fontSize: 13, color: colors.success}}>
+          <Text variant="bodySmall" color="secondary" accessibilityRole="alert">
             {t(infoKey)}
           </Text>
         ) : null}
         {feedbackKey ? (
           <Text
+            variant="bodySmallStrong"
+            color="error"
             accessibilityRole="alert"
-            style={{fontSize: 13, color: colors.error}}
             testID="community-contacts-feedback">
             {t(feedbackKey)}
           </Text>
         ) : null}
         {nothing ? (
-          <EmptyState
+          <CommunityState
             title={t('communityApp.contacts.emptyTitle')}
             message={t('communityApp.contacts.emptyText')}
             testID="community-contacts-empty"
@@ -177,13 +184,13 @@ export function CommunityContactsScreen({
                 testID={`community-request-in-${r.relationId}`}
                 actions={
                   <>
-                    <Button
+                    <CommunityButton
+                      variant="primary"
                       label={t('communityApp.contacts.accept')}
                       onPress={() => run(`a-${r.relationId}`, () => acceptRequestAction(r.relationId))}
                       disabled={busy}
                     />
-                    <Button
-                      variant="secondary"
+                    <CommunityButton
                       label={t('communityApp.contacts.reject')}
                       onPress={() => run(`r-${r.relationId}`, () => rejectRequestAction(r.relationId))}
                       disabled={busy}
@@ -205,8 +212,7 @@ export function CommunityContactsScreen({
                 onPress={() => onOpenMember(r.peer.pseudonym || r.peer.userId)}
                 testID={`community-request-out-${r.relationId}`}
                 actions={
-                  <Button
-                    variant="secondary"
+                  <CommunityButton
                     label={t('communityApp.contacts.cancelRequest')}
                     onPress={() => run(`c-${r.relationId}`, () => cancelRequestAction(r.relationId))}
                     disabled={busy}
@@ -233,14 +239,14 @@ export function CommunityContactsScreen({
                 testID={`community-contact-${c.peer.userId}`}
                 actions={
                   <>
-                    <Button
+                    <CommunityButton
+                      variant="primary"
                       label={t('communityApp.contacts.write')}
                       onPress={() => void write(c.peer.userId, c.peer.displayName)}
                       disabled={busy}
                       testID={`community-contact-write-${c.peer.userId}`}
                     />
-                    <Button
-                      variant="secondary"
+                    <CommunityButton
                       label={t('communityApp.contacts.remove')}
                       onPress={() => confirmRemove(c.peer.userId, c.peer.displayName)}
                       disabled={busy}
@@ -258,7 +264,7 @@ export function CommunityContactsScreen({
   return (
     <CommunityGate onOpenProfile={onOpenProfile} onOpenSubscription={onOpenSubscription}>
       <ScrollView
-        contentContainerStyle={{padding: spacing.lg, gap: spacing.md}}
+        contentContainerStyle={{padding: spacing.lg, gap: spacing.lg}}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}

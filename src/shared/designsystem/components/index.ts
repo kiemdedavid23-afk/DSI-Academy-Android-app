@@ -21,3 +21,4 @@ export {InAppBanner} from './InAppBanner';
 export type {InAppBannerData, InAppBannerTone} from './InAppBanner';
 export {Scrim} from './Scrim';
 export type {ScrimProps} from './Scrim';
+export {textStyle} from './textStyle';

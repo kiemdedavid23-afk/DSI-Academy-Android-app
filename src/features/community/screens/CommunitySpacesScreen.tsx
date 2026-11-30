@@ -1,18 +1,21 @@
 /**
- * Espaces (reprend site : CommunitySpacesPage.jsx) : recherche (300 ms), liste
- * des espaces publics, rejoindre, quitter, création. Le propriétaire voit un
- * badge à la place du bouton : il ne peut pas quitter son espace.
+ * Espaces (reprend site : CommunitySpacesPage.jsx) : recherche (300 ms) en pilule
+ * et bouton Créer, cartes à images avec rejoindre / quitter. Le propriétaire voit
+ * un badge à la place du bouton : il ne peut pas quitter son espace.
  */
 
 import React, {useEffect, useState, useSyncExternalStore} from 'react';
 import {ActivityIndicator, ImageBackground, Pressable, ScrollView, View} from 'react-native';
 import type {SpaceSummary} from '../store/communityTypes';
-import {Button, EmptyState, ErrorState, Scrim, Text, TextField, useTheme} from '@shared/designsystem';
+import {Scrim, Text, useTheme, withAlpha} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {communityMeStore} from '@shared/store';
+import {CommunityButton} from '../components/CommunityButton';
 import {CommunityGate} from '../components/CommunityGate';
 import {CommunityHeader, type CommunityTarget} from '../components/CommunityHeader';
-import {SPACE_IMAGES} from '../spaceImages';
+import {CommunitySearch} from '../components/CommunitySearch';
+import {CommunityState} from '../components/CommunityState';
+import {spaceImageFor} from '../spaceImages';
 import {joinSpaceAction, leaveSpaceAction} from '../store/spaceActions';
 import {spacesStore} from '../store/spacesStore';
 
@@ -77,10 +80,12 @@ export function CommunitySpacesScreen({
     if (!state.data) {
       if (state.status === 'error' && state.error) {
         return (
-          <ErrorState
+          <CommunityState
+            alert
+            title={t('communityApp.errors.title')}
             message={t(state.error)}
-            retryLabel={t('common.retry')}
-            onRetry={() => void spacesStore.load(query)}
+            actionLabel={t('common.retry')}
+            onAction={() => void spacesStore.load(query)}
             testID="community-spaces-error"
           />
         );
@@ -93,11 +98,9 @@ export function CommunitySpacesScreen({
     }
     if (items.length === 0) {
       return state.query ? (
-        <Text style={{fontSize: 13.5, color: colors.textMuted}} testID="community-spaces-nomatch">
-          {t('communityApp.spaces.noResults')}
-        </Text>
+        <CommunityState title={t('communityApp.spaces.noResults')} testID="community-spaces-nomatch" />
       ) : (
-        <EmptyState
+        <CommunityState
           title={t('communityApp.spaces.emptyTitle')}
           message={t('communityApp.spaces.emptyText')}
           actionLabel={t('communityApp.spaces.create')}
@@ -108,29 +111,39 @@ export function CommunitySpacesScreen({
     }
     return (
       <View style={{gap: spacing.md}}>
-        {items.map((space, i) => {
+        {items.map(space => {
           const mine = space.ownerId !== '' && space.ownerId === myId;
           return (
             <ImageBackground
               key={space.id}
-              source={SPACE_IMAGES[i % SPACE_IMAGES.length]}
-              style={{borderRadius: radii.md, overflow: 'hidden', backgroundColor: colors.bgSurfaceAlt}}
+              source={spaceImageFor(space.id)}
+              style={{
+                minHeight: 190,
+                justifyContent: 'flex-end',
+                gap: spacing.sm,
+                padding: spacing.md,
+                overflow: 'hidden',
+                borderRadius: radii.lg,
+                borderWidth: 1,
+                borderColor: colors.goldBorder,
+                backgroundColor: colors.bgDarkPremium,
+              }}
               testID={`community-space-card-${space.id}`}>
               <Scrim from={0.15} to={0.92} />
               <Pressable
                 onPress={() => onOpenSpace(space.id)}
                 accessibilityRole="button"
                 accessibilityLabel={space.name}
-                style={{padding: spacing.lg, paddingTop: spacing.xxl, gap: spacing.xs}}>
-                <Text style={{fontSize: 17, fontWeight: '700', color: colors.textOnPrimary}}>
+                style={{gap: spacing.xs}}>
+                <Text variant="cardTitle" color="onDark">
                   {space.name}
                 </Text>
                 {space.description ? (
-                  <Text numberOfLines={2} style={{fontSize: 13.5, color: colors.textOnPrimary}}>
+                  <Text variant="bodySmall" color="onDark" numberOfLines={2} style={{opacity: 0.85}}>
                     {space.description}
                   </Text>
                 ) : null}
-                <Text style={{fontSize: 12.5, color: colors.textOnPrimary}}>
+                <Text variant="caption" color="onDark" style={{opacity: 0.85}}>
                   {t(
                     space.memberCount === 1
                       ? 'communityApp.home.memberOne'
@@ -139,22 +152,32 @@ export function CommunitySpacesScreen({
                   )}
                 </Text>
               </Pressable>
-              <View style={{paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, flexDirection: 'row'}}>
-                {mine ? (
-                  <Text style={{fontSize: 12.5, fontWeight: '700', color: colors.textOnPrimary}}>
+              {mine ? (
+                <View
+                  style={{
+                    alignSelf: 'flex-start',
+                    paddingHorizontal: spacing.md,
+                    paddingVertical: spacing.xs,
+                    borderRadius: radii.pill,
+                    borderWidth: 1,
+                    borderColor: colors.goldBorder,
+                    backgroundColor: withAlpha(colors.bgDarkPremium, 0.6),
+                  }}>
+                  <Text variant="captionStrong" color="gold">
                     {t('communityApp.spaces.owner')}
                   </Text>
-                ) : (
-                  <Button
-                    variant={space.joined ? 'secondary' : 'primary'}
+                </View>
+              ) : (
+                <View style={{flexDirection: 'row'}}>
+                  <CommunityButton
+                    variant={space.joined ? 'default' : 'primary'}
                     label={space.joined ? t('communityApp.spaces.leave') : t('communityApp.spaces.join')}
                     onPress={() => void toggle(space)}
-                    loading={busyId === space.id}
                     disabled={busyId !== null}
                     testID={`community-space-toggle-${space.id}`}
                   />
-                )}
-              </View>
+                </View>
+              )}
             </ImageBackground>
           );
         })}
@@ -166,26 +189,26 @@ export function CommunitySpacesScreen({
     <CommunityGate onOpenProfile={onOpenProfile} onOpenSubscription={onOpenSubscription}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{padding: spacing.lg, gap: spacing.md}}
+        contentContainerStyle={{padding: spacing.lg, gap: spacing.lg}}
         testID="screen-community-spaces">
         <CommunityHeader variant="page" active="spaces" onNavigate={onNavigate} />
-        <TextField
-          label={t('communityApp.spaces.searchPlaceholder')}
-          value={query}
-          onChangeText={setQuery}
-          placeholder={t('communityApp.spaces.searchPlaceholder')}
-          autoCapitalize="none"
-          testID="community-spaces-search"
-        />
-        <View style={{flexDirection: 'row'}}>
-          <Button
+        <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm}}>
+          <CommunitySearch
+            value={query}
+            onChangeText={setQuery}
+            placeholder={t('communityApp.spaces.searchPlaceholder')}
+            testID="community-spaces-search"
+          />
+          <CommunityButton
+            variant="primary"
+            icon="PlusIcon"
             label={t('communityApp.spaces.create')}
             onPress={onCreateSpace}
             testID="community-spaces-create"
           />
         </View>
         {feedbackKey ? (
-          <Text accessibilityRole="alert" style={{fontSize: 13.5, color: colors.error}}>
+          <Text variant="bodySmallStrong" color="error" accessibilityRole="alert">
             {t(feedbackKey)}
           </Text>
         ) : null}
