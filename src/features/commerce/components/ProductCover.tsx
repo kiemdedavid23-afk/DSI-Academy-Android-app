@@ -61,7 +61,7 @@ export function ProductCover({
         />
       ) : (
         <View
-          style={[styles.fill, styles.center, {borderColor: colors.goldBorder, borderWidth: 1}]}
+          style={[styles.fill, styles.center, styles.view1, {borderColor: colors.goldBorder}]}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants">
           <Image source={artFor(title)} style={styles.fill} resizeMode="cover" />
@@ -84,4 +84,5 @@ const styles = StyleSheet.create({
   box: {borderWidth: 1, overflow: 'hidden', width: '100%'},
   fill: {...StyleSheet.absoluteFill},
   center: {alignItems: 'center', justifyContent: 'center'},
+  view1: {borderWidth: 1},
 });

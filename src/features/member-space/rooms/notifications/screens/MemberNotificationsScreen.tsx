@@ -89,7 +89,7 @@ export function MemberNotificationsScreen() {
   );
 
   const refresh = useCallback(() => {
-    void notificationsStore.refresh();
+    notificationsStore.refresh();
   }, []);
 
   useEffect(() => {
@@ -106,70 +106,37 @@ export function MemberNotificationsScreen() {
     return (
       <Pressable
         onPress={() => {
-          if (unread && online) void notificationsStore.markRead(item.id);
+          if (unread && online) notificationsStore.markRead(item.id);
         }}
         disabled={!unread || !online}
-        style={{
-          backgroundColor: glass.bg,
-          borderWidth: 1,
-          borderColor: colors.borderLight,
-          borderLeftWidth: 4,
-          borderLeftColor: unread ? colors.goldPrestige : colors.notifBlue,
-          borderRadius: 12,
-          paddingVertical: 20,
-          paddingHorizontal: 24,
-          gap: 12,
-          shadowColor: elevation.shadowColor,
-          shadowOpacity: 0.05,
-          shadowRadius: 3,
-          shadowOffset: {width: 0, height: 1},
-          elevation: 1,
-        }}
+        style={[
+          styles.pressable1,
+          {backgroundColor: glass.bg, borderColor: colors.borderLight, borderLeftColor: unread ? colors.goldPrestige : colors.notifBlue, shadowColor: elevation.shadowColor, shadowOffset: {width: 0, height: 1}},
+        ]}
         testID={`notif-${item.id}`}>
-        <View style={{flexDirection: 'row', alignItems: 'center', gap: 12}}>
+        <View style={styles.view1}>
           <View
-            style={{
-              paddingVertical: 4,
-              paddingHorizontal: 10,
-              borderRadius: 6,
-              backgroundColor: badge.bg,
-            }}>
+            style={[styles.view2, {backgroundColor: badge.bg}]}>
             <Text
-              style={{
-                color: badge.fg,
-                fontSize: 12,
-                fontWeight: '700',
-                letterSpacing: 0.5,
-                textTransform: 'uppercase',
-              }}>
+              style={[styles.text1, {color: badge.fg}]}>
               {t(badge.labelKey)}
             </Text>
           </View>
-          <Text style={{fontSize: 12, fontWeight: '500', color: colors.textSlate500}}>
+          <Text style={[styles.text2, {color: colors.textSlate500}]}>
             {formatNotifDate(item.createdAt, locale)}
           </Text>
           {unread ? (
             <View
-              style={{
-                width: 10,
-                height: 10,
-                borderRadius: 5,
-                backgroundColor: colors.goldPrestige,
-                marginLeft: 'auto',
-              }}
+              style={[styles.view3, {backgroundColor: colors.goldPrestige}]}
             />
           ) : null}
         </View>
-        <Text style={{fontSize: 18, fontWeight: '700', color: colors.textPrimary}}>
+        <Text style={[styles.text3, {color: colors.textPrimary}]}>
           {item.title}
         </Text>
         {item.body ? (
           <Text
-            style={{
-              fontSize: 14,
-              color: colors.textSlate700,
-              lineHeight: 22.4,
-            }}>
+            style={[styles.text4, {color: colors.textSlate700}]}>
             {item.body}
           </Text>
         ) : null}
@@ -179,9 +146,9 @@ export function MemberNotificationsScreen() {
 
   if (st.status === 'loading' && st.items.length === 0) {
     return (
-      <View style={[styles.center, {padding: 40}]} testID="notifications-loading">
+      <View style={[styles.center, styles.view4]} testID="notifications-loading">
         <ActivityIndicator size="large" color={colors.notifBlue} />
-        <Text style={{marginTop: 12, color: colors.textSecondary}}>
+        <Text style={[styles.text5, {color: colors.textSecondary}]}>
           {t('notifications.loading')}
         </Text>
       </View>
@@ -194,41 +161,19 @@ export function MemberNotificationsScreen() {
   ) {
     return (
       <View
-        style={{
-          margin: 24,
-          paddingVertical: 40,
-          paddingHorizontal: 20,
-          borderRadius: 12,
-          backgroundColor: colors.errorBg,
-          borderWidth: 1,
-          borderColor: colors.errorBorder,
-          alignItems: 'center',
-          gap: 12,
-        }}
+        style={[styles.view5, {backgroundColor: colors.errorBg, borderColor: colors.errorBorder}]}
         testID="notifications-error">
-        <Text style={{fontSize: 18, fontWeight: '700', color: colors.errorTitle}}>
+        <Text style={[styles.text3, {color: colors.errorTitle}]}>
           {t('notifications.errorTitle')}
         </Text>
         <Text
-          style={{
-            fontSize: 14,
-            color: colors.dangerPanelText,
-            lineHeight: 21,
-            textAlign: 'center',
-            maxWidth: 500,
-          }}>
+          style={[styles.text6, {color: colors.dangerPanelText}]}>
           {st.errorMessage ? t(st.errorMessage) : t('notifications.emptyMessage')}
         </Text>
         <Pressable
           onPress={refresh}
-          style={{
-            marginTop: 8,
-            backgroundColor: colors.notifBlue,
-            paddingVertical: 10,
-            paddingHorizontal: 20,
-            borderRadius: 8,
-          }}>
-          <Text style={{color: colors.textOnPrimary, fontWeight: '600', fontSize: 14}}>
+          style={[styles.pressable2, {backgroundColor: colors.notifBlue}]}>
+          <Text style={[styles.text7, {color: colors.textOnPrimary}]}>
             {t('common.retry')}
           </Text>
         </Pressable>
@@ -241,8 +186,8 @@ export function MemberNotificationsScreen() {
       testID="screen-notifications"
       data={st.items}
       keyExtractor={i => i.id}
-      contentContainerStyle={{padding: 16, gap: 16, paddingBottom: 32}}
-      ItemSeparatorComponent={() => <View style={{height: 16}} />}
+      contentContainerStyle={styles.flatList1}
+      ItemSeparatorComponent={() => <View style={styles.view6} />}
       ListHeaderComponent={
         <PageHeader
           title={t('notifications.title')}
@@ -252,26 +197,12 @@ export function MemberNotificationsScreen() {
       }
       ListEmptyComponent={
         <View
-          style={{
-            paddingVertical: 40,
-            paddingHorizontal: 20,
-            borderRadius: 12,
-            backgroundColor: glass.bg,
-            borderWidth: 1,
-            borderColor: glass.border,
-            alignItems: 'center',
-            gap: 12,
-          }}>
-          <Text style={{fontSize: 18, fontWeight: '700', color: colors.textPrimary}}>
+          style={[styles.view7, {backgroundColor: glass.bg, borderColor: glass.border}]}>
+          <Text style={[styles.text3, {color: colors.textPrimary}]}>
             {t('notifications.emptyTitle')}
           </Text>
           <Text
-            style={{
-              fontSize: 14,
-              color: colors.textSecondary,
-              textAlign: 'center',
-              lineHeight: 21,
-            }}>
+            style={[styles.text8, {color: colors.textSecondary}]}>
             {t('notifications.emptyMessage')}
           </Text>
         </View>
@@ -279,9 +210,9 @@ export function MemberNotificationsScreen() {
       ListFooterComponent={
         st.hasMore ? (
           <Pressable
-            onPress={() => void notificationsStore.loadMore()}
-            style={{padding: 16, alignItems: 'center'}}>
-            <Text style={{color: colors.bluePrimary, fontWeight: '600'}}>
+            onPress={() => { notificationsStore.loadMore(); }}
+            style={styles.pressable3}>
+            <Text style={[styles.text9, {color: colors.bluePrimary}]}>
               {t('notifications.loadMore', {defaultValue: 'Charger plus'})}
             </Text>
           </Pressable>
@@ -297,4 +228,49 @@ export function MemberNotificationsScreen() {
 
 const styles = StyleSheet.create({
   center: {flex: 1, alignItems: 'center', justifyContent: 'center'},
+  pressable1: {
+    borderWidth: 1,
+    borderLeftWidth: 4,
+    borderRadius: 12,
+    paddingVertical: 20,
+    paddingHorizontal: 24,
+    gap: 12,
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 1,
+  },
+  view1: {flexDirection: 'row', alignItems: 'center', gap: 12},
+  view2: {paddingVertical: 4, paddingHorizontal: 10, borderRadius: 6},
+  text1: {fontSize: 12, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase'},
+  text2: {fontSize: 12, fontWeight: '500'},
+  view3: {width: 10, height: 10, borderRadius: 5, marginLeft: 'auto'},
+  text3: {fontSize: 18, fontWeight: '700'},
+  text4: {fontSize: 14, lineHeight: 22.4},
+  view4: {padding: 40},
+  text5: {marginTop: 12},
+  view5: {
+    margin: 24,
+    paddingVertical: 40,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    gap: 12,
+  },
+  text6: {fontSize: 14, lineHeight: 21, textAlign: 'center', maxWidth: 500},
+  pressable2: {marginTop: 8, paddingVertical: 10, paddingHorizontal: 20, borderRadius: 8},
+  text7: {fontWeight: '600', fontSize: 14},
+  flatList1: {padding: 16, gap: 16, paddingBottom: 32},
+  view6: {height: 16},
+  view7: {
+    paddingVertical: 40,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    gap: 12,
+  },
+  text8: {fontSize: 14, textAlign: 'center', lineHeight: 21},
+  pressable3: {padding: 16, alignItems: 'center'},
+  text9: {fontWeight: '600'},
 });

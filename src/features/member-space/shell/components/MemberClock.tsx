@@ -47,13 +47,7 @@ export function MemberClock() {
 
   return (
     <Text
-      style={[
-        styles.clock,
-        {
-          color: colors.textSecondary,
-          fontFamily: 'Manrope-SemiBold',
-        },
-      ]}
+      style={[styles.clock, styles.text1, {color: colors.textSecondary}]}
       accessibilityLabel={time}>
       {time}
     </Text>
@@ -66,4 +60,5 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
   },
+  text1: {fontFamily: 'Manrope-SemiBold'},
 });

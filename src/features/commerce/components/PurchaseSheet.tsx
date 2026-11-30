@@ -40,7 +40,7 @@ export function PurchaseSheet({
   const confirming = p.phase === 'confirming';
   useEffect(() => {
     if (confirming) {
-      void stores.balance.load({force: true});
+      stores.balance.load({force: true});
     }
   }, [stores, confirming]);
 
@@ -75,7 +75,7 @@ export function PurchaseSheet({
         </Text>
         <Button
           label={t('common.retry')}
-          onPress={() => void stores.purchase.confirm()}
+          onPress={() => { stores.purchase.confirm(); }}
           testID="purchase-replay"
         />
         <Button variant="ghost" label={t('common.close')} onPress={stores.purchase.dismiss} />

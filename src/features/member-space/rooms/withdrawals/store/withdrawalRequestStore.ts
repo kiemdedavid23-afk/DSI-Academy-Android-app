@@ -128,7 +128,7 @@ export const withdrawalRequestStore = {
       set({detailLoading: false, detailEvents: events});
       const last = events[events.length - 1];
       if (last?.nouvelleValeur === 'rejetee') {
-        void memberBalanceStore.load({force: true});
+        memberBalanceStore.load({force: true});
       }
       return;
     }

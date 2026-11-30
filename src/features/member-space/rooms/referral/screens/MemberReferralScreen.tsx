@@ -63,7 +63,7 @@ export function MemberReferralScreen() {
   const [copyError, setCopyError] = useState<string | null>(null);
 
   useEffect(() => {
-    void referralStore.load();
+    referralStore.load();
   }, []);
 
   useEffect(() => {
@@ -114,9 +114,9 @@ export function MemberReferralScreen() {
 
   if (loading) {
     return (
-      <View style={[styles.center, {padding: 24}]} testID="referral-skeleton">
+      <View style={[styles.center, styles.view1]} testID="referral-skeleton">
         <ActivityIndicator color={colors.bluePrimary} />
-        <Text style={{marginTop: 12, color: colors.textSecondary}}>
+        <Text style={[styles.text1, {color: colors.textSecondary}]}>
           {t('referral.loading')}
         </Text>
       </View>
@@ -125,16 +125,16 @@ export function MemberReferralScreen() {
 
   if (st.status === 'error' && !data) {
     return (
-      <View style={[styles.center, {padding: 24}]} testID="referral-error">
-        <Text style={{color: colors.textSecondary, textAlign: 'center'}}>
+      <View style={[styles.center, styles.view1]} testID="referral-error">
+        <Text style={[styles.text2, {color: colors.textSecondary}]}>
           {typeof st.error === 'string' && st.error.includes('.')
             ? t(st.error)
             : String(st.error ?? t('referral.errorLoad'))}
         </Text>
         <Pressable
-          onPress={() => void referralStore.load({force: true})}
-          style={[styles.btn, {backgroundColor: colors.bgDarkPremium, marginTop: 16}]}>
-          <Text style={{color: colors.goldPrestige, fontWeight: '600'}}>
+          onPress={() => { referralStore.load({force: true}); }}
+          style={[styles.btn, styles.pressable1, {backgroundColor: colors.bgDarkPremium}]}>
+          <Text style={[styles.text3, {color: colors.goldPrestige}]}>
             {t('common.retry')}
           </Text>
         </Pressable>
@@ -147,12 +147,12 @@ export function MemberReferralScreen() {
 
   return (
     <ScrollView
-      style={{flex: 1, backgroundColor: 'transparent'}}
-      contentContainerStyle={{padding: 16, paddingBottom: 32, gap: 16}}
+      style={styles.scrollView1}
+      contentContainerStyle={styles.scrollView2}
       refreshControl={
         <RefreshControl
           refreshing={st.status === 'loading'}
-          onRefresh={() => void referralStore.load({force: true})}
+          onRefresh={() => { referralStore.load({force: true}); }}
         />
       }
       testID="screen-referral">
@@ -164,26 +164,16 @@ export function MemberReferralScreen() {
 
       {/* Héros sombre */}
       <View
-        style={{
-          backgroundColor: colors.bgDarkPremium,
-          borderRadius: radii.lg,
-          padding: 20,
-          gap: 10,
-        }}>
-        <Text style={{color: colors.goldPrestige, fontSize: 12, fontWeight: '700'}}>
+        style={[styles.view2, {backgroundColor: colors.bgDarkPremium, borderRadius: radii.lg}]}>
+        <Text style={[styles.text4, {color: colors.goldPrestige}]}>
           {t('referral.code')}
         </Text>
         <Text
-          style={{
-            fontFamily: 'Fraunces-Bold',
-            fontSize: 28,
-            color: colors.textOnDark,
-            letterSpacing: 1,
-          }}
+          style={[styles.text5, {color: colors.textOnDark}]}
           accessibilityLabel={t('referral.code')}>
           {code}
         </Text>
-        <Text style={{color: colors.textOnDark, opacity: 0.85}}>
+        <Text style={[styles.text6, {color: colors.textOnDark}]}>
           {hasFilleuls
             ? `${fmt(data!.filleulsDirectsActifs)} / ${fmt(data!.filleulsDirectsTotal)} ${t('referral.statActive')}`
             : t('referral.heroEmpty')}
@@ -192,39 +182,26 @@ export function MemberReferralScreen() {
 
       {/* Invitation */}
       <View
-        style={{
-          backgroundColor: glass.bg,
-          borderColor: glass.border,
-          borderWidth: 1,
-          borderRadius: radii.lg,
-          padding: 16,
-          gap: 12,
-        }}>
-        <Text style={{fontWeight: '600', color: colors.textPrimary}}>
+        style={[styles.view3, {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg}]}>
+        <Text style={[styles.text3, {color: colors.textPrimary}]}>
           {t('referral.linkLabel')}
         </Text>
         <View
-          style={{
-            borderWidth: 1,
-            borderColor: colors.borderLight,
-            borderRadius: radii.md,
-            padding: 12,
-            backgroundColor: colors.bgSurfaceAlt,
-          }}>
+          style={[
+            styles.view4,
+            {borderColor: colors.borderLight, borderRadius: radii.md, backgroundColor: colors.bgSurfaceAlt},
+          ]}>
           <Text
             selectable
-            style={{color: colors.textSecondary, fontSize: 13}}
+            style={[styles.text7, {color: colors.textSecondary}]}
             numberOfLines={2}>
             {inviteLink || '—'}
           </Text>
         </View>
-        <View style={{flexDirection: 'row', gap: 10}}>
+        <View style={styles.view5}>
           <Pressable
-            onPress={() => void onCopy()}
-            style={[
-              styles.btn,
-              {flex: 1, backgroundColor: colors.bgDarkPremium, flexDirection: 'row', gap: 8, justifyContent: 'center'},
-            ]}
+            onPress={() => { onCopy(); }}
+            style={[styles.btn, styles.pressable2, {backgroundColor: colors.bgDarkPremium}]}
             accessibilityRole="button"
             accessibilityLabel={copied ? t('referral.copied') : t('referral.copy')}
             testID="referral-copy">
@@ -233,26 +210,17 @@ export function MemberReferralScreen() {
               size={18}
               color={colors.goldPrestige}
             />
-            <Text style={{color: colors.goldPrestige, fontWeight: '700'}}>
+            <Text style={[styles.text8, {color: colors.goldPrestige}]}>
               {copied ? t('referral.copied') : t('referral.copy')}
             </Text>
           </Pressable>
           <Pressable
-            onPress={() => void onShare()}
-            style={[
-              styles.btn,
-              {
-                flex: 1,
-                backgroundColor: colors.blueLight,
-                flexDirection: 'row',
-                gap: 8,
-                justifyContent: 'center',
-              },
-            ]}
+            onPress={() => { onShare(); }}
+            style={[styles.btn, styles.pressable2, {backgroundColor: colors.blueLight}]}
             accessibilityRole="button"
             testID="referral-share">
             <Icon name="ShareIcon" size={18} color={colors.bluePrimary} />
-            <Text style={{color: colors.bluePrimary, fontWeight: '700'}}>
+            <Text style={[styles.text8, {color: colors.bluePrimary}]}>
               {t('referral.share')}
             </Text>
           </Pressable>
@@ -261,32 +229,20 @@ export function MemberReferralScreen() {
 
       {/* Progression */}
       <View
-        style={{
-          backgroundColor: glass.bg,
-          borderColor: glass.border,
-          borderWidth: 1,
-          borderRadius: radii.lg,
-          padding: 16,
-          gap: 10,
-        }}>
-        <Text style={{fontWeight: '600', color: colors.textPrimary}}>
+        style={[styles.view6, {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg}]}>
+        <Text style={[styles.text3, {color: colors.textPrimary}]}>
           {t('referral.progressTitle')}
         </Text>
         {!hasFilleuls ? (
           <Text style={{color: colors.textSecondary}}>{t('referral.progressEmpty')}</Text>
         ) : (
           <>
-            <Text style={{color: colors.textSecondary, fontSize: 13}}>
+            <Text style={[styles.text7, {color: colors.textSecondary}]}>
               {fmt(data!.filleulsDirectsActifs)} {t('referral.statActive')} ·{' '}
               {fmt(data!.filleulsDirectsTotal)} {t('referral.statDirect')}
             </Text>
             <View
-              style={{
-                height: 10,
-                borderRadius: 5,
-                backgroundColor: colors.bgSurfaceAlt,
-                overflow: 'hidden',
-              }}
+              style={[styles.view7, {backgroundColor: colors.bgSurfaceAlt}]}
               accessibilityRole="progressbar"
               accessibilityValue={{
                 min: 0,
@@ -294,14 +250,13 @@ export function MemberReferralScreen() {
                 now: Math.round(levelInfo.progress * 100),
               }}>
               <View
-                style={{
-                  width: `${Math.round(levelInfo.progress * 100)}%`,
-                  height: '100%',
-                  backgroundColor: colors.goldPrestige,
-                }}
+                style={[
+                  styles.view8,
+                  {width: `${Math.round(levelInfo.progress * 100)}%`, backgroundColor: colors.goldPrestige},
+                ]}
               />
             </View>
-            <Text style={{color: colors.textMuted, fontSize: 12}}>
+            <Text style={[styles.text9, {color: colors.textMuted}]}>
               {t('referral.progressCaption', {
                 percent: Math.round(levelInfo.progress * 100),
               })}{' '}
@@ -315,7 +270,7 @@ export function MemberReferralScreen() {
       </View>
 
       {/* Récompenses stats Worker */}
-      <View style={{flexDirection: 'row', gap: 8}}>
+      <View style={styles.view9}>
         {[
           {
             label: t('referral.statReward1'),
@@ -332,24 +287,15 @@ export function MemberReferralScreen() {
         ].map(c => (
           <View
             key={c.label}
-            style={{
-              flex: 1,
-              padding: 12,
-              borderRadius: radii.md,
-              backgroundColor: glass.bg,
-              borderWidth: 1,
-              borderColor: glass.border,
-            }}>
-            <Text style={{fontSize: 11, color: colors.textSecondary}} numberOfLines={2}>
+            style={[
+              styles.view10,
+              {borderRadius: radii.md, backgroundColor: glass.bg, borderColor: glass.border},
+            ]}>
+            <Text style={[styles.text10, {color: colors.textSecondary}]} numberOfLines={2}>
               {c.label}
             </Text>
             <Text
-              style={{
-                marginTop: 6,
-                fontFamily: 'Fraunces-Bold',
-                fontSize: 18,
-                color: colors.homeGold,
-              }}>
+              style={[styles.text11, {color: colors.homeGold}]}>
               {c.value}
             </Text>
           </View>
@@ -358,24 +304,13 @@ export function MemberReferralScreen() {
 
       {/* Règles repliables */}
       <View
-        style={{
-          backgroundColor: glass.bg,
-          borderColor: glass.border,
-          borderWidth: 1,
-          borderRadius: radii.lg,
-          overflow: 'hidden',
-        }}>
+        style={[styles.view11, {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg}]}>
         <Pressable
           onPress={toggleRules}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: 16,
-          }}
+          style={styles.pressable3}
           accessibilityRole="button"
           accessibilityState={{expanded: rulesOpen}}>
-          <Text style={{fontWeight: '700', color: colors.textPrimary}}>
+          <Text style={[styles.text8, {color: colors.textPrimary}]}>
             {t('referral.rulesTitle')}
           </Text>
           <View
@@ -386,38 +321,38 @@ export function MemberReferralScreen() {
           </View>
         </Pressable>
         {rulesOpen ? (
-          <View style={{paddingHorizontal: 16, paddingBottom: 16, gap: 12}}>
-            <View style={{gap: 4}}>
-              <Text style={{fontWeight: '700', color: colors.bluePrimary}}>
+          <View style={styles.view12}>
+            <View style={styles.view13}>
+              <Text style={[styles.text8, {color: colors.bluePrimary}]}>
                 {t('referral.level1')}
               </Text>
-              <Text style={{fontFamily: 'Fraunces-Bold', fontSize: 22, color: colors.homeGold}}>
+              <Text style={[styles.text12, {color: colors.homeGold}]}>
                 {fmt(pricing.referralRewardN1Dsi)} DSI
-                <Text style={{fontSize: 14, color: colors.textSecondary}}>
+                <Text style={[styles.text13, {color: colors.textSecondary}]}>
                   {' '}
                   ({fmt(dsiToFcfa(pricing.referralRewardN1Dsi))} FCFA)
                 </Text>
               </Text>
-              <Text style={{color: colors.textSecondary, fontSize: 13}}>
+              <Text style={[styles.text7, {color: colors.textSecondary}]}>
                 {t('referral.level1Desc')}
               </Text>
             </View>
-            <View style={{gap: 4}}>
-              <Text style={{fontWeight: '700', color: colors.bluePrimary}}>
+            <View style={styles.view13}>
+              <Text style={[styles.text8, {color: colors.bluePrimary}]}>
                 {t('referral.level2')}
               </Text>
-              <Text style={{fontFamily: 'Fraunces-Bold', fontSize: 22, color: colors.homeGold}}>
+              <Text style={[styles.text12, {color: colors.homeGold}]}>
                 {fmt(pricing.referralRewardN2Dsi)} DSI
-                <Text style={{fontSize: 14, color: colors.textSecondary}}>
+                <Text style={[styles.text13, {color: colors.textSecondary}]}>
                   {' '}
                   ({fmt(dsiToFcfa(pricing.referralRewardN2Dsi))} FCFA)
                 </Text>
               </Text>
-              <Text style={{color: colors.textSecondary, fontSize: 13}}>
+              <Text style={[styles.text7, {color: colors.textSecondary}]}>
                 {t('referral.level2Desc')}
               </Text>
             </View>
-            <Text style={{color: colors.textMuted, fontSize: 12}}>
+            <Text style={[styles.text9, {color: colors.textMuted}]}>
               {t('referral.reminderText')}
             </Text>
           </View>
@@ -426,20 +361,9 @@ export function MemberReferralScreen() {
 
       {/* Historique */}
       <View
-        style={{
-          backgroundColor: glass.bg,
-          borderColor: glass.border,
-          borderWidth: 1,
-          borderRadius: radii.lg,
-          padding: 16,
-          gap: 10,
-        }}>
+        style={[styles.view6, {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg}]}>
         <Text
-          style={{
-            fontFamily: 'Fraunces-Bold',
-            fontSize: 16,
-            color: colors.textPrimary,
-          }}>
+          style={[styles.text14, {color: colors.textPrimary}]}>
           {t('referral.historyTitle')}
         </Text>
         {!data?.historique?.length ? (
@@ -456,52 +380,40 @@ export function MemberReferralScreen() {
             return (
               <View
                 key={`${item.date}-${idx}`}
-                style={{
-                  paddingVertical: 10,
-                  borderBottomWidth:
-                    idx < data.historique.length - 1 ? StyleSheet.hairlineWidth : 0,
-                  borderBottomColor: colors.borderLight,
-                  gap: 4,
-                }}>
+                style={[
+                  styles.view15,
+                  idx < data.historique.length - 1 ? {borderBottomWidth: StyleSheet.hairlineWidth} : styles.view14,
+                  {borderBottomColor: colors.borderLight},
+                ]}>
                 <View
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                  }}>
+                  style={styles.view16}>
                   <View
-                    style={{
-                      backgroundColor: isN1
+                    style={[
+                      styles.view17,
+                      {backgroundColor: isN1
                         ? colors.blueLight
                         : isN2
                           ? colors.goldLight
-                          : colors.bgSurfaceAlt,
-                      paddingHorizontal: 8,
-                      paddingVertical: 3,
-                      borderRadius: 6,
-                    }}>
+                          : colors.bgSurfaceAlt},
+                    ]}>
                     <Text
-                      style={{
-                        fontSize: 11,
-                        fontWeight: '700',
-                        color: isN1
+                      style={[
+                        styles.text15,
+                        {color: isN1
                           ? colors.bluePrimary
                           : isN2
                             ? colors.badgeActiveText
-                            : colors.textSecondary,
-                      }}>
+                            : colors.textSecondary},
+                      ]}>
                       {typeLabel}
                     </Text>
                   </View>
                   <Text
-                    style={{
-                      fontWeight: '700',
-                      color: colors.homeGold,
-                    }}>
+                    style={[styles.text8, {color: colors.homeGold}]}>
                     {item.montant != null ? `+${fmt(item.montant)}` : '—'} DSI
                   </Text>
                 </View>
-                <Text style={{color: colors.textSecondary, fontSize: 12}}>
+                <Text style={[styles.text9, {color: colors.textSecondary}]}>
                   {item.identifiantDsiFilleul || '—'} · {formatDate(item.date, locale)}
                 </Text>
               </View>
@@ -521,4 +433,46 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
   },
+  view1: {padding: 24},
+  text1: {marginTop: 12},
+  text2: {textAlign: 'center'},
+  pressable1: {marginTop: 16},
+  text3: {fontWeight: '600'},
+  scrollView1: {flex: 1, backgroundColor: 'transparent'},
+  scrollView2: {padding: 16, paddingBottom: 32, gap: 16},
+  view2: {padding: 20, gap: 10},
+  text4: {fontSize: 12, fontWeight: '700'},
+  text5: {fontFamily: 'Fraunces-Bold', fontSize: 28, letterSpacing: 1},
+  text6: {opacity: 0.85},
+  view3: {borderWidth: 1, padding: 16, gap: 12},
+  view4: {borderWidth: 1, padding: 12},
+  text7: {fontSize: 13},
+  view5: {flexDirection: 'row', gap: 10},
+  pressable2: {flex: 1, flexDirection: 'row', gap: 8, justifyContent: 'center'},
+  text8: {fontWeight: '700'},
+  view6: {borderWidth: 1, padding: 16, gap: 10},
+  view7: {height: 10, borderRadius: 5, overflow: 'hidden'},
+  view8: {height: '100%'},
+  text9: {fontSize: 12},
+  view9: {flexDirection: 'row', gap: 8},
+  view10: {flex: 1, padding: 12, borderWidth: 1},
+  text10: {fontSize: 11},
+  text11: {marginTop: 6, fontFamily: 'Fraunces-Bold', fontSize: 18},
+  view11: {borderWidth: 1, overflow: 'hidden'},
+  pressable3: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 16,
+  },
+  view12: {paddingHorizontal: 16, paddingBottom: 16, gap: 12},
+  view13: {gap: 4},
+  text12: {fontFamily: 'Fraunces-Bold', fontSize: 22},
+  text13: {fontSize: 14},
+  text14: {fontFamily: 'Fraunces-Bold', fontSize: 16},
+  view14: {borderBottomWidth: 0},
+  view15: {paddingVertical: 10, gap: 4},
+  view16: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'},
+  view17: {paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6},
+  text15: {fontSize: 11, fontWeight: '700'},
 });

@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import {Pressable, View} from 'react-native';
+import {Pressable, View, StyleSheet} from 'react-native';
 import {Icon, Text, useTheme, withAlpha} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {formatDsiAmount} from '../logic/format';
@@ -26,31 +26,20 @@ export function FeaturedProductCard({product, onPress}: FeaturedProductCardProps
   return (
     <View
       testID="commerce-featured"
-      style={{
-        backgroundColor: colors.bgDarkPremium,
-        borderColor: colors.goldBorder,
-        borderRadius: radii.lg,
-        borderWidth: 1,
-        flexDirection: 'row',
-        gap: spacing.lg,
-        marginHorizontal: spacing.xl,
-        padding: spacing.lg,
-      }}>
+      style={[
+        styles.view1,
+        {backgroundColor: colors.bgDarkPremium, borderColor: colors.goldBorder, borderRadius: radii.lg, gap: spacing.lg, marginHorizontal: spacing.xl, padding: spacing.lg},
+      ]}>
       <View style={{width: THUMB}}>
         <ProductCover coverUrl={product.coverUrl} title={product.title} />
       </View>
-      <View style={{flex: 1, gap: spacing.xs}}>
+      <View style={[styles.view2, {gap: spacing.xs}]}>
         <View
-          style={{
-            alignSelf: 'flex-start',
-            backgroundColor: withAlpha(colors.goldPrestige, 0.14),
-            borderColor: colors.goldBorder,
-            borderRadius: radii.sm,
-            borderWidth: 1,
-            paddingHorizontal: spacing.md,
-            paddingVertical: 2,
-          }}>
-          <Text variant="micro" color="gold" style={{letterSpacing: 0.8, textTransform: 'uppercase'}}>
+          style={[
+            styles.view3,
+            {backgroundColor: withAlpha(colors.goldPrestige, 0.14), borderColor: colors.goldBorder, borderRadius: radii.sm, paddingHorizontal: spacing.md},
+          ]}>
+          <Text variant="micro" color="gold" style={styles.text1}>
             {t('commerce.shell.featured')}
           </Text>
         </View>
@@ -58,14 +47,14 @@ export function FeaturedProductCard({product, onPress}: FeaturedProductCardProps
           {product.title}
         </Text>
         {subtitle ? (
-          <Text variant="bodySmall" color="onDark" numberOfLines={1} style={{opacity: 0.85}}>
+          <Text variant="bodySmall" color="onDark" numberOfLines={1} style={styles.text2}>
             {subtitle}
           </Text>
         ) : null}
         <Text variant="bodyStrong" color="onDark">
           {product.free ? t('mp.card.free') : `${formatDsiAmount(product.priceDsi)} `}
           {product.free ? null : (
-            <Text variant="micro" color="onDark" style={{opacity: 0.8}}>
+            <Text variant="micro" color="onDark" style={styles.text3}>
               {t('mp.card.currency')}
             </Text>
           )}
@@ -75,18 +64,11 @@ export function FeaturedProductCard({product, onPress}: FeaturedProductCardProps
           accessibilityRole="button"
           accessibilityLabel={t('commerce.openProduct', {title: product.title})}
           testID="commerce-featured-open"
-          style={{
-            alignItems: 'center',
-            backgroundColor: colors.goldPrestige,
-            borderRadius: radii.md,
-            flexDirection: 'row',
-            gap: spacing.sm,
-            justifyContent: 'space-between',
-            marginTop: spacing.xs,
-            minHeight: touch.min,
-            paddingHorizontal: spacing.lg,
-          }}>
-          <Text variant="button" style={{color: colors.bgDarkPremium, flexShrink: 1}}>
+          style={[
+            styles.pressable1,
+            {backgroundColor: colors.goldPrestige, borderRadius: radii.md, gap: spacing.sm, marginTop: spacing.xs, minHeight: touch.min, paddingHorizontal: spacing.lg},
+          ]}>
+          <Text variant="button" style={[styles.text4, {color: colors.bgDarkPremium}]}>
             {t('commerce.shell.viewProduct')}
           </Text>
           <Icon name="ArrowRightIcon" size={18} color={colors.bgDarkPremium} />
@@ -95,3 +77,14 @@ export function FeaturedProductCard({product, onPress}: FeaturedProductCardProps
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {borderWidth: 1, flexDirection: 'row'},
+  view2: {flex: 1},
+  view3: {alignSelf: 'flex-start', borderWidth: 1, paddingVertical: 2},
+  text1: {letterSpacing: 0.8, textTransform: 'uppercase'},
+  text2: {opacity: 0.85},
+  text3: {opacity: 0.8},
+  pressable1: {alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between'},
+  text4: {flexShrink: 1},
+});

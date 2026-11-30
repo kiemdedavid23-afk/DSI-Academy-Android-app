@@ -7,7 +7,7 @@
  */
 
 import React, {useState, useSyncExternalStore} from 'react';
-import {Pressable, View} from 'react-native';
+import {Pressable, View, StyleSheet} from 'react-native';
 import {Button, Icon, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {categoryKeys} from '../logic/errorKey';
@@ -51,7 +51,7 @@ export function PurchaseSteps({source, product, cart, onOpenDsi}: PurchaseStepsP
       accessibilityRole="button"
       accessibilityLabel={t('mp.checkout.close')}
       testID="purchase-close"
-      style={{alignItems: 'center', height: 44, justifyContent: 'center', width: 44}}>
+      style={styles.pressable1}>
       <Icon name="XIcon" size={24} color={colors.textPrimary} />
     </Pressable>
   );
@@ -59,19 +59,19 @@ export function PurchaseSteps({source, product, cart, onOpenDsi}: PurchaseStepsP
   if (step === 'recap') {
     return (
       <View style={{gap: spacing.lg}} testID="purchase-recap">
-        <View style={{alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between'}}>
+        <View style={styles.view1}>
           <Text variant="title" accessibilityRole="header">
             {t('mp.checkout.summaryTitle')}
           </Text>
           {closeBtn}
         </View>
-        <View style={{alignItems: 'center', flexDirection: 'row', gap: spacing.md}}>
+        <View style={[styles.view2, {gap: spacing.md}]}>
           {cart ? null : (
-            <View style={{width: 64}}>
+            <View style={styles.view3}>
               <ProductCover source={source} coverUrl={product.coverUrl} title={product.title} />
             </View>
           )}
-          <View style={{flex: 1, gap: 4}}>
+          <View style={styles.view4}>
             <Text variant="cardTitle" numberOfLines={3}>
               {cart ? t('commerce.cart.title') : product.title}
             </Text>
@@ -87,7 +87,7 @@ export function PurchaseSteps({source, product, cart, onOpenDsi}: PurchaseStepsP
             {t('commerce.cart.estimateNote')}
           </Text>
         ) : null}
-        <View style={{alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between'}}>
+        <View style={styles.view1}>
           <Text variant="bodyStrong" color="secondary">
             {t('mp.checkout.total')}
           </Text>
@@ -100,7 +100,7 @@ export function PurchaseSteps({source, product, cart, onOpenDsi}: PurchaseStepsP
           label={t('mp.checkout.continue')}
           onPress={() => {
             setStep('method');
-            void stores.balance.load({force: true});
+            stores.balance.load({force: true});
           }}
           testID="purchase-continue"
         />
@@ -119,35 +119,22 @@ export function PurchaseSteps({source, product, cart, onOpenDsi}: PurchaseStepsP
     <View
       key={opts.key}
       testID={`purchase-method-${opts.key}`}
-      style={{
-        alignItems: 'center',
-        backgroundColor: opts.selected ? colors.goldLight : 'transparent',
-        borderColor: opts.selected ? colors.goldPrestige : 'transparent',
-        borderRadius: radii.md,
-        borderWidth: 1,
-        flexDirection: 'row',
-        gap: spacing.md,
-        opacity: opts.soon ? 0.6 : 1,
-        padding: spacing.md,
-      }}>
+      style={[
+        styles.view9,
+        opts.selected ? {backgroundColor: colors.goldLight} : styles.view5,
+        opts.selected ? {borderColor: colors.goldPrestige} : styles.view6,
+        opts.soon ? styles.view7 : styles.view8,
+        {borderRadius: radii.md, gap: spacing.md, padding: spacing.md},
+      ]}>
       <View
-        style={{
-          alignItems: 'center',
-          backgroundColor: colors.goldLight,
-          borderColor: colors.goldBorder,
-          borderRadius: 26,
-          borderWidth: 1,
-          height: 52,
-          justifyContent: 'center',
-          width: 52,
-        }}>
+        style={[styles.view10, {backgroundColor: colors.goldLight, borderColor: colors.goldBorder}]}>
         {opts.glyph === 'dsi' ? (
           <Icon name="DsiIcon" size={28} color={colors.goldPrestige} />
         ) : (
           <Glyph name={opts.glyph} size={26} color={colors.goldPrestige} />
         )}
       </View>
-      <View style={{flex: 1, gap: 2}}>
+      <View style={styles.view11}>
         <Text variant="bodyStrong" color={opts.soon ? 'secondary' : 'primary'}>
           {opts.name}
         </Text>
@@ -160,14 +147,7 @@ export function PurchaseSteps({source, product, cart, onOpenDsi}: PurchaseStepsP
       ) : null}
       {opts.selected ? (
         <View
-          style={{
-            alignItems: 'center',
-            backgroundColor: colors.goldPrestige,
-            borderRadius: 14,
-            height: 28,
-            justifyContent: 'center',
-            width: 28,
-          }}>
+          style={[styles.view12, {backgroundColor: colors.goldPrestige}]}>
           <Icon name="CheckIcon" size={16} color={colors.bgDarkPremium} />
         </View>
       ) : null}
@@ -178,18 +158,18 @@ export function PurchaseSteps({source, product, cart, onOpenDsi}: PurchaseStepsP
     <View style={{gap: spacing.md}} testID="purchase-method">
       <View
         accessibilityLabel={t('mp.checkout.progress', {current: 2, total: 3})}
-        style={{backgroundColor: colors.borderLight, borderRadius: 2, height: 4}}>
+        style={[styles.view13, {backgroundColor: colors.borderLight}]}>
         <View
-          style={{backgroundColor: colors.goldPrestige, borderRadius: 2, height: 4, width: '60%'}}
+          style={[styles.view14, {backgroundColor: colors.goldPrestige}]}
         />
       </View>
-      <View style={{alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between'}}>
+      <View style={styles.view1}>
         <Pressable
           onPress={() => setStep('recap')}
           accessibilityRole="button"
           accessibilityLabel={t('mp.checkout.back')}
           testID="purchase-back"
-          style={{alignItems: 'center', height: 44, justifyContent: 'center', width: 44}}>
+          style={styles.pressable1}>
           <Icon name="ChevronLeftIcon" size={24} color={colors.textPrimary} />
         </Pressable>
         {closeBtn}
@@ -220,7 +200,7 @@ export function PurchaseSteps({source, product, cart, onOpenDsi}: PurchaseStepsP
                   <Button
                     variant="ghost"
                     label={t('mp.checkout.balanceRetry')}
-                    onPress={() => void stores.balance.load({force: true})}
+                    onPress={() => { stores.balance.load({force: true}); }}
                   />
                 </>
               ) : (
@@ -255,12 +235,12 @@ export function PurchaseSteps({source, product, cart, onOpenDsi}: PurchaseStepsP
       ) : (
         <Button
           label={free ? t('mp.pd.getFree') : t('mp.checkout.pay', {amount: formatDsiAmount(price)})}
-          onPress={() => void stores.purchase.confirm()}
+          onPress={() => { stores.purchase.confirm(); }}
           disabled={!free && !known}
           testID="purchase-confirm"
         />
       )}
-      <View style={{alignItems: 'center', flexDirection: 'row', gap: spacing.xs, justifyContent: 'center'}}>
+      <View style={[styles.view15, {gap: spacing.xs}]}>
         <Icon name="ShieldIcon" size={16} color={colors.goldPrestige} />
         <Text variant="bodySmall" color="secondary">
           {t('mp.checkout.secure')}
@@ -269,3 +249,29 @@ export function PurchaseSteps({source, product, cart, onOpenDsi}: PurchaseStepsP
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {alignItems: 'center', height: 44, justifyContent: 'center', width: 44},
+  view1: {alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between'},
+  view2: {alignItems: 'center', flexDirection: 'row'},
+  view3: {width: 64},
+  view4: {flex: 1, gap: 4},
+  view5: {backgroundColor: 'transparent'},
+  view6: {borderColor: 'transparent'},
+  view7: {opacity: 0.6},
+  view8: {opacity: 1},
+  view9: {alignItems: 'center', borderWidth: 1, flexDirection: 'row'},
+  view10: {
+    alignItems: 'center',
+    borderRadius: 26,
+    borderWidth: 1,
+    height: 52,
+    justifyContent: 'center',
+    width: 52,
+  },
+  view11: {flex: 1, gap: 2},
+  view12: {alignItems: 'center', borderRadius: 14, height: 28, justifyContent: 'center', width: 28},
+  view13: {borderRadius: 2, height: 4},
+  view14: {borderRadius: 2, height: 4, width: '60%'},
+  view15: {alignItems: 'center', flexDirection: 'row', justifyContent: 'center'},
+});

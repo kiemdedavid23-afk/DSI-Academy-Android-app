@@ -23,7 +23,7 @@ export function CartAction({product, onOpenCart}: CartActionProps) {
   const [errorKey, setErrorKey] = useState<string | null>(null);
 
   useEffect(() => {
-    void shopCartStore.load();
+    shopCartStore.load();
   }, []);
 
   const inCart = cart.lines.some(l => l.productId === product.id);
@@ -54,7 +54,7 @@ export function CartAction({product, onOpenCart}: CartActionProps) {
         <Button
           label={t('commerce.cart.add')}
           loading={busy}
-          onPress={() => void add()}
+          onPress={() => { add(); }}
           testID="cart-add"
         />
       )}

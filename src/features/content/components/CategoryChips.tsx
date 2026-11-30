@@ -1,7 +1,7 @@
 /** Rangée de catégories (« Toutes » + catégories actives du Worker). */
 
 import React from 'react';
-import {Pressable, ScrollView} from 'react-native';
+import {Pressable, ScrollView, StyleSheet} from 'react-native';
 import type {Category} from '@core/utils/contentDisplay';
 import {Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
@@ -30,15 +30,10 @@ export function CategoryChips({
         accessibilityState={{selected: active}}
         accessibilityLabel={a11y}
         testID={`category-chip-${id ?? 'all'}`}
-        style={{
-          minHeight: touch.min,
-          justifyContent: 'center',
-          paddingHorizontal: spacing.lg,
-          borderRadius: radii.pill,
-          borderWidth: 1,
-          borderColor: active ? colors.goldBorder : colors.borderLight,
-          backgroundColor: active ? colors.goldLight : colors.bgSurface,
-        }}>
+        style={[
+          styles.pressable1,
+          {minHeight: touch.min, paddingHorizontal: spacing.lg, borderRadius: radii.pill, borderColor: active ? colors.goldBorder : colors.borderLight, backgroundColor: active ? colors.goldLight : colors.bgSurface},
+        ]}>
         <Text variant="bodySmallStrong" color={active ? 'gold' : 'secondary'}>
           {label}
         </Text>
@@ -50,7 +45,7 @@ export function CategoryChips({
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{gap: 7, paddingHorizontal: 1.5}}>
+      contentContainerStyle={styles.scrollView1}>
       {chip(null, t('app.catalogue.allCategories'), t('app.catalogue.allCategories'))}
       {categories.map(c =>
         chip(c.id, c.name, t('app.catalogue.filterCategory', {name: c.name})),
@@ -58,3 +53,8 @@ export function CategoryChips({
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {justifyContent: 'center', borderWidth: 1},
+  scrollView1: {gap: 7, paddingHorizontal: 1.5},
+});

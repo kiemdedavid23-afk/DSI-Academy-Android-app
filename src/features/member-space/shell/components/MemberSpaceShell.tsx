@@ -63,9 +63,9 @@ function coverFocal(
 export function MemberSpaceShell({children}: Props) {
 
   useEffect(() => {
-    void notificationsStore.refresh();
+    notificationsStore.refresh();
     const sub = AppState.addEventListener('change', s => {
-      if (s === 'active') void notificationsStore.refresh();
+      if (s === 'active') notificationsStore.refresh();
     });
     return () => sub.remove();
   }, []);
@@ -85,7 +85,7 @@ export function MemberSpaceShell({children}: Props) {
     connectivityStore.start();
     const unsub = connectivityStore.onReconnected(() => {
       // rechargement arrière-plan stores visibles (pas de spinner plein écran)
-      void loadHomeDashboard();
+      loadHomeDashboard();
     });
     return () => {
       unsub();
@@ -151,7 +151,7 @@ export function MemberSpaceShell({children}: Props) {
           onOpenDrawer={() => setDrawerOpen(true)}
           onOpenNotifications={() => navigateRoom('notifications')}
         />
-        <View style={[styles.fill, {backgroundColor: 'transparent'}]}>
+        <View style={[styles.fill, styles.view1]}>
           {children}
         </View>
         <ShellBanner topOffset={64} />
@@ -181,4 +181,5 @@ const styles = StyleSheet.create({
     flex: 1,
     zIndex: 1,
   },
+  view1: {backgroundColor: 'transparent'},
 });

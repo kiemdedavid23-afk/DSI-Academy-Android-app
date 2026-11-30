@@ -1,7 +1,7 @@
 /** Filtres en puces (site : .cmx-chip) : pilule neutre, active en or clair avec bordure or. */
 
 import React from 'react';
-import {Pressable, ScrollView} from 'react-native';
+import {Pressable, ScrollView, StyleSheet} from 'react-native';
 import {Text, useTheme} from '@shared/designsystem';
 
 type Props<T extends string> = {
@@ -30,15 +30,10 @@ export function CommunityChips<T extends string>({options, value, onChange, acce
             accessibilityRole="radio"
             accessibilityState={{checked: active}}
             testID={`community-chip-${o.id}`}
-            style={{
-              minHeight: 40,
-              justifyContent: 'center',
-              paddingHorizontal: spacing.lg,
-              borderRadius: radii.pill,
-              borderWidth: 1,
-              borderColor: active ? colors.goldPrestige : glass.border,
-              backgroundColor: active ? colors.goldLight : glass.bg,
-            }}>
+            style={[
+              styles.pressable1,
+              {paddingHorizontal: spacing.lg, borderRadius: radii.pill, borderColor: active ? colors.goldPrestige : glass.border, backgroundColor: active ? colors.goldLight : glass.bg},
+            ]}>
             <Text variant="bodySmallStrong" color={active ? 'primary' : 'secondary'}>
               {o.label}
             </Text>
@@ -48,3 +43,7 @@ export function CommunityChips<T extends string>({options, value, onChange, acce
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {minHeight: 40, justifyContent: 'center', borderWidth: 1},
+});

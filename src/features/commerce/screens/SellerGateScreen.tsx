@@ -6,7 +6,7 @@
  */
 
 import React, {useEffect, useState, useSyncExternalStore} from 'react';
-import {View} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import {ErrorState, LoadingState, Text, Button, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {commerceErrorKey} from '../logic/errorKey';
@@ -37,7 +37,7 @@ export function SellerGateScreen({
   const [justSent, setJustSent] = useState(false);
 
   useEffect(() => {
-    void store.load();
+    store.load();
   }, [store]);
 
   if (applying) {
@@ -67,7 +67,7 @@ export function SellerGateScreen({
     const session =
       state.errorKind === 'noProof' || state.errorKind === 'unauthorized';
     return (
-      <View style={{flex: 1, backgroundColor: colors.bgApp}} testID="screen-seller-gate-error">
+      <View style={[styles.view1, {backgroundColor: colors.bgApp}]} testID="screen-seller-gate-error">
         {shellHeader}
         {session ? (
           <View style={{gap: spacing.md, padding: spacing.xl}}>
@@ -83,7 +83,7 @@ export function SellerGateScreen({
           <ErrorState
             message={t(commerceErrorKey(state.errorKind))}
             retryLabel={t('common.retry')}
-            onRetry={() => void store.load()}
+            onRetry={() => { store.load(); }}
           />
         )}
       </View>
@@ -93,7 +93,7 @@ export function SellerGateScreen({
   const application = state.application;
   if (!application) {
     return (
-      <View style={{flex: 1, backgroundColor: colors.bgApp}} testID="screen-seller-gate-loading">
+      <View style={[styles.view1, {backgroundColor: colors.bgApp}]} testID="screen-seller-gate-loading">
         {shellHeader}
         <LoadingState accessibilityLabel={t('content.loading')} />
       </View>
@@ -114,3 +114,7 @@ export function SellerGateScreen({
     />
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flex: 1},
+});

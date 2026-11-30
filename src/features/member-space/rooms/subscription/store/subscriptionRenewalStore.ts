@@ -149,7 +149,7 @@ function schedulePoll(): void {
     return;
   }
   pollTimer = setTimeout(() => {
-    void runPoll();
+    runPoll();
   }, POLL_MS);
 }
 
@@ -204,7 +204,7 @@ function ensureAppState(): void {
     const active = next === 'active';
     foreground = active;
     if (active && trackingToken && state.phase === 'tracking') {
-      void runPoll();
+      runPoll();
     } else if (!active) {
       clearPoll();
     }

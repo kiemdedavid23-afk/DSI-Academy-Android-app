@@ -56,11 +56,11 @@ export const readerLookStore = {
   set(partial: Partial<ReaderLook>): void {
     const next = sanitizeLook({...store.getState(), ...partial});
     store.replace(next);
-    void storageSet(KEY, next);
+    storageSet(KEY, next);
   },
 
   reset(): void {
     store.replace(DEFAULTS);
-    void storageSet(KEY, DEFAULTS);
+    storageSet(KEY, DEFAULTS);
   },
 };

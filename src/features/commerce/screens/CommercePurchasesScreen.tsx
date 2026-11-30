@@ -5,7 +5,7 @@
  */
 
 import React, {useEffect, useMemo, useState, useSyncExternalStore} from 'react';
-import {FlatList, View} from 'react-native';
+import {FlatList, View, StyleSheet} from 'react-native';
 import {
   Button,
   EmptyState,
@@ -49,7 +49,7 @@ export function CommercePurchasesScreen({
   const [message, setMessage] = useState<{orderId: string; key: string} | null>(null);
 
   useEffect(() => {
-    void stores.orders.load({force: true});
+    stores.orders.load({force: true});
   }, [stores]);
 
   const open = async (order: CommerceOrder, productId: string | null) => {
@@ -78,7 +78,7 @@ export function CommercePurchasesScreen({
 
   if ((orders.status === 'idle' || orders.status === 'loading') && orders.items.length === 0) {
     return (
-      <View style={{flex: 1, backgroundColor: colors.bgApp}}>
+      <View style={[styles.view1, {backgroundColor: colors.bgApp}]}>
         {shellHeader}
         <LoadingState accessibilityLabel={t('content.loading')} />
       </View>
@@ -86,12 +86,12 @@ export function CommercePurchasesScreen({
   }
   if (orders.status === 'error' && orders.items.length === 0) {
     return (
-      <View style={{flex: 1, backgroundColor: colors.bgApp}}>
+      <View style={[styles.view1, {backgroundColor: colors.bgApp}]}>
         {shellHeader}
         <ErrorState
           message={t(commerceErrorKey(orders.errorKind))}
           retryLabel={t('common.retry')}
-          onRetry={() => void stores.orders.load({force: true})}
+          onRetry={() => { stores.orders.load({force: true}); }}
           testID="commerce-purchases-error"
         />
       </View>
@@ -111,7 +111,7 @@ export function CommercePurchasesScreen({
               variant="secondary"
               label={t(orders.verifyingId === item.id ? 'mp.orders.checking' : 'mp.orders.check')}
               loading={orders.verifyingId === item.id}
-              onPress={() => void check(item)}
+              onPress={() => { check(item); }}
               testID={`order-verify-${item.id}`}
             />
           </>
@@ -127,7 +127,7 @@ export function CommercePurchasesScreen({
                     : 'mp.orders.open',
                 )}
                 loading={accessKey === `${item.id}:${line.productId}`}
-                onPress={() => void open(item, line.productId === '' ? null : line.productId)}
+                onPress={() => { open(item, line.productId === '' ? null : line.productId); }}
                 testID={`order-open-${item.id}`}
               />
             ))
@@ -143,11 +143,14 @@ export function CommercePurchasesScreen({
 
   return (
     <FlatList
-      style={{flex: 1, backgroundColor: colors.bgApp}}
+      style={[styles.flatList1, {backgroundColor: colors.bgApp}]}
       testID={`screen-${source}-${mode}`}
       data={list}
       keyExtractor={o => o.id}
-      contentContainerStyle={{gap: spacing.md, paddingBottom: spacing.xxxl, paddingTop: shellHeader ? 0 : spacing.lg}}
+      contentContainerStyle={[
+        shellHeader ? styles.flatList2 : {paddingTop: spacing.lg},
+        {gap: spacing.md, paddingBottom: spacing.xxxl},
+      ]}
       ListHeaderComponent={
         shellHeader || (onOpenLibrary && source === 'shop') ? (
           <View style={{gap: spacing.md}}>
@@ -180,3 +183,9 @@ export function CommercePurchasesScreen({
     />
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flex: 1},
+  flatList1: {flex: 1},
+  flatList2: {paddingTop: 0},
+});

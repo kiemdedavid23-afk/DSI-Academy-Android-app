@@ -5,7 +5,7 @@
  */
 
 import React, {useState} from 'react';
-import {ScrollView, View} from 'react-native';
+import {ScrollView, View, StyleSheet} from 'react-native';
 import {Text, TextField, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {CommunityButton} from '../components/CommunityButton';
@@ -84,11 +84,11 @@ export function CommunityCreateSpaceScreen({onCreated, onOpenProfile, onOpenSubs
             {t(errorKey)}
           </Text>
         ) : null}
-        <View style={{flexDirection: 'row'}}>
+        <View style={styles.view1}>
           <CommunityButton
             variant="primary"
             label={saving ? t('communityApp.spaces.creating') : t('communityApp.spaces.submit')}
-            onPress={() => void submit()}
+            onPress={() => { submit(); }}
             disabled={saving}
             testID="community-space-submit"
           />
@@ -97,3 +97,7 @@ export function CommunityCreateSpaceScreen({onCreated, onOpenProfile, onOpenSubs
     </CommunityGate>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flexDirection: 'row'},
+});

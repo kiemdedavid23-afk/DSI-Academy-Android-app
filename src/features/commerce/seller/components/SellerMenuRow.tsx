@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import {Pressable, View} from 'react-native';
+import {Pressable, View, StyleSheet} from 'react-native';
 import {Icon, Text, useSellerColors, sellerMetrics} from '@shared/designsystem';
 import {SellerMenuIcon, type SellerMenuIconName} from './SellerMenuIcon';
 
@@ -37,17 +37,10 @@ export function SellerMenuRow({icon, title, subtitle, onPress, danger = false, t
         paddingVertical: 14,
       })}>
       <View
-        style={{
-          alignItems: 'center',
-          backgroundColor: danger ? sellerColors.negativeBg : sellerColors.surfaceMuted,
-          borderRadius: 9999,
-          height: 40,
-          justifyContent: 'center',
-          width: 40,
-        }}>
+        style={[styles.view1, {backgroundColor: danger ? sellerColors.negativeBg : sellerColors.surfaceMuted}]}>
         <SellerMenuIcon id={icon} color={ink} size={20} />
       </View>
-      <View style={{flex: 1, gap: 2}}>
+      <View style={styles.view2}>
         <Text variant="bodySmallStrong" style={{color: ink}}>
           {title}
         </Text>
@@ -69,20 +62,30 @@ export function SellerMenuCard({children, testID}: {children: React.ReactNode[];
   return (
     <View
       testID={testID}
-      style={{
-        backgroundColor: sellerColors.bg,
-        borderColor: sellerColors.border,
-        borderRadius: sellerMetrics.cardRadius,
-        borderWidth: 1,
-        overflow: 'hidden',
-      }}>
+      style={[
+        styles.view3,
+        {backgroundColor: sellerColors.bg, borderColor: sellerColors.border, borderRadius: sellerMetrics.cardRadius},
+      ]}>
       {rows.map((row, i) => (
         <View
           key={i}
-          style={i > 0 ? {borderTopColor: sellerColors.border, borderTopWidth: 1} : undefined}>
+          style={i > 0 ? [styles.view4, {borderTopColor: sellerColors.border}] : undefined}>
           {row}
         </View>
       ))}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {
+    alignItems: 'center',
+    borderRadius: 9999,
+    height: 40,
+    justifyContent: 'center',
+    width: 40,
+  },
+  view2: {flex: 1, gap: 2},
+  view3: {borderWidth: 1, overflow: 'hidden'},
+  view4: {borderTopWidth: 1},
+});

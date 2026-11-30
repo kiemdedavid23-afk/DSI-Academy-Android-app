@@ -34,7 +34,7 @@ export function ReaderFrame({title, onBack, children}: Props) {
   };
 
   return (
-    <View style={{flex: 1, backgroundColor: colors.bgApp}}>
+    <View style={[styles.view1, {backgroundColor: colors.bgApp}]}>
       <View style={[styles.bar, {paddingTop: insets.top + 8}]}>
         <Pressable
           onPress={onBack}
@@ -69,7 +69,7 @@ export function ReaderFrame({title, onBack, children}: Props) {
         </Pressable>
       </View>
 
-      <View style={{flex: 1}}>{children}</View>
+      <View style={styles.view1}>{children}</View>
 
       {menu ? (
         <>
@@ -88,7 +88,7 @@ export function ReaderFrame({title, onBack, children}: Props) {
             <Pressable
               onPress={() => {
                 setMenu(false);
-                void Share.share({title, message: title}).catch(() => undefined);
+                Share.share({title, message: title}).catch(() => undefined);
               }}
               accessibilityRole="menuitem"
               style={styles.item}
@@ -99,7 +99,7 @@ export function ReaderFrame({title, onBack, children}: Props) {
             <View
               accessibilityRole="menuitem"
               accessibilityState={{disabled: true}}
-              style={[styles.item, {opacity: 0.45}]}
+              style={[styles.item, styles.view2]}
               testID="reader-download-locked">
               <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
                 <Path
@@ -110,7 +110,7 @@ export function ReaderFrame({title, onBack, children}: Props) {
                   strokeLinejoin="round"
                 />
               </Svg>
-              <View style={{flex: 1}}>
+              <View style={styles.view1}>
                 <Text variant="bodyStrong">{t('app.reader.download', {defaultValue: 'Télécharger'})}</Text>
               </View>
               <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
@@ -147,4 +147,6 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
   },
   item: {alignItems: 'center', flexDirection: 'row', gap: 16, minHeight: 52, paddingHorizontal: 20},
+  view1: {flex: 1},
+  view2: {opacity: 0.45},
 });

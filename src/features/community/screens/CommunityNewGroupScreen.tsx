@@ -5,7 +5,7 @@
  */
 
 import React, {useEffect, useState, useSyncExternalStore} from 'react';
-import {ActivityIndicator, Pressable, ScrollView, View} from 'react-native';
+import {ActivityIndicator, Pressable, ScrollView, View, StyleSheet} from 'react-native';
 import {Icon, MemberAvatar, Text, TextField, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {communityErrorKey} from '@shared/community';
@@ -42,7 +42,7 @@ export function CommunityNewGroupScreen({
   const [errorKey, setErrorKey] = useState('');
 
   useEffect(() => {
-    void contactsStore.load();
+    contactsStore.load();
   }, []);
 
   const toggle = (userId: string) =>
@@ -80,7 +80,7 @@ export function CommunityNewGroupScreen({
           title={t('communityApp.errors.title')}
           message={t(communityErrorKey(state.error))}
           actionLabel={t('common.retry')}
-          onAction={() => void contactsStore.load({force: true})}
+          onAction={() => { contactsStore.load({force: true}); }}
         />
       ) : (
         <ActivityIndicator color={colors.bluePrimary} />
@@ -108,29 +108,16 @@ export function CommunityNewGroupScreen({
               accessibilityRole="checkbox"
               accessibilityState={{checked: on}}
               testID={`community-newgroup-contact-${c.peer.userId}`}
-              style={{
-                minHeight: 56,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: spacing.md,
-                paddingHorizontal: spacing.md,
-                paddingVertical: spacing.sm,
-                borderRadius: radii.lg,
-                borderWidth: 1,
-                borderColor: glass.border,
-                backgroundColor: glass.bg,
-              }}>
+              style={[
+                styles.pressable1,
+                {gap: spacing.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radii.lg, borderColor: glass.border, backgroundColor: glass.bg},
+              ]}>
               <View
-                style={{
-                  width: 22,
-                  height: 22,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderRadius: 4,
-                  borderWidth: 2,
-                  borderColor: colors.goldPrestige,
-                  backgroundColor: on ? colors.goldPrestige : 'transparent',
-                }}>
+                style={[
+                  styles.view2,
+                  on ? {backgroundColor: colors.goldPrestige} : styles.view1,
+                  {borderColor: colors.goldPrestige},
+                ]}>
                 {on ? <Icon name="CheckIcon" size={14} color={colors.bgDarkPremium} /> : null}
               </View>
               <MemberAvatar
@@ -139,7 +126,7 @@ export function CommunityNewGroupScreen({
                 src={c.peer.avatarThumbUrl ?? c.peer.avatarUrl}
                 onImageError={refreshAfterImageError}
               />
-              <View style={{flex: 1, gap: 2}}>
+              <View style={styles.view3}>
                 <Text variant="bodyStrong">{c.peer.displayName}</Text>
                 <Text variant="captionStrong" color="gold">
                   {c.peer.publicPseudonym}
@@ -185,11 +172,11 @@ export function CommunityNewGroupScreen({
             {t(errorKey, {max: GROUP_TITLE_MAX_LENGTH})}
           </Text>
         ) : null}
-        <View style={{flexDirection: 'row'}}>
+        <View style={styles.view4}>
           <CommunityButton
             variant="primary"
             label={saving ? t('communityApp.groups.creating') : t('communityApp.groups.submit')}
-            onPress={() => void submit()}
+            onPress={() => { submit(); }}
             disabled={saving}
             testID="community-newgroup-submit"
           />
@@ -198,3 +185,18 @@ export function CommunityNewGroupScreen({
     </CommunityGate>
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {minHeight: 56, flexDirection: 'row', alignItems: 'center', borderWidth: 1},
+  view1: {backgroundColor: 'transparent'},
+  view2: {
+    width: 22,
+    height: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 4,
+    borderWidth: 2,
+  },
+  view3: {flex: 1, gap: 2},
+  view4: {flexDirection: 'row'},
+});

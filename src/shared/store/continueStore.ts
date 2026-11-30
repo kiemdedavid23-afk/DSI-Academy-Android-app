@@ -68,5 +68,5 @@ export const continueStore = {
 };
 
 sessionStore.onSessionCleared(() => {
-  void continueStore.clear();
+  continueStore.clear();
 });

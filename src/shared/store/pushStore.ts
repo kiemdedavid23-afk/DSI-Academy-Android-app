@@ -60,14 +60,14 @@ export const pushStore = {
     if (stop) {
       return stop;
     }
-    void pushStore.refreshChannels();
+    pushStore.refreshChannels();
     const unsubscribe = watchForegroundPush(push => {
-      void pushStore.handleForeground(push);
+      pushStore.handleForeground(push);
     });
     const unsubSession = sessionStore.subscribe(() => {
-      void pushStore.askPermissionOnce();
+      pushStore.askPermissionOnce();
     });
-    void pushStore.askPermissionOnce(); // membre déjà connecté au lancement
+    pushStore.askPermissionOnce(); // membre déjà connecté au lancement
     stop = () => {
       unsubscribe();
       unsubSession();

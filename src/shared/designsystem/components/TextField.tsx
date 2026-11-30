@@ -79,21 +79,17 @@ export function TextField({
   const toggleLabel = revealed ? hidePasswordLabel : showPasswordLabel;
 
   return (
-    <View style={[{opacity: disabled ? 0.6 : 1}, style]}>
+    <View style={[disabled ? styles.view1 : styles.view2, style]}>
       <Text variant="label" color="secondary" style={{marginBottom: spacing.xs}}>
         {label}
       </Text>
       <View
         style={[
           styles.row,
-          {
-            minHeight: multiline ? 140 : touch.min,
-            alignItems: multiline ? 'flex-start' : 'center',
-            backgroundColor: colors.bgSurface,
-            borderColor,
-            borderWidth: focused ? 2 : 1,
-            borderRadius: radii.md,
-          },
+          multiline ? styles.view3 : {minHeight: touch.min},
+          multiline ? styles.view4 : styles.view5,
+          focused ? styles.view6 : styles.view7,
+          {backgroundColor: colors.bgSurface, borderColor, borderRadius: radii.md},
         ]}>
         <TextInput
           testID={testID}
@@ -101,9 +97,7 @@ export function TextField({
             styles.input,
             textStyle(theme, 'field'),
             {color: colors.textPrimary, paddingHorizontal: spacing.md},
-            multiline
-              ? {paddingVertical: spacing.md, textAlignVertical: 'top'}
-              : null,
+            multiline ? [styles.textInput1, {paddingVertical: spacing.md}] : null,
           ]}
           multiline={multiline}
           value={value}
@@ -172,4 +166,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  view1: {opacity: 0.6},
+  view2: {opacity: 1},
+  view3: {minHeight: 140},
+  view4: {alignItems: 'flex-start'},
+  view5: {alignItems: 'center'},
+  view6: {borderWidth: 2},
+  view7: {borderWidth: 1},
+  textInput1: {textAlignVertical: 'top'},
 });

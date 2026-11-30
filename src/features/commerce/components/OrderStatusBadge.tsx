@@ -1,7 +1,7 @@
 /** Étiquette de statut d'une commande (payé vert, en attente jaune, échoué rouge). */
 
 import React from 'react';
-import {View} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import {Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {orderStatusKey} from '../logic/errorKey';
@@ -21,18 +21,17 @@ export function OrderStatusBadge({order}: {order: CommerceOrder}) {
   return (
     <View
       testID={`order-status-${order.id}`}
-      style={{
-        alignSelf: 'flex-start',
-        backgroundColor: palette.bg,
-        borderColor: palette.border,
-        borderRadius: radii.pill,
-        borderWidth: 1,
-        paddingHorizontal: spacing.sm,
-        paddingVertical: 2,
-      }}>
+      style={[
+        styles.view1,
+        {backgroundColor: palette.bg, borderColor: palette.border, borderRadius: radii.pill, paddingHorizontal: spacing.sm},
+      ]}>
       <Text variant="caption" style={{color: palette.fg}}>
         {t(orderStatusKey(order.status, order.rawStatus))}
       </Text>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {alignSelf: 'flex-start', borderWidth: 1, paddingVertical: 2},
+});

@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, type StyleProp, type ViewStyle} from 'react-native';
+import {View, type StyleProp, type ViewStyle, StyleSheet} from 'react-native';
 import {useTheme} from '../theme/ThemeProvider';
 
 export type CardVariant = 'default' | 'accent' | 'glass';
@@ -38,18 +38,17 @@ export function Card({
     <View
       testID={testID}
       style={[
-        {
-          backgroundColor: look.bg,
-          borderColor: look.border,
-          borderWidth: 1,
-          borderRadius: radii.lg,
-          padding: padded ? spacing.lg : 0,
-          elevation: elevation.card,
-          shadowColor: look.shadow,
-        },
+        styles.view2,
+        padded ? {padding: spacing.lg} : styles.view1,
+        {backgroundColor: look.bg, borderColor: look.border, borderRadius: radii.lg, elevation: elevation.card, shadowColor: look.shadow},
         style,
       ]}>
       {children}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {padding: 0},
+  view2: {borderWidth: 1},
+});

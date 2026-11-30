@@ -5,7 +5,7 @@
  */
 
 import React, {useEffect, useMemo, useSyncExternalStore} from 'react';
-import {Pressable, View} from 'react-native';
+import {Pressable, View, StyleSheet} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {prefetchNextModule} from '@core/media/prefetch';
 import {Text, useTheme} from '@shared/designsystem';
@@ -42,7 +42,7 @@ export function ModuleNav({contentId, onGo}: Props) {
     if (!next || next.type !== 'book') {
       return undefined;
     }
-    const timer = setTimeout(() => void prefetchNextModule(next.contentId), PREFETCH_DELAY_MS);
+    const timer = setTimeout(() => { prefetchNextModule(next.contentId); }, PREFETCH_DELAY_MS);
     return () => clearTimeout(timer);
   }, [next]);
 
@@ -51,7 +51,7 @@ export function ModuleNav({contentId, onGo}: Props) {
   }
 
   const go = (m: ProgramModule) => {
-    void closeActiveReaders().then(() => onGo(m));
+    closeActiveReaders().then(() => onGo(m));
   };
 
   const button = (m: ProgramModule | null, label: string, testID: string) =>
@@ -60,15 +60,10 @@ export function ModuleNav({contentId, onGo}: Props) {
         onPress={() => go(m)}
         accessibilityRole="button"
         accessibilityLabel={`${label} : ${m.title}`}
-        style={{
-          flex: 1,
-          paddingVertical: spacing.sm,
-          paddingHorizontal: spacing.md,
-          borderRadius: radii.md,
-          borderWidth: 1,
-          borderColor: colors.borderLight,
-          backgroundColor: colors.bgSurface,
-        }}
+        style={[
+          styles.pressable1,
+          {paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radii.md, borderColor: colors.borderLight, backgroundColor: colors.bgSurface},
+        ]}
         testID={testID}>
         <Text variant="bodySmallStrong">{label}</Text>
         <Text variant="bodySmall" color="muted" numberOfLines={1}>
@@ -76,22 +71,24 @@ export function ModuleNav({contentId, onGo}: Props) {
         </Text>
       </Pressable>
     ) : (
-      <View style={{flex: 1}} />
+      <View style={styles.view1} />
     );
 
   return (
     <View
-      style={{
-        flexDirection: 'row',
-        gap: spacing.sm,
-        paddingHorizontal: spacing.lg,
-        paddingTop: spacing.sm,
-        paddingBottom: spacing.sm + insets.bottom,
-        backgroundColor: colors.bgApp,
-      }}
+      style={[
+        styles.view2,
+        {gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.sm + insets.bottom, backgroundColor: colors.bgApp},
+      ]}
       testID="module-nav">
       {button(prev, t('app.formation.previous'), 'module-prev')}
       {button(next, t('app.formation.next'), 'module-next')}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {flex: 1, borderWidth: 1},
+  view1: {flex: 1},
+  view2: {flexDirection: 'row'},
+});

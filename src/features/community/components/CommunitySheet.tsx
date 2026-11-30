@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import {Modal, Pressable, View} from 'react-native';
+import {Modal, Pressable, View, StyleSheet} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Icon, Text, touch, useTheme, withAlpha, type IconName} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
@@ -41,30 +41,16 @@ export function CommunitySheet({visible, title, items, onClose, testID}: Props) 
         accessibilityLabel={t('communityApp.actions.close')}
         onPress={onClose}
         testID={testID}
-        style={{
-          flex: 1,
-          justifyContent: 'flex-end',
-          backgroundColor: withAlpha(colors.bgDarkPremium, 0.55),
-        }}>
+        style={[styles.pressable1, {backgroundColor: withAlpha(colors.bgDarkPremium, 0.55)}]}>
         <Pressable
           accessible={false}
           onPress={() => undefined}
-          style={{
-            padding: spacing.lg,
-            paddingBottom: spacing.lg + insets.bottom,
-            backgroundColor: colors.bgSurface,
-            borderWidth: 1,
-            borderColor: colors.borderLight,
-            borderTopLeftRadius: radii.lg,
-            borderTopRightRadius: radii.lg,
-          }}>
+          style={[
+            styles.pressable2,
+            {padding: spacing.lg, paddingBottom: spacing.lg + insets.bottom, backgroundColor: colors.bgSurface, borderColor: colors.borderLight, borderTopLeftRadius: radii.lg, borderTopRightRadius: radii.lg},
+          ]}>
           <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: spacing.sm,
-            }}>
+            style={[styles.view1, {marginBottom: spacing.sm}]}>
             <Text variant="subtitle" accessibilityRole="header">
               {title}
             </Text>
@@ -72,16 +58,10 @@ export function CommunitySheet({visible, title, items, onClose, testID}: Props) 
               onPress={onClose}
               accessibilityRole="button"
               accessibilityLabel={t('communityApp.actions.close')}
-              style={{
-                width: touch.min,
-                height: touch.min,
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: radii.round,
-                borderWidth: 1,
-                borderColor: glass.border,
-                backgroundColor: glass.bg,
-              }}>
+              style={[
+                styles.pressable3,
+                {width: touch.min, height: touch.min, borderRadius: radii.round, borderColor: glass.border, backgroundColor: glass.bg},
+              ]}>
               <Icon name="XIcon" size={20} color={colors.textPrimary} />
             </Pressable>
           </View>
@@ -111,3 +91,10 @@ export function CommunitySheet({visible, title, items, onClose, testID}: Props) 
     </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {flex: 1, justifyContent: 'flex-end'},
+  pressable2: {borderWidth: 1},
+  view1: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
+  pressable3: {alignItems: 'center', justifyContent: 'center', borderWidth: 1},
+});

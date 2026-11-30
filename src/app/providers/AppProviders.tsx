@@ -34,7 +34,7 @@ function Bootstrap({children}: {children: React.ReactNode}) {
       sessionExpiryWatch.start({
         getSession: () => sessionStore.getSession(),
         onExpire: reason => {
-          void sessionStore.expireSession(reason);
+          sessionStore.expireSession(reason);
         },
       });
       installationsStore.configure({
@@ -75,7 +75,7 @@ function Bootstrap({children}: {children: React.ReactNode}) {
         return; // autre préférence (thème…) : rien à renvoyer
       }
       lastLang = lang;
-      void changeLanguage(lang).then(() => pushStore.refreshChannels());
+      changeLanguage(lang).then(() => pushStore.refreshChannels());
       installationsStore.request('locale');
     });
     return unsub;

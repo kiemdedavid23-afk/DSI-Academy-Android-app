@@ -103,12 +103,12 @@ export const paymentsHistoryStore = {
   load: (page = 1, opts?: {force?: boolean}) => loadPage(page, opts),
   nextPage() {
     if (state.page < state.totalPages && !state.pageLoading) {
-      void loadPage(state.page + 1);
+      loadPage(state.page + 1);
     }
   },
   prevPage() {
     if (state.page > 1 && !state.pageLoading) {
-      void loadPage(state.page - 1);
+      loadPage(state.page - 1);
     }
   },
   invalidate() {

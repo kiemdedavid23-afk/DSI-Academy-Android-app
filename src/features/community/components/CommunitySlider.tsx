@@ -1,7 +1,7 @@
 /** Curseur (sans dépendance) : piste dorée, poussoir, valeur à droite. Glisser ou utiliser les actions d'accessibilité. */
 
 import React, {useRef, useState} from 'react';
-import {PanResponder, View} from 'react-native';
+import {PanResponder, View, StyleSheet} from 'react-native';
 import {Text, useTheme} from '@shared/designsystem';
 
 type Props = {
@@ -48,7 +48,7 @@ export function CommunitySlider({value, min, max, onChange, accessibilityLabel, 
   const ratio = (value - min) / Math.max(1, max - min);
   const left = ratio * Math.max(0, width - THUMB);
   return (
-    <View style={{flexDirection: 'row', alignItems: 'center', gap: spacing.lg}}>
+    <View style={[styles.view1, {gap: spacing.lg}]}>
       <View
         {...pan.panHandlers}
         onLayout={e => {
@@ -65,29 +65,32 @@ export function CommunitySlider({value, min, max, onChange, accessibilityLabel, 
           onChange(Math.min(max, Math.max(min, value + step)));
         }}
         testID={testID}
-        style={{flex: 1, height: 44, justifyContent: 'center'}}>
-        <View style={{height: 4, borderRadius: 2, backgroundColor: colors.borderLight}} pointerEvents="none" />
+        style={styles.view2}>
+        <View style={[styles.view3, {backgroundColor: colors.borderLight}]} pointerEvents="none" />
         <View
           pointerEvents="none"
-          style={{position: 'absolute', left: THUMB / 2, height: 4, borderRadius: 2, width: left, backgroundColor: colors.goldPrestige}}
+          style={[styles.view4, {left: THUMB / 2, width: left, backgroundColor: colors.goldPrestige}]}
         />
         <View
           pointerEvents="none"
-          style={{
-            position: 'absolute',
-            left,
-            width: THUMB,
-            height: THUMB,
-            borderRadius: THUMB / 2,
-            backgroundColor: colors.goldPrestige,
-            borderWidth: 2,
-            borderColor: colors.bgSurface,
-          }}
+          style={[
+            styles.view5,
+            {left, width: THUMB, height: THUMB, borderRadius: THUMB / 2, backgroundColor: colors.goldPrestige, borderColor: colors.bgSurface},
+          ]}
         />
       </View>
-      <Text variant="bodyStrong" color="gold" style={{minWidth: 28, textAlign: 'right'}}>
+      <Text variant="bodyStrong" color="gold" style={styles.text1}>
         {value}
       </Text>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flexDirection: 'row', alignItems: 'center'},
+  view2: {flex: 1, height: 44, justifyContent: 'center'},
+  view3: {height: 4, borderRadius: 2},
+  view4: {position: 'absolute', height: 4, borderRadius: 2},
+  view5: {position: 'absolute', borderWidth: 2},
+  text1: {minWidth: 28, textAlign: 'right'},
+});

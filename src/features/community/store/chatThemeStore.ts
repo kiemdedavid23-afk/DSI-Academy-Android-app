@@ -87,7 +87,7 @@ export type UseChatTheme = ChatThemeSettings & {theme: ChatThemeDef};
 export function useChatTheme(): UseChatTheme {
   const s = useSyncExternalStore(chatThemeStore.subscribe, chatThemeStore.get, chatThemeStore.get);
   useEffect(() => {
-    void chatThemeStore.hydrate();
+    chatThemeStore.hydrate();
   }, []);
   return useMemo(() => ({...s, theme: chatThemeById(s.themeId)}), [s]);
 }

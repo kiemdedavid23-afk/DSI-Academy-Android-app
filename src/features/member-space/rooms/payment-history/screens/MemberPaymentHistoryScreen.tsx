@@ -38,7 +38,7 @@ export function MemberPaymentHistoryScreen() {
   );
 
   useEffect(() => {
-    void paymentsHistoryStore.load(1);
+    paymentsHistoryStore.load(1);
   }, []);
 
   const loading = st.status === 'loading' && st.items.length === 0;
@@ -47,9 +47,9 @@ export function MemberPaymentHistoryScreen() {
 
   if (loading) {
     return (
-      <View style={[styles.center, {padding: 24}]} testID="payments-skeleton">
+      <View style={[styles.center, styles.view1]} testID="payments-skeleton">
         <ActivityIndicator color={colors.bluePrimary} />
-        <Text style={{marginTop: 12, color: colors.textSecondary}}>
+        <Text style={[styles.text1, {color: colors.textSecondary}]}>
           {t('payments.loading')}
         </Text>
       </View>
@@ -58,14 +58,14 @@ export function MemberPaymentHistoryScreen() {
 
   if (st.status === 'error' && st.items.length === 0) {
     return (
-      <View style={[styles.center, {padding: 24}]} testID="payments-error">
-        <Text style={{color: colors.textSecondary, textAlign: 'center'}}>
+      <View style={[styles.center, styles.view1]} testID="payments-error">
+        <Text style={[styles.text2, {color: colors.textSecondary}]}>
           {st.error?.includes('.') ? t(st.error) : st.error}
         </Text>
         <Pressable
-          onPress={() => void paymentsHistoryStore.load(1, {force: true})}
-          style={[styles.btn, {backgroundColor: colors.bgDarkPremium, marginTop: 16}]}>
-          <Text style={{color: colors.goldPrestige, fontWeight: '600'}}>
+          onPress={() => { paymentsHistoryStore.load(1, {force: true}); }}
+          style={[styles.btn, styles.pressable1, {backgroundColor: colors.bgDarkPremium}]}>
+          <Text style={[styles.text3, {color: colors.goldPrestige}]}>
             {t('common.retry')}
           </Text>
         </Pressable>
@@ -75,14 +75,14 @@ export function MemberPaymentHistoryScreen() {
 
   return (
     <ScrollView
-      style={{flex: 1, backgroundColor: 'transparent'}}
-      contentContainerStyle={{padding: 16, paddingBottom: 32, gap: 16}}
+      style={styles.scrollView1}
+      contentContainerStyle={styles.scrollView2}
       refreshControl={
         <RefreshControl
           refreshing={st.pageLoading || (st.status === 'loading' && st.items.length > 0)}
           onRefresh={() => {
             paymentsHistoryStore.invalidate();
-            void paymentsHistoryStore.load(st.page, {force: true});
+            paymentsHistoryStore.load(st.page, {force: true});
           }}
         />
       }
@@ -95,36 +95,19 @@ export function MemberPaymentHistoryScreen() {
 
       {/* Héros */}
       <View
-        style={{
-          backgroundColor: colors.bgDarkPremium,
-          borderRadius: radii.lg,
-          padding: 20,
-          gap: 8,
-        }}>
+        style={[styles.view2, {backgroundColor: colors.bgDarkPremium, borderRadius: radii.lg}]}>
         <Text
-          style={{
-            fontSize: 12,
-            fontWeight: '700',
-            color: colors.goldPrestige,
-            backgroundColor: colors.goldHalo14,
-            alignSelf: 'flex-start',
-            paddingHorizontal: 10,
-            paddingVertical: 4,
-            borderRadius: radii.sm,
-            overflow: 'hidden',
-          }}>
+          style={[
+            styles.text4,
+            {color: colors.goldPrestige, backgroundColor: colors.goldHalo14, borderRadius: radii.sm},
+          ]}>
           {t('payments.heroLabel')}
         </Text>
         <Text
-          style={{
-            fontFamily: 'Fraunces-Bold',
-            fontSize: 38,
-            color: colors.textOnDark,
-            lineHeight: 42,
-          }}>
+          style={[styles.text5, {color: colors.textOnDark}]}>
           {st.total}
         </Text>
-        <Text style={{color: colors.textOnDark, fontSize: 14, opacity: 0.85}}>
+        <Text style={[styles.text6, {color: colors.textOnDark}]}>
           {st.total <= 1
             ? t('payments.heroCaption')
             : t('payments.heroCaptionPlural')}
@@ -132,7 +115,7 @@ export function MemberPaymentHistoryScreen() {
       </View>
 
       {/* 3 stats page */}
-      <View style={{flexDirection: 'row', gap: 8}}>
+      <View style={styles.view3}>
         {[
           {label: t('payments.statPaid'), value: String(paidOnPage), gold: false},
           {
@@ -148,24 +131,13 @@ export function MemberPaymentHistoryScreen() {
         ].map(c => (
           <View
             key={c.label}
-            style={{
-              flex: 1,
-              minHeight: 80,
-              padding: 12,
-              justifyContent: 'space-between',
-              borderRadius: radii.md,
-              backgroundColor: glass.bg,
-              borderWidth: 1,
-              borderColor: c.gold ? colors.goldBorder : glass.border,
-            }}>
-            <Text style={{fontSize: 11, color: colors.textSecondary}}>{c.label}</Text>
+            style={[
+              styles.view4,
+              {borderRadius: radii.md, backgroundColor: glass.bg, borderColor: c.gold ? colors.goldBorder : glass.border},
+            ]}>
+            <Text style={[styles.text7, {color: colors.textSecondary}]}>{c.label}</Text>
             <Text
-              style={{
-                marginTop: 6,
-                fontWeight: '700',
-                fontSize: 18,
-                color: c.gold ? colors.homeGold : colors.textPrimary,
-              }}>
+              style={[styles.text8, {color: c.gold ? colors.homeGold : colors.textPrimary}]}>
               {c.value}
             </Text>
           </View>
@@ -174,15 +146,11 @@ export function MemberPaymentHistoryScreen() {
 
       {/* Liste */}
       <View
-        style={{
-          backgroundColor: glass.bg,
-          borderColor: glass.border,
-          borderWidth: 1,
-          borderRadius: radii.lg,
-          padding: 16,
-          opacity: st.pageLoading ? 0.55 : 1,
-          gap: 12,
-        }}>
+        style={[
+          styles.view7,
+          st.pageLoading ? styles.view5 : styles.view6,
+          {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg},
+        ]}>
         {st.items.length === 0 ? (
           <Text style={{color: colors.textSecondary}}>{t('payments.empty')}</Text>
         ) : (
@@ -208,64 +176,39 @@ export function MemberPaymentHistoryScreen() {
             return (
               <View
                 key={item.idTransaction ?? `${idx}`}
-                style={{
-                  padding: 14,
-                  borderRadius: radii.md,
-                  borderWidth: 1,
-                  borderColor: colors.borderLight,
-                  backgroundColor: colors.bgSurface,
-                  gap: 6,
-                }}
+                style={[
+                  styles.view8,
+                  {borderRadius: radii.md, borderColor: colors.borderLight, backgroundColor: colors.bgSurface},
+                ]}
                 accessibilityRole="summary">
                 <View
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                  }}>
-                  <Text style={{color: colors.textSecondary, fontSize: 13}}>
+                  style={styles.view9}>
+                  <Text style={[styles.text9, {color: colors.textSecondary}]}>
                     {formatDate(
                       item.dateConfirmation || item.dateCreation,
                       locale,
                     )}
                   </Text>
                   <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 6,
-                      backgroundColor: pillBg,
-                      paddingHorizontal: 10,
-                      paddingVertical: 4,
-                      borderRadius: 999,
-                    }}>
+                    style={[styles.view10, {backgroundColor: pillBg}]}>
                     <View
-                      style={{
-                        width: 6,
-                        height: 6,
-                        borderRadius: 3,
-                        backgroundColor: pillFg,
-                      }}
+                      style={[styles.view11, {backgroundColor: pillFg}]}
                     />
-                    <Text style={{color: pillFg, fontWeight: '700', fontSize: 12}}>
+                    <Text style={[styles.text10, {color: pillFg}]}>
                       {label}
                     </Text>
                   </View>
                 </View>
                 <Text
-                  style={{
-                    fontFamily: 'Fraunces-Bold',
-                    fontSize: 20,
-                    color: colors.textPrimary,
-                  }}>
+                  style={[styles.text11, {color: colors.textPrimary}]}>
                   {formatMontant(item.montant, item.devise, locale)}
                 </Text>
-                <Text style={{color: colors.textSecondary, fontSize: 13}}>
+                <Text style={[styles.text9, {color: colors.textSecondary}]}>
                   {[item.typePaiement, item.plateforme]
                     .filter(Boolean)
                     .join(' · ') || '—'}
                 </Text>
-                <Text style={{color: colors.textMuted, fontSize: 12}}>
+                <Text style={[styles.text12, {color: colors.textMuted}]}>
                   {t('payments.colRef')}: {item.referenceExterne || item.idTransaction || '—'}
                 </Text>
               </View>
@@ -277,27 +220,20 @@ export function MemberPaymentHistoryScreen() {
       {/* Pager */}
       {st.totalPages > 1 ? (
         <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 12,
-          }}>
+          style={styles.view12}>
           <Pressable
             onPress={() => paymentsHistoryStore.prevPage()}
             disabled={st.page <= 1 || st.pageLoading}
             style={[
               styles.btn,
-              {
-                backgroundColor: colors.bgSurfaceAlt,
-                opacity: st.page <= 1 || st.pageLoading ? 0.4 : 1,
-              },
+              st.page <= 1 || st.pageLoading ? styles.pressable2 : styles.pressable3,
+              {backgroundColor: colors.bgSurfaceAlt},
             ]}>
-            <Text style={{color: colors.textPrimary, fontWeight: '600'}}>
+            <Text style={[styles.text3, {color: colors.textPrimary}]}>
               {t('payments.prev')}
             </Text>
           </Pressable>
-          <Text style={{color: colors.textSecondary, fontSize: 13}}>
+          <Text style={[styles.text9, {color: colors.textSecondary}]}>
             {st.totalPages <= 1
               ? t('payments.pageInfo', {page: st.page, total: st.totalPages})
               : t('payments.pageInfoPlural', {
@@ -310,12 +246,10 @@ export function MemberPaymentHistoryScreen() {
             disabled={st.page >= st.totalPages || st.pageLoading}
             style={[
               styles.btn,
-              {
-                backgroundColor: colors.bgSurfaceAlt,
-                opacity: st.page >= st.totalPages || st.pageLoading ? 0.4 : 1,
-              },
+              st.page >= st.totalPages || st.pageLoading ? styles.pressable2 : styles.pressable3,
+              {backgroundColor: colors.bgSurfaceAlt},
             ]}>
-            <Text style={{color: colors.textPrimary, fontWeight: '600'}}>
+            <Text style={[styles.text3, {color: colors.textPrimary}]}>
               {t('payments.next')}
             </Text>
           </Pressable>
@@ -333,4 +267,47 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
   },
+  view1: {padding: 24},
+  text1: {marginTop: 12},
+  text2: {textAlign: 'center'},
+  pressable1: {marginTop: 16},
+  text3: {fontWeight: '600'},
+  scrollView1: {flex: 1, backgroundColor: 'transparent'},
+  scrollView2: {padding: 16, paddingBottom: 32, gap: 16},
+  view2: {padding: 20, gap: 8},
+  text4: {
+    fontSize: 12,
+    fontWeight: '700',
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    overflow: 'hidden',
+  },
+  text5: {fontFamily: 'Fraunces-Bold', fontSize: 38, lineHeight: 42},
+  text6: {fontSize: 14, opacity: 0.85},
+  view3: {flexDirection: 'row', gap: 8},
+  view4: {flex: 1, minHeight: 80, padding: 12, justifyContent: 'space-between', borderWidth: 1},
+  text7: {fontSize: 11},
+  text8: {marginTop: 6, fontWeight: '700', fontSize: 18},
+  view5: {opacity: 0.55},
+  view6: {opacity: 1},
+  view7: {borderWidth: 1, padding: 16, gap: 12},
+  view8: {padding: 14, borderWidth: 1, gap: 6},
+  view9: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'},
+  text9: {fontSize: 13},
+  view10: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  view11: {width: 6, height: 6, borderRadius: 3},
+  text10: {fontWeight: '700', fontSize: 12},
+  text11: {fontFamily: 'Fraunces-Bold', fontSize: 20},
+  text12: {fontSize: 12},
+  view12: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12},
+  pressable2: {opacity: 0.4},
+  pressable3: {opacity: 1},
 });

@@ -183,13 +183,8 @@ function MemberTabBar({state, navigation}: BottomTabBarProps) {
     <View
       style={[
         styles.bar,
-        {
-          backgroundColor: colors.bgSurface,
-          borderTopColor: colors.borderLight,
-          height: 72 + insets.bottom,
-          paddingBottom: insets.bottom,
-          paddingHorizontal: 2,
-        },
+        styles.view1,
+        {backgroundColor: colors.bgSurface, borderTopColor: colors.borderLight, height: 72 + insets.bottom, paddingBottom: insets.bottom},
       ]}
       accessibilityRole="tablist">
       {state.routes.map((route, index) => {
@@ -233,13 +228,7 @@ function MemberTabBar({state, navigation}: BottomTabBarProps) {
               {house.id === 'member-space' ? (
                 <Image
                   source={MEMBER_IMG}
-                  style={[
-                    styles.memberImg,
-                    focused && {
-                      borderWidth: 2,
-                      borderColor: activeColor,
-                    },
-                  ]}
+                  style={[styles.memberImg, focused && [styles.image1, {borderColor: activeColor}]]}
                 />
               ) : (
                 <NavSvg id={house.id} color={iconColor} />
@@ -248,11 +237,9 @@ function MemberTabBar({state, navigation}: BottomTabBarProps) {
             <Text
               style={[
                 styles.label,
-                {
-                  color: focused ? activeColor : inactiveColor,
-                  fontWeight: focused ? '600' : '500',
-                  fontFamily: focused ? 'Manrope-SemiBold' : 'Manrope-Medium',
-                },
+                focused ? styles.text1 : styles.text2,
+                focused ? styles.text3 : styles.text4,
+                {color: focused ? activeColor : inactiveColor},
               ]}
               numberOfLines={1}>
               {label}
@@ -321,4 +308,10 @@ const styles = StyleSheet.create({
     letterSpacing: -0.1,
     textAlign: 'center',
   },
+  view1: {paddingHorizontal: 2},
+  image1: {borderWidth: 2},
+  text1: {fontWeight: '600'},
+  text2: {fontWeight: '500'},
+  text3: {fontFamily: 'Manrope-SemiBold'},
+  text4: {fontFamily: 'Manrope-Medium'},
 });

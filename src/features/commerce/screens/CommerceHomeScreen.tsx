@@ -7,7 +7,7 @@
  */
 
 import React, {useCallback, useEffect, useMemo, useState, useSyncExternalStore} from 'react';
-import {ScrollView, View} from 'react-native';
+import {ScrollView, View, StyleSheet} from 'react-native';
 import {EmptyState, ErrorState, LoadingState, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {CommerceCategoryChips} from '../components/CommerceCategoryChips';
@@ -55,16 +55,16 @@ export function CommerceHomeScreen({
   const server = useSyncExternalStore(trendingStore.subscribe, trendingStore.getState);
 
   useEffect(() => {
-    void stores.catalogue.load();
-    void stores.categories.load();
+    stores.catalogue.load();
+    stores.categories.load();
     if (source === 'marketplace') {
-      void trendingStore.load();
+      trendingStore.load();
     }
   }, [stores, source, trendingStore]);
 
   // Recherche différée : un appel par pause de saisie, jamais à chaque lettre.
   useEffect(() => {
-    const id = setTimeout(() => void stores.catalogue.setQuery(text), SEARCH_DEBOUNCE_MS);
+    const id = setTimeout(() => { stores.catalogue.setQuery(text); }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(id);
   }, [stores, text]);
 
@@ -86,7 +86,7 @@ export function CommerceHomeScreen({
       <ErrorState
         message={t(commerceErrorKey(cat.errorKind))}
         retryLabel={t('common.retry')}
-        onRetry={() => void stores.catalogue.load({force: true})}
+        onRetry={() => { stores.catalogue.load({force: true}); }}
         testID="commerce-error"
       />
     );
@@ -137,7 +137,7 @@ export function CommerceHomeScreen({
 
   return (
     <ScrollView
-      style={{flex: 1, backgroundColor: colors.bgApp}}
+      style={[styles.scrollView1, {backgroundColor: colors.bgApp}]}
       contentContainerStyle={{gap: spacing.lg, paddingBottom: spacing.xxxl}}
       keyboardShouldPersistTaps="handled"
       testID={`screen-${source}-discover`}>
@@ -157,7 +157,7 @@ export function CommerceHomeScreen({
               source={source}
               categories={categories.items}
               selected={cat.category}
-              onSelect={slug => void stores.catalogue.setCategory(slug)}
+              onSelect={slug => { stores.catalogue.setCategory(slug); }}
             />
           ) : null}
         </>
@@ -166,3 +166,7 @@ export function CommerceHomeScreen({
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  scrollView1: {flex: 1},
+});

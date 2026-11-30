@@ -98,10 +98,10 @@ export async function trackMarketplaceVisit(
 
 /** Fiche produit (targetId = identifiant du produit). */
 export function trackListingView(listingId: string): void {
-  void trackMarketplaceVisit('listing_view', listingId);
+  trackMarketplaceVisit('listing_view', listingId);
 }
 
 /** Boutique (targetId = storeSlug). À brancher quand le slug est exposé. */
 export function trackStoreView(storeSlug: string): void {
-  void trackMarketplaceVisit('store_view', storeSlug);
+  trackMarketplaceVisit('store_view', storeSlug);
 }

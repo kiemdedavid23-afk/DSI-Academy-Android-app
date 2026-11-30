@@ -27,7 +27,7 @@ export function refreshConversations(): void {
   if (isRateLimited('community')) {
     return;
   }
-  void conversationsStore.load({force: true});
+  conversationsStore.load({force: true});
 }
 
 /**

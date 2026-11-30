@@ -1,7 +1,7 @@
 /** Rangée horizontale de cartes (site : .dsi-mp-rail) avec titre et « Tout voir » facultatif. */
 
 import React from 'react';
-import {FlatList, Pressable, View} from 'react-native';
+import {FlatList, Pressable, View, StyleSheet} from 'react-native';
 import {Icon, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import type {CommerceProduct} from '../store/commerceTypes';
@@ -26,12 +26,7 @@ export function ProductRail({title, items, onOpenProduct, onSeeAll, testID}: Pro
   return (
     <View style={{gap: spacing.sm}} testID={testID}>
       <View
-        style={{
-          alignItems: 'center',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          paddingHorizontal: spacing.xl,
-        }}>
+        style={[styles.view1, {paddingHorizontal: spacing.xl}]}>
         <Text variant="subtitle" accessibilityRole="header">
           {title}
         </Text>
@@ -40,7 +35,7 @@ export function ProductRail({title, items, onOpenProduct, onSeeAll, testID}: Pro
             onPress={onSeeAll}
             accessibilityRole="button"
             testID={testID ? `${testID}-see-all` : undefined}
-            style={{alignItems: 'center', flexDirection: 'row', gap: 6, minHeight: touch.min}}>
+            style={[styles.pressable1, {minHeight: touch.min}]}>
             <Text variant="bodySmall" color="secondary">
               {t('commerce.shell.seeAll')}
             </Text>
@@ -63,3 +58,8 @@ export function ProductRail({title, items, onOpenProduct, onSeeAll, testID}: Pro
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between'},
+  pressable1: {alignItems: 'center', flexDirection: 'row', gap: 6},
+});

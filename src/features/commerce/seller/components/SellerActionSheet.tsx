@@ -1,7 +1,7 @@
 /** Feuille d'actions du menu ⋮ d'un produit. */
 
 import React from 'react';
-import {Modal, Pressable, View} from 'react-native';
+import {Modal, Pressable, View, StyleSheet} from 'react-native';
 import {Text, useSellerColors} from '@shared/designsystem';
 
 export type SellerActionSheetProps = {
@@ -28,16 +28,10 @@ export function SellerActionSheet({
         onPress={onClose}
         accessibilityRole="button"
         accessibilityLabel={closeLabel}
-        style={{backgroundColor: sellerColors.scrim, flex: 1, justifyContent: 'flex-end'}}>
+        style={[styles.pressable1, {backgroundColor: sellerColors.scrim}]}>
         <View
-          style={{
-            backgroundColor: sellerColors.bg,
-            borderTopLeftRadius: 24,
-            borderTopRightRadius: 24,
-            gap: 4,
-            padding: 16,
-          }}>
-          <Text variant="subtitle" numberOfLines={1} style={{color: sellerColors.ink, paddingBottom: 8}}>
+          style={[styles.view1, {backgroundColor: sellerColors.bg}]}>
+          <Text variant="subtitle" numberOfLines={1} style={[styles.text1, {color: sellerColors.ink}]}>
             {title}
           </Text>
           {actions.map(a => (
@@ -45,7 +39,7 @@ export function SellerActionSheet({
               key={a.id}
               onPress={() => onSelect(a.id)}
               accessibilityRole="button"
-              style={{justifyContent: 'center', minHeight: 48}}>
+              style={styles.pressable2}>
               <Text
                 variant="bodySmallStrong"
                 style={{color: a.danger ? sellerColors.negativeText : sellerColors.ink}}>
@@ -58,3 +52,10 @@ export function SellerActionSheet({
     </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {flex: 1, justifyContent: 'flex-end'},
+  view1: {borderTopLeftRadius: 24, borderTopRightRadius: 24, gap: 4, padding: 16},
+  text1: {paddingBottom: 8},
+  pressable2: {justifyContent: 'center', minHeight: 48},
+});

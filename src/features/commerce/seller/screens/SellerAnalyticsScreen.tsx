@@ -6,7 +6,7 @@
  */
 
 import React, {useEffect, useState, useSyncExternalStore} from 'react';
-import {Pressable, RefreshControl, ScrollView, View} from 'react-native';
+import {Pressable, RefreshControl, ScrollView, View, StyleSheet} from 'react-native';
 import {ErrorState, LoadingState, Text, useSellerColors, sellerMetrics} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import type {SellerMetric, SellerPeriod} from '../../store/sellerTypes';
@@ -44,7 +44,7 @@ export function SellerAnalyticsScreen({header}: SellerAnalyticsScreenProps) {
   const [menu, setMenu] = useState(false);
 
   useEffect(() => {
-    void sellerAnalytics.load();
+    sellerAnalytics.load();
   }, []);
 
   const data = s.data;
@@ -53,41 +53,31 @@ export function SellerAnalyticsScreen({header}: SellerAnalyticsScreenProps) {
 
   const scroll = (children: React.ReactNode) => (
     <ScrollView
-      style={{flex: 1, backgroundColor: sellerColors.bg}}
-      contentContainerStyle={{paddingBottom: 32}}
+      style={[styles.scrollView1, {backgroundColor: sellerColors.bg}]}
+      contentContainerStyle={styles.scrollView2}
       refreshControl={
         <RefreshControl
           refreshing={false}
-          onRefresh={() => void sellerAnalytics.load()}
+          onRefresh={() => { sellerAnalytics.load(); }}
           colors={[sellerColors.accentDot]}
         />
       }
       testID="seller-analytics">
       {header}
-      <View style={{gap: 12, paddingHorizontal: sellerMetrics.margin}}>
+      <View style={[styles.view1, {paddingHorizontal: sellerMetrics.margin}]}>
         <Text variant="display" accessibilityRole="header" style={{color: sellerColors.ink}}>
           {t(`${A}.title`)}
         </Text>
         <Text variant="bodySmall" style={{color: sellerColors.inkMuted}}>
           {t(`${A}.subtitle`)}
         </Text>
-        <View style={{alignItems: 'flex-start'}}>
+        <View style={styles.view2}>
           <Pressable
             onPress={() => setMenu(true)}
             accessibilityRole="button"
             accessibilityLabel={t(`${A}.periodMenu`)}
             testID="seller-analytics-period"
-            style={{
-              alignItems: 'center',
-              backgroundColor: sellerColors.bg,
-              borderColor: sellerColors.border,
-              borderRadius: 9999,
-              borderWidth: 1,
-              flexDirection: 'row',
-              gap: 8,
-              minHeight: 48,
-              paddingHorizontal: 20,
-            }}>
+            style={[styles.pressable1, {backgroundColor: sellerColors.bg, borderColor: sellerColors.border}]}>
             <Text variant="bodySmallStrong" style={{color: sellerColors.ink}}>
               {t(`${A}.period.${s.period}`)}
             </Text>
@@ -105,7 +95,7 @@ export function SellerAnalyticsScreen({header}: SellerAnalyticsScreenProps) {
         actions={ANALYTICS_PERIODS.map(p => ({id: p, label: t(`${A}.period.${p}`)}))}
         onSelect={id => {
           setMenu(false);
-          void sellerAnalytics.setPeriod(id as SellerPeriod);
+          sellerAnalytics.setPeriod(id as SellerPeriod);
         }}
         onClose={() => setMenu(false)}
       />
@@ -118,7 +108,7 @@ export function SellerAnalyticsScreen({header}: SellerAnalyticsScreenProps) {
         <ErrorState
           message={t(analyticsErrorKey(s.error))}
           retryLabel={t('common.retry')}
-          onRetry={() => void sellerAnalytics.load()}
+          onRetry={() => { sellerAnalytics.load(); }}
           testID="seller-analytics-error"
         />,
       );
@@ -148,7 +138,7 @@ export function SellerAnalyticsScreen({header}: SellerAnalyticsScreenProps) {
 
   return scroll(
     <>
-      <View style={{flexDirection: 'row', gap: sellerMetrics.gap}}>
+      <View style={[styles.view3, {gap: sellerMetrics.gap}]}>
         <SellerKpiCard
           testID="seller-kpi-revenue"
           kind="revenue"
@@ -168,7 +158,7 @@ export function SellerAnalyticsScreen({header}: SellerAnalyticsScreenProps) {
           compareText={prev(kpis.uniqueVisitors, String)}
         />
       </View>
-      <View style={{flexDirection: 'row', gap: sellerMetrics.gap}}>
+      <View style={[styles.view3, {gap: sellerMetrics.gap}]}>
         <SellerKpiCard
           testID="seller-kpi-views"
           kind="views"
@@ -230,9 +220,12 @@ export function SellerAnalyticsScreen({header}: SellerAnalyticsScreenProps) {
           </Text>
         ) : (
           topListings.map(l => (
-            <View key={l.id} style={{gap: 2}}>
-              <View style={{flexDirection: 'row', gap: 12, justifyContent: 'space-between'}}>
-                <Text variant="bodySmallStrong" numberOfLines={1} style={{color: sellerColors.ink, flex: 1}}>
+            <View key={l.id} style={styles.view4}>
+              <View style={styles.view5}>
+                <Text variant="bodySmallStrong" numberOfLines={1} style={[
+                  styles.text1,
+                  {color: sellerColors.ink},
+                ]}>
                   {l.title}
                 </Text>
                 <Text variant="bodySmallStrong" style={{color: sellerColors.ink}}>
@@ -270,3 +263,23 @@ export function SellerAnalyticsScreen({header}: SellerAnalyticsScreenProps) {
     </>,
   );
 }
+
+const styles = StyleSheet.create({
+  scrollView1: {flex: 1},
+  scrollView2: {paddingBottom: 32},
+  view1: {gap: 12},
+  view2: {alignItems: 'flex-start'},
+  pressable1: {
+    alignItems: 'center',
+    borderRadius: 9999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 8,
+    minHeight: 48,
+    paddingHorizontal: 20,
+  },
+  view3: {flexDirection: 'row'},
+  view4: {gap: 2},
+  view5: {flexDirection: 'row', gap: 12, justifyContent: 'space-between'},
+  text1: {flex: 1},
+});

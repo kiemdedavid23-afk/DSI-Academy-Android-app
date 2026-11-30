@@ -13,6 +13,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   View,
+  StyleSheet,
 } from 'react-native';
 import type {SupportMessage} from '../store/communityTypes';
 import {Text, useTheme} from '@shared/designsystem';
@@ -48,15 +49,15 @@ export function CommunitySupportScreen({onOpenProfile, onOpenSubscription}: Prop
   const [text, setText] = useState('');
 
   useEffect(() => {
-    void supportStore.open();
+    supportStore.open();
   }, []);
   // Réponses de l'équipe en direct ; le fil est rattrapé à chaque (ré)ouverture.
   useCommunityRealtime({support: true});
-  useForegroundFallbackRefresh(() => void supportStore.poll(), chat.status === 'ready');
+  useForegroundFallbackRefresh(() => { supportStore.poll(); }, chat.status === 'ready');
   // Les réponses de l'équipe sont lues dès que le fil est ouvert.
   useEffect(() => {
     if (chat.status === 'ready') {
-      void markSupportRead();
+      markSupportRead();
     }
   }, [chat.status, chat.messages.length]);
 
@@ -83,7 +84,7 @@ export function CommunitySupportScreen({onOpenProfile, onOpenSubscription}: Prop
   const renderBody = () => {
     if (chat.status === 'loading') {
       return (
-        <View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}} testID="community-support-loading">
+        <View style={styles.view1} testID="community-support-loading">
           <ActivityIndicator color={colors.bluePrimary} />
         </View>
       );
@@ -95,7 +96,7 @@ export function CommunitySupportScreen({onOpenProfile, onOpenSubscription}: Prop
           title={t('communityApp.errors.title')}
           message={t(chat.errorKey ?? 'communityApp.errors.generic')}
           actionLabel={t('common.retry')}
-          onAction={() => void supportStore.open()}
+          onAction={() => { supportStore.open(); }}
           testID="community-support-error"
         />
       );
@@ -103,31 +104,34 @@ export function CommunitySupportScreen({onOpenProfile, onOpenSubscription}: Prop
     return (
       <>
         {data.length === 0 ? (
-          <ChatBackground theme={theme} style={{flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl}}>
-            <Text variant="bodySmall" testID="community-support-empty" style={{color: colors.onPhotoText, textAlign: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: 16, backgroundColor: colors.onPhotoScrim, overflow: 'hidden'}}>
+          <ChatBackground theme={theme} style={[styles.chatBackground1, {padding: spacing.xl}]}>
+            <Text variant="bodySmall" testID="community-support-empty" style={[
+              styles.text1,
+              {color: colors.onPhotoText, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: colors.onPhotoScrim},
+            ]}>
               {t('communityApp.support.empty')}
             </Text>
           </ChatBackground>
         ) : (
-          <ChatBackground theme={theme} style={{flex: 1}}>
+          <ChatBackground theme={theme} style={styles.chatBackground2}>
           <FlatList
-            style={{flex: 1}}
+            style={styles.flatList1}
             inverted
             data={data}
             keyExtractor={m => m.id}
             renderItem={renderBubble}
             contentContainerStyle={{padding: spacing.md}}
             onEndReachedThreshold={0.3}
-            onEndReached={() => void supportStore.loadOlder()}
+            onEndReached={() => { supportStore.loadOlder(); }}
             ListFooterComponent={
               chat.hasMore ? (
-                <View style={{alignItems: 'center', padding: spacing.sm}}>
+                <View style={[styles.view2, {padding: spacing.sm}]}>
                   {chat.loadingOlder ? (
                     <ActivityIndicator color={colors.bluePrimary} />
                   ) : (
                     <CommunityButton
                       label={t('communityApp.chat.older')}
-                      onPress={() => void supportStore.loadOlder()}
+                      onPress={() => { supportStore.loadOlder(); }}
                     />
                   )}
                 </View>
@@ -150,7 +154,7 @@ export function CommunitySupportScreen({onOpenProfile, onOpenSubscription}: Prop
         <CommunityComposer
           value={text}
           onChangeText={setText}
-          onSend={() => void send()}
+          onSend={() => { send(); }}
           placeholder={t('communityApp.support.placeholder')}
           maxLength={MAX_LENGTH}
           sending={chat.sending}
@@ -163,7 +167,7 @@ export function CommunitySupportScreen({onOpenProfile, onOpenSubscription}: Prop
   return (
     <CommunityGate onOpenProfile={onOpenProfile} onOpenSubscription={onOpenSubscription}>
       <KeyboardAvoidingView
-        style={{flex: 1}}
+        style={styles.keyboardAvoidingView1}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         testID="screen-community-support">
         {renderBody()}
@@ -171,3 +175,13 @@ export function CommunitySupportScreen({onOpenProfile, onOpenSubscription}: Prop
     </CommunityGate>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flex: 1, alignItems: 'center', justifyContent: 'center'},
+  chatBackground1: {flex: 1, alignItems: 'center', justifyContent: 'center'},
+  text1: {textAlign: 'center', borderRadius: 16, overflow: 'hidden'},
+  chatBackground2: {flex: 1},
+  flatList1: {flex: 1},
+  view2: {alignItems: 'center'},
+  keyboardAvoidingView1: {flex: 1},
+});

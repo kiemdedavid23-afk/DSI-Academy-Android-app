@@ -7,7 +7,7 @@
  */
 
 import React, {useCallback, useEffect, useMemo, useState, useSyncExternalStore} from 'react';
-import {ActivityIndicator, FlatList, Pressable, ScrollView, View} from 'react-native';
+import {ActivityIndicator, FlatList, Pressable, ScrollView, View, StyleSheet} from 'react-native';
 import type {Content} from '@core/utils/contentDisplay';
 import {
   EmptyState,
@@ -88,15 +88,15 @@ export function LibraryDiscoverScreen({
   const rails = useSyncExternalStore(railsStore.subscribe, railsStore.getState);
 
   useEffect(() => {
-    void stores.catalogue.load();
-    void stores.categories.load();
-    void stores.tree.load();
-    void railsStore.load();
+    stores.catalogue.load();
+    stores.categories.load();
+    stores.tree.load();
+    railsStore.load();
   }, [stores, railsStore]);
 
   useEffect(() => {
     let alive = true;
-    void continueStore.get().then(e => {
+    continueStore.get().then(e => {
       if (alive) {
         setEntry(e);
       }
@@ -109,7 +109,7 @@ export function LibraryDiscoverScreen({
   // Recherche différée : un appel par pause de saisie, jamais à chaque lettre.
   useEffect(() => {
     const id = setTimeout(
-      () => void stores.search.setQuery(text),
+      () => { stores.search.setQuery(text); },
       SEARCH_DEBOUNCE_MS,
     );
     return () => clearTimeout(id);
@@ -149,9 +149,9 @@ export function LibraryDiscoverScreen({
 
   const onEnd = useCallback(() => {
     if (searching) {
-      void stores.search.loadMore();
+      stores.search.loadMore();
     } else {
-      void stores.catalogue.loadMore();
+      stores.catalogue.loadMore();
     }
   }, [searching, stores.catalogue, stores.search]);
 
@@ -179,7 +179,7 @@ export function LibraryDiscoverScreen({
         <ErrorState
           message={t(contentErrorKey(rails.errorKind))}
           retryLabel={t('common.retry')}
-          onRetry={() => void railsStore.load({force: true})}
+          onRetry={() => { railsStore.load({force: true}); }}
           testID="library-error"
         />
       );
@@ -201,32 +201,19 @@ export function LibraryDiscoverScreen({
                 onPress={() => onOpenId(resumeId)}
                 accessibilityRole="button"
                 testID="library-resume"
-                style={{
-                  alignItems: 'center',
-                  backgroundColor: colors.bgSurface,
-                  borderColor: colors.goldBorder,
-                  borderRadius: radii.lg,
-                  borderWidth: 1,
-                  flexDirection: 'row',
-                  gap: spacing.md,
-                  paddingHorizontal: 15.5,
-                  paddingVertical: 13.5,
-                }}>
+                style={[
+                  styles.pressable1,
+                  {backgroundColor: colors.bgSurface, borderColor: colors.goldBorder, borderRadius: radii.lg, gap: spacing.md},
+                ]}>
                 <View
-                  style={{
-                    alignItems: 'center',
-                    backgroundColor: colors.bgSurfaceAlt,
-                    borderColor: colors.borderLight,
-                    borderRadius: radii.md,
-                    borderWidth: 1,
-                    height: RESUME_ICON_BOX,
-                    justifyContent: 'center',
-                    width: RESUME_ICON_BOX,
-                  }}>
+                  style={[
+                    styles.view1,
+                    {backgroundColor: colors.bgSurfaceAlt, borderColor: colors.borderLight, borderRadius: radii.md, height: RESUME_ICON_BOX, width: RESUME_ICON_BOX},
+                  ]}>
                   <Icon name={visual.icon} size={22} color={colors.textSecondary} />
                 </View>
-                <View style={{flex: 1}}>
-                  <Text variant="micro" color="muted" style={{textTransform: 'uppercase'}}>
+                <View style={styles.view2}>
+                  <Text variant="micro" color="muted" style={styles.text1}>
                     {t('content.continueSection')}
                   </Text>
                   <Text variant="cardTitle" numberOfLines={1}>
@@ -245,7 +232,7 @@ export function LibraryDiscoverScreen({
               categoryName={categoryName}
               onOpen={open}
               onSeeAll={() => {
-                void stores.catalogue.setCategory(null);
+                stores.catalogue.setCategory(null);
                 setBrowseAll(true);
                 setSection('explore');
               }}
@@ -258,14 +245,14 @@ export function LibraryDiscoverScreen({
               <Text
                 variant="subtitle"
                 accessibilityRole="header"
-                style={{paddingHorizontal: 2.5}}>
+                style={styles.text2}>
                 {t('content.browseByCategory')}
               </Text>
               <CategoryChips
                 categories={categoryList}
                 selectedId={null}
                 onSelect={id => {
-                  void stores.catalogue.setCategory(id);
+                  stores.catalogue.setCategory(id);
                   setSection('explore');
                 }}
               />
@@ -281,7 +268,7 @@ export function LibraryDiscoverScreen({
               categoryName={categoryName}
               onOpen={open}
               onSeeAll={() => {
-                void stores.catalogue.setCategory(r.categoryId);
+                stores.catalogue.setCategory(r.categoryId);
                 setSection('explore');
               }}
               testID={`rail-category-${r.categoryId}`}
@@ -293,8 +280,8 @@ export function LibraryDiscoverScreen({
 
     return (
       <ScrollView
-        style={{flex: 1, backgroundColor: colors.bgApp}}
-        contentContainerStyle={{gap: spacing.xxl, paddingBottom: spacing.xxxl, paddingTop: 24.5}}
+        style={[styles.scrollView1, {backgroundColor: colors.bgApp}]}
+        contentContainerStyle={[styles.scrollView2, {gap: spacing.xxl, paddingBottom: spacing.xxxl}]}
         testID="screen-library">
         {banner}
         {body}
@@ -313,13 +300,13 @@ export function LibraryDiscoverScreen({
   const parentName = path.length > 1 ? path[path.length - 2].name : t('content.allCategories');
   const goBack = () => {
     if (path.length > 1) {
-      void stores.catalogue.setCategory(path[path.length - 2].id);
+      stores.catalogue.setCategory(path[path.length - 2].id);
     } else {
-      void stores.catalogue.setCategory(null);
+      stores.catalogue.setCategory(null);
       setBrowseAll(false);
     }
   };
-  const selectCategory = (id: number) => void stores.catalogue.setCategory(id);
+  const selectCategory = (id: number) => { stores.catalogue.setCategory(id); };
 
   const header = (
     <View style={{gap: spacing.md, paddingBottom: spacing.md}}>
@@ -356,8 +343,8 @@ export function LibraryDiscoverScreen({
             onPress={() => setBrowseAll(true)}
             accessibilityRole="button"
             testID="explore-all"
-            style={{alignSelf: 'flex-start', paddingHorizontal: spacing.xl}}>
-            <Text variant="bodySmallStrong" color="secondary" style={{textDecorationLine: 'underline'}}>
+            style={[styles.pressable2, {paddingHorizontal: spacing.xl}]}>
+            <Text variant="bodySmallStrong" color="secondary" style={styles.text3}>
               {t('content.seeAllContents')}
             </Text>
           </Pressable>
@@ -406,11 +393,13 @@ export function LibraryDiscoverScreen({
       <ErrorState
         message={t(contentErrorKey(list.errorKind))}
         retryLabel={t('common.retry')}
-        onRetry={() =>
-          searching
-            ? void stores.search.setQuery(text)
-            : void stores.catalogue.load({force: true})
-        }
+        onRetry={() => {
+          if (searching) {
+            stores.search.setQuery(text);
+          } else {
+            stores.catalogue.load({force: true});
+          }
+        }}
         testID="library-error"
       />
     );
@@ -430,7 +419,7 @@ export function LibraryDiscoverScreen({
   }
 
   return (
-    <View style={{flex: 1, backgroundColor: colors.bgApp}} testID="screen-library">
+    <View style={[styles.view2, {backgroundColor: colors.bgApp}]} testID="screen-library">
       <FlatList
         data={body || showCategories ? [] : items}
         key={columns}
@@ -442,9 +431,9 @@ export function LibraryDiscoverScreen({
         columnWrapperStyle={
           columns > 1 ? {gap: spacing.md, paddingHorizontal: spacing.xl} : undefined
         }
-        contentContainerStyle={{gap: spacing.lg, paddingTop: 24.5, paddingBottom: spacing.xxxl}}
+        contentContainerStyle={[styles.flatList1, {gap: spacing.lg, paddingBottom: spacing.xxxl}]}
         renderItem={({item}) => (
-          <View style={columns > 1 ? {flex: 1} : {paddingHorizontal: spacing.xl}}>
+          <View style={columns > 1 ? styles.view2 : {paddingHorizontal: spacing.xl}}>
             <ContentCard
               item={item}
               categoryName={categoryName(item)}
@@ -467,3 +456,22 @@ export function LibraryDiscoverScreen({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {
+    alignItems: 'center',
+    borderWidth: 1,
+    flexDirection: 'row',
+    paddingHorizontal: 15.5,
+    paddingVertical: 13.5,
+  },
+  view1: {alignItems: 'center', borderWidth: 1, justifyContent: 'center'},
+  view2: {flex: 1},
+  text1: {textTransform: 'uppercase'},
+  text2: {paddingHorizontal: 2.5},
+  scrollView1: {flex: 1},
+  scrollView2: {paddingTop: 24.5},
+  pressable2: {alignSelf: 'flex-start'},
+  text3: {textDecorationLine: 'underline'},
+  flatList1: {paddingTop: 24.5},
+});

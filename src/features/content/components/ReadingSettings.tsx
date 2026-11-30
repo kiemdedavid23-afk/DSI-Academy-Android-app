@@ -4,7 +4,7 @@
  */
 
 import React, {useState, useSyncExternalStore} from 'react';
-import {View} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import {Button, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {
@@ -28,7 +28,7 @@ export function ReadingSettings() {
 
   return (
     <View style={{gap: spacing.sm, paddingHorizontal: spacing.xl, paddingVertical: spacing.sm}}>
-      <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.sm}}>
+      <View style={[styles.view1, {gap: spacing.sm}]}>
         <Button
           label="A−"
           accessibilityLabel={t('app.reader.smaller')}
@@ -55,18 +55,14 @@ export function ReadingSettings() {
       </View>
       {open ? (
         <View
-          style={{
-            backgroundColor: glass.bg,
-            borderColor: glass.border,
-            borderRadius: radii.lg,
-            borderWidth: 1,
-            gap: spacing.md,
-            padding: spacing.lg,
-          }}>
+          style={[
+            styles.view2,
+            {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg, gap: spacing.md, padding: spacing.lg},
+          ]}>
           <Text variant="subtitle" accessibilityRole="header">
             {t('app.reader.settings')}
           </Text>
-          <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm}}>
+          <View style={[styles.view3, {gap: spacing.sm}]}>
             {READING_THEMES.map(id => (
               <ReaderChip
                 key={id}
@@ -77,7 +73,7 @@ export function ReadingSettings() {
               />
             ))}
           </View>
-          <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm}}>
+          <View style={[styles.view3, {gap: spacing.sm}]}>
             {READING_FAMILIES.map(id => (
               <ReaderChip
                 key={id}
@@ -88,7 +84,7 @@ export function ReadingSettings() {
               />
             ))}
           </View>
-          <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md}}>
+          <View style={[styles.view4, {gap: spacing.md}]}>
             <Text variant="bodySmallStrong" color="secondary">
               {t('app.reader.fontSize')} : {look.fontPercent} %
             </Text>
@@ -104,3 +100,10 @@ export function ReadingSettings() {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end'},
+  view2: {borderWidth: 1},
+  view3: {flexDirection: 'row', flexWrap: 'wrap'},
+  view4: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
+});

@@ -91,9 +91,9 @@ export function MemberWithdrawalsScreen() {
   const formY = useRef(0);
 
   useEffect(() => {
-    void memberBalanceStore.load();
-    void withdrawalsStore.load();
-    void memberProfileStore.load();
+    memberBalanceStore.load();
+    withdrawalsStore.load();
+    memberProfileStore.load();
     return () => withdrawalRequestStore.leaveScreen();
   }, []);
 
@@ -137,7 +137,7 @@ export function MemberWithdrawalsScreen() {
     const pays = profile.data?.pays;
     const target = pays && isKnownCountry(pays) ? pays : 'BF';
     withdrawalRequestStore.setPays(target);
-    void withdrawalRequestStore.loadMoyens(target);
+    withdrawalRequestStore.loadMoyens(target);
   }, [profile.data?.pays, form.pays]);
 
   const solde = bal.data?.soldeDsiActuel ?? 0;
@@ -158,9 +158,9 @@ export function MemberWithdrawalsScreen() {
 
   if (loading) {
     return (
-      <View style={[styles.center, {padding: 24}]} testID="withdrawals-skeleton">
+      <View style={[styles.center, styles.view1]} testID="withdrawals-skeleton">
         <ActivityIndicator color={colors.bluePrimary} />
-        <Text style={{marginTop: 12, color: colors.textSecondary}}>
+        <Text style={[styles.text1, {color: colors.textSecondary}]}>
           {t('withdrawals.loading')}
         </Text>
       </View>
@@ -171,14 +171,14 @@ export function MemberWithdrawalsScreen() {
     <>
       <ScrollView
         ref={scrollRef}
-        style={{flex: 1, backgroundColor: 'transparent'}}
-        contentContainerStyle={{padding: 16, paddingBottom: 40, gap: 16}}
+        style={styles.scrollView1}
+        contentContainerStyle={styles.scrollView2}
         refreshControl={
           <RefreshControl
             refreshing={bal.status === 'loading' || wd.status === 'loading'}
             onRefresh={() => {
-              void memberBalanceStore.load({force: true});
-              void withdrawalsStore.load({force: true});
+              memberBalanceStore.load({force: true});
+              withdrawalsStore.load({force: true});
             }}
           />
         }
@@ -191,21 +191,16 @@ export function MemberWithdrawalsScreen() {
 
         {/* Hero solde */}
         <View
-          style={{
-            backgroundColor: colors.bgDarkPremium,
-            borderRadius: radii.lg,
-            padding: 20,
-            gap: 8,
-          }}>
-          <Text style={{color: colors.goldPrestige, fontSize: 12, fontWeight: '700'}}>
+          style={[styles.view2, {backgroundColor: colors.bgDarkPremium, borderRadius: radii.lg}]}>
+          <Text style={[styles.text2, {color: colors.goldPrestige}]}>
             {t('withdrawals.balanceLabel')}
           </Text>
-          <Text style={{fontFamily: 'Fraunces-Bold', fontSize: 36, color: colors.textOnDark}}>
+          <Text style={[styles.text3, {color: colors.textOnDark}]}>
             {fmt(solde, locale)}
           </Text>
-          <Text style={{color: colors.textOnDark, opacity: 0.85}}>
+          <Text style={[styles.text4, {color: colors.textOnDark}]}>
             {t('withdrawals.totalEarned')}{' '}
-            <Text style={{fontWeight: '700', color: colors.textOnDark}}>{fmt(totalGagne, locale)} DSI</Text>
+            <Text style={[styles.text5, {color: colors.textOnDark}]}>{fmt(totalGagne, locale)} DSI</Text>
           </Text>
           <Pressable
             onPress={() => {
@@ -220,21 +215,19 @@ export function MemberWithdrawalsScreen() {
             disabled={!online}
             style={[
               styles.btn,
-              {
-                backgroundColor: colors.goldPrestige,
-                marginTop: 8,
-                opacity: online ? 1 : 0.5,
-              },
+              styles.pressable3,
+              online ? styles.pressable1 : styles.pressable2,
+              {backgroundColor: colors.goldPrestige},
             ]}
             testID="withdraw-toggle-form">
-            <Text style={{color: colors.bgDarkPremium, fontWeight: '700'}}>
+            <Text style={[styles.text5, {color: colors.bgDarkPremium}]}>
               {formOpen ? t('withdrawals.closeForm') : t('withdrawals.withdrawButton')}
             </Text>
           </Pressable>
         </View>
 
         {/* Stats */}
-        <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 8}}>
+        <View style={styles.view3}>
           {[
             {label: t('withdrawals.totalRequested'), value: `${fmt(totalDemande, locale)} DSI`},
             {label: t('withdrawals.pending'), value: String(pending)},
@@ -258,17 +251,12 @@ export function MemberWithdrawalsScreen() {
           ].map(c => (
             <View
               key={c.label}
-              style={{
-                width: '48%',
-                flexGrow: 1,
-                padding: 12,
-                borderRadius: radii.md,
-                backgroundColor: glass.bg,
-                borderWidth: 1,
-                borderColor: glass.border,
-              }}>
-              <Text style={{fontSize: 11, color: colors.textSecondary}}>{c.label}</Text>
-              <Text style={{marginTop: 4, fontWeight: '700', color: c.color ?? colors.textPrimary}}>
+              style={[
+                styles.view4,
+                {borderRadius: radii.md, backgroundColor: glass.bg, borderColor: glass.border},
+              ]}>
+              <Text style={[styles.text6, {color: colors.textSecondary}]}>{c.label}</Text>
+              <Text style={[styles.text7, {color: c.color ?? colors.textPrimary}]}>
                 {c.value}
               </Text>
             </View>
@@ -281,24 +269,20 @@ export function MemberWithdrawalsScreen() {
             onLayout={e => {
               formY.current = e.nativeEvent.layout.y;
             }}
-            style={{
-              backgroundColor: glass.bg,
-              borderColor: glass.border,
-              borderWidth: 1,
-              borderRadius: radii.lg,
-              padding: 16,
-              gap: 12,
-            }}>
-            <Text style={{fontSize: 12, color: colors.textMuted}}>
+            style={[
+              styles.view5,
+              {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg},
+            ]}>
+            <Text style={[styles.text8, {color: colors.textMuted}]}>
               {t('withdrawals.infoWindow', {
                 start: pricing.withdrawalWindowStartHour,
                 end: pricing.withdrawalWindowEndHour,
               })}
             </Text>
-            <Text style={{fontSize: 12, color: colors.textMuted}}>
+            <Text style={[styles.text8, {color: colors.textMuted}]}>
               {t('withdrawals.infoOncePerDay')}
             </Text>
-            <Text style={{fontSize: 12, color: colors.textMuted}}>
+            <Text style={[styles.text8, {color: colors.textMuted}]}>
               {t('withdrawals.infoFees', {
                 fixed: pricing.withdrawalFeeFixedFcfa,
                 rate: pricing.withdrawalFeeRatePct,
@@ -306,12 +290,12 @@ export function MemberWithdrawalsScreen() {
             </Text>
 
             {/* Pays */}
-            <Text style={{fontWeight: '600', color: colors.textPrimary}}>
+            <Text style={[styles.text9, {color: colors.textPrimary}]}>
               {t('withdrawals.countryLabel')}
             </Text>
             <Pressable
               onPress={() => setCountryPicker(true)}
-              style={[styles.input, {borderColor: colors.borderLight, justifyContent: 'center'}]}>
+              style={[styles.input, styles.pressable4, {borderColor: colors.borderLight}]}>
               <Text style={{color: colors.textPrimary}}>
                 {form.pays
                   ? countryLabel(form.pays, lang as 'fr' | 'en')
@@ -320,7 +304,7 @@ export function MemberWithdrawalsScreen() {
             </Pressable>
 
             {/* Moyens */}
-            <Text style={{fontWeight: '600', color: colors.textPrimary}}>
+            <Text style={[styles.text9, {color: colors.textPrimary}]}>
               {t('withdrawals.paymentMethod')}
             </Text>
             {form.moyensLoading ? (
@@ -336,17 +320,11 @@ export function MemberWithdrawalsScreen() {
                     onPress={() => withdrawalRequestStore.setMoyen(m)}
                     accessibilityRole="radio"
                     accessibilityState={{checked: selected}}
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 10,
-                      padding: 12,
-                      borderRadius: radii.md,
-                      borderWidth: 1,
-                      borderColor: selected ? colors.goldPrestige : colors.borderLight,
-                      backgroundColor: selected ? colors.goldLight : colors.bgSurface,
-                    }}>
-                    <Text style={{color: colors.textPrimary, fontWeight: selected ? '700' : '500'}}>
+                    style={[
+                      styles.pressable5,
+                      {borderRadius: radii.md, borderColor: selected ? colors.goldPrestige : colors.borderLight, backgroundColor: selected ? colors.goldLight : colors.bgSurface},
+                    ]}>
+                    <Text style={[selected ? styles.text5 : styles.text10, {color: colors.textPrimary}]}>
                       {m}
                     </Text>
                   </Pressable>
@@ -355,7 +333,7 @@ export function MemberWithdrawalsScreen() {
             )}
 
             {/* Montant */}
-            <Text style={{fontWeight: '600'}}>{t('withdrawals.amountLabel')}</Text>
+            <Text style={styles.text9}>{t('withdrawals.amountLabel')}</Text>
             <TextInput
               value={form.montantDsi}
               onChangeText={v => withdrawalRequestStore.setMontant(v)}
@@ -366,23 +344,23 @@ export function MemberWithdrawalsScreen() {
               testID="withdraw-amount"
             />
             {estimate ? (
-              <View style={{gap: 4}}>
-                <Text style={{fontSize: 13, color: colors.textSecondary}}>
+              <View style={styles.view6}>
+                <Text style={[styles.text11, {color: colors.textSecondary}]}>
                   {t('withdrawals.estimateBrut', {
                     defaultValue: 'Brut (estimation)',
                   })}
                   : {fmt(estimate.brut, locale)} FCFA
                 </Text>
-                <Text style={{fontSize: 13, color: colors.textSecondary}}>
+                <Text style={[styles.text11, {color: colors.textSecondary}]}>
                   {t('withdrawals.estimateFees', {defaultValue: 'Frais (estimation)'})}
                   : {fmt(estimate.frais, locale)} FCFA
                 </Text>
-                <Text style={{fontSize: 14, fontWeight: '700', color: colors.homeGold}}>
+                <Text style={[styles.text12, {color: colors.homeGold}]}>
                   {t('withdrawals.estimateNet', {defaultValue: 'Net reçu (estimation)'})}
                   : {fmt(estimate.net, locale)} FCFA
                 </Text>
                 {estimate.net <= 0 ? (
-                  <Text style={{color: colors.error, fontSize: 13}} accessibilityRole="alert">
+                  <Text style={[styles.text11, {color: colors.error}]} accessibilityRole="alert">
                     {t('withdrawals.amountTooLow')}
                   </Text>
                 ) : null}
@@ -390,7 +368,7 @@ export function MemberWithdrawalsScreen() {
             ) : null}
 
             {/* Numéro */}
-            <Text style={{fontWeight: '600'}}>{t('withdrawals.field.numero')}</Text>
+            <Text style={styles.text9}>{t('withdrawals.field.numero')}</Text>
             <TextInput
               value={form.numeroPaiement}
               onChangeText={v => withdrawalRequestStore.setNumero(v)}
@@ -410,9 +388,9 @@ export function MemberWithdrawalsScreen() {
             ) : null}
             {form.success ? (
               <View
-                style={{backgroundColor: colors.successBg, padding: 12, borderRadius: radii.md}}
+                style={[styles.view7, {backgroundColor: colors.successBg, borderRadius: radii.md}]}
                 accessibilityRole="summary">
-                <Text style={{color: colors.textPrimary, fontSize: 13}}>
+                <Text style={[styles.text11, {color: colors.textPrimary}]}>
                   {fmt(form.success.montantDsiDemande, locale)} DSI →{' '}
                   {fmt(form.success.montantFcfaDemande, locale)} FCFA brut, frais{' '}
                   {fmt(form.success.fraisRetraitFcfa, locale)}, net{' '}
@@ -422,17 +400,15 @@ export function MemberWithdrawalsScreen() {
             ) : null}
 
             <Pressable
-              onPress={() => void withdrawalRequestStore.submit()}
+              onPress={() => { withdrawalRequestStore.submit(); }}
               disabled={form.submitting || !online}
               style={[
                 styles.btn,
-                {
-                  backgroundColor: colors.bgDarkPremium,
-                  opacity: form.submitting || !online ? 0.5 : 1,
-                },
+                form.submitting || !online ? styles.pressable2 : styles.pressable1,
+                {backgroundColor: colors.bgDarkPremium},
               ]}
               testID="withdraw-submit">
-              <Text style={{color: colors.goldPrestige, fontWeight: '700'}}>
+              <Text style={[styles.text5, {color: colors.goldPrestige}]}>
                 {form.submitting
                   ? t('withdrawals.submitting')
                   : t('withdrawals.submit')}
@@ -443,15 +419,11 @@ export function MemberWithdrawalsScreen() {
 
         {/* Historique */}
         <View
-          style={{
-            backgroundColor: glass.bg,
-            borderColor: glass.border,
-            borderWidth: 1,
-            borderRadius: radii.lg,
-            padding: 16,
-            gap: 10,
-          }}>
-          <Text style={{fontFamily: 'Fraunces-Bold', fontSize: 16, color: colors.textPrimary}}>
+          style={[
+            styles.view8,
+            {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg},
+          ]}>
+          <Text style={[styles.text13, {color: colors.textPrimary}]}>
             {t('withdrawals.historyTitle')}
           </Text>
           {liste.length === 0 ? (
@@ -462,34 +434,27 @@ export function MemberWithdrawalsScreen() {
               return (
                 <Pressable
                   key={item.idRetrait}
-                  onPress={() => void withdrawalRequestStore.openDetail(item.idRetrait)}
-                  style={{
-                    padding: 12,
-                    borderRadius: radii.md,
-                    borderWidth: 1,
-                    borderColor: colors.borderLight,
-                    gap: 4,
-                  }}>
-                  <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-                    <Text style={{fontWeight: '700', color: colors.textPrimary}}>
+                  onPress={() => { withdrawalRequestStore.openDetail(item.idRetrait); }}
+                  style={[styles.pressable6, {borderRadius: radii.md, borderColor: colors.borderLight}]}>
+                  <View style={styles.view9}>
+                    <Text style={[styles.text5, {color: colors.textPrimary}]}>
                       {fmt(item.montantDsiDemande, locale)} DSI
                     </Text>
                     <Text
-                      style={{
-                        color: meta.isRejected
+                      style={[
+                        styles.text14,
+                        {color: meta.isRejected
                           ? colors.error
                           : meta.isTerminal
                             ? colors.success
-                            : colors.warning,
-                        fontWeight: '600',
-                        fontSize: 12,
-                      }}>
+                            : colors.warning},
+                      ]}>
                       {meta.labelKey
                         ? t(meta.labelKey)
                         : meta.status}
                     </Text>
                   </View>
-                  <Text style={{color: colors.textSecondary, fontSize: 13}}>
+                  <Text style={[styles.text11, {color: colors.textSecondary}]}>
                     {fmt(item.montantFcfa, locale)} FCFA · {fmtDate(item.dateDemande, locale)}
                   </Text>
                 </Pressable>
@@ -501,16 +466,10 @@ export function MemberWithdrawalsScreen() {
 
       {/* Country picker */}
       <Modal visible={countryPicker} animationType="slide" transparent>
-        <View style={{flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end'}}>
+        <View style={[styles.view10, {backgroundColor: colors.overlay}]}>
           <View
-            style={{
-              backgroundColor: colors.bgSurface,
-              borderTopLeftRadius: 16,
-              borderTopRightRadius: 16,
-              maxHeight: '70%',
-              padding: 16,
-            }}>
-            <Text style={{fontWeight: '700', marginBottom: 12}}>
+            style={[styles.view11, {backgroundColor: colors.bgSurface}]}>
+            <Text style={styles.text15}>
               {t('withdrawals.countryLabel')}
             </Text>
             <FlatList
@@ -520,18 +479,21 @@ export function MemberWithdrawalsScreen() {
                 <Pressable
                   onPress={() => {
                     withdrawalRequestStore.setPays(item.code);
-                    void withdrawalRequestStore.loadMoyens(item.code);
+                    withdrawalRequestStore.loadMoyens(item.code);
                     setCountryPicker(false);
                   }}
-                  style={{paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderLight}}>
+                  style={[
+                    styles.pressable7,
+                    {borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderLight},
+                  ]}>
                   <Text style={{color: colors.textPrimary}}>
                     {lang === 'en' ? item.nameEn : item.nameFr}
                   </Text>
                 </Pressable>
               )}
             />
-            <Pressable onPress={() => setCountryPicker(false)} style={{padding: 12}}>
-              <Text style={{color: colors.bluePrimary, textAlign: 'center'}}>
+            <Pressable onPress={() => setCountryPicker(false)} style={styles.pressable8}>
+              <Text style={[styles.text16, {color: colors.bluePrimary}]}>
                 {t('common.close')}
               </Text>
             </Pressable>
@@ -541,17 +503,10 @@ export function MemberWithdrawalsScreen() {
 
       {/* Detail sheet */}
       <Modal visible={!!detailId} animationType="slide" transparent>
-        <View style={{flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end'}}>
+        <View style={[styles.view10, {backgroundColor: colors.overlay}]}>
           <View
-            style={{
-              backgroundColor: colors.bgSurface,
-              borderTopLeftRadius: 16,
-              borderTopRightRadius: 16,
-              maxHeight: '80%',
-              padding: 20,
-              gap: 12,
-            }}>
-            <Text style={{fontFamily: 'Fraunces-Bold', fontSize: 18}}>
+            style={[styles.view12, {backgroundColor: colors.bgSurface}]}>
+            <Text style={styles.text17}>
               {t('withdrawals.details')}
             </Text>
             {detailLoading ? (
@@ -572,22 +527,20 @@ export function MemberWithdrawalsScreen() {
                   }
                   if (meta.showFrieze) {
                     return (
-                      <View style={{flexDirection: 'row', gap: 6}}>
+                      <View style={styles.view13}>
                         {['demande', 'validee', 'envoyee', 'payee'].map((s, i) => {
                           const done = meta.friezeIndex >= i;
                           return (
-                            <View key={s} style={{flex: 1, alignItems: 'center', gap: 4}}>
+                            <View key={s} style={styles.view14}>
                               <View
-                                style={{
-                                  height: 6,
-                                  width: '100%',
-                                  borderRadius: 3,
-                                  backgroundColor: done
+                                style={[
+                                  styles.view15,
+                                  {backgroundColor: done
                                     ? colors.goldPrestige
-                                    : colors.bgSurfaceAlt,
-                                }}
+                                    : colors.bgSurfaceAlt},
+                                ]}
                               />
-                              <Text style={{fontSize: 10, color: colors.textSecondary}}>
+                              <Text style={[styles.text18, {color: colors.textSecondary}]}>
                                 {t(`withdrawals.status.${s}`)}
                               </Text>
                             </View>
@@ -600,12 +553,12 @@ export function MemberWithdrawalsScreen() {
                     <Text style={{color: colors.textSecondary}}>{meta.status}</Text>
                   );
                 })()}
-                <Text style={{fontWeight: '600'}}>{t('withdrawals.colStatus')}</Text>
+                <Text style={styles.text9}>{t('withdrawals.colStatus')}</Text>
                 {detailEvents.length === 0 ? (
                   <Text style={{color: colors.textMuted}}>—</Text>
                 ) : (
                   detailEvents.map((ev, idx) => (
-                    <Text key={idx} style={{fontSize: 13, color: colors.textSecondary}}>
+                    <Text key={idx} style={[styles.text11, {color: colors.textSecondary}]}>
                       {fmtDate(ev.date, locale)} · {ev.champ || '—'} :{' '}
                       {ev.ancienneValeur ?? '—'} → {ev.nouvelleValeur ?? '—'}
                     </Text>
@@ -616,7 +569,7 @@ export function MemberWithdrawalsScreen() {
             <Pressable
               onPress={() => withdrawalRequestStore.closeDetail()}
               style={[styles.btn, {backgroundColor: colors.bgDarkPremium}]}>
-              <Text style={{color: colors.goldPrestige, fontWeight: '700'}}>
+              <Text style={[styles.text5, {color: colors.goldPrestige}]}>
                 {t('common.close')}
               </Text>
             </Pressable>
@@ -642,4 +595,53 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     fontSize: 16,
   },
+  view1: {padding: 24},
+  text1: {marginTop: 12},
+  scrollView1: {flex: 1, backgroundColor: 'transparent'},
+  scrollView2: {padding: 16, paddingBottom: 40, gap: 16},
+  view2: {padding: 20, gap: 8},
+  text2: {fontSize: 12, fontWeight: '700'},
+  text3: {fontFamily: 'Fraunces-Bold', fontSize: 36},
+  text4: {opacity: 0.85},
+  text5: {fontWeight: '700'},
+  pressable1: {opacity: 1},
+  pressable2: {opacity: 0.5},
+  pressable3: {marginTop: 8},
+  view3: {flexDirection: 'row', flexWrap: 'wrap', gap: 8},
+  view4: {width: '48%', flexGrow: 1, padding: 12, borderWidth: 1},
+  text6: {fontSize: 11},
+  text7: {marginTop: 4, fontWeight: '700'},
+  view5: {borderWidth: 1, padding: 16, gap: 12},
+  text8: {fontSize: 12},
+  text9: {fontWeight: '600'},
+  pressable4: {justifyContent: 'center'},
+  pressable5: {flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderWidth: 1},
+  text10: {fontWeight: '500'},
+  view6: {gap: 4},
+  text11: {fontSize: 13},
+  text12: {fontSize: 14, fontWeight: '700'},
+  view7: {padding: 12},
+  view8: {borderWidth: 1, padding: 16, gap: 10},
+  text13: {fontFamily: 'Fraunces-Bold', fontSize: 16},
+  pressable6: {padding: 12, borderWidth: 1, gap: 4},
+  view9: {flexDirection: 'row', justifyContent: 'space-between'},
+  text14: {fontWeight: '600', fontSize: 12},
+  view10: {flex: 1, justifyContent: 'flex-end'},
+  view11: {borderTopLeftRadius: 16, borderTopRightRadius: 16, maxHeight: '70%', padding: 16},
+  text15: {fontWeight: '700', marginBottom: 12},
+  pressable7: {paddingVertical: 14},
+  pressable8: {padding: 12},
+  text16: {textAlign: 'center'},
+  view12: {
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    maxHeight: '80%',
+    padding: 20,
+    gap: 12,
+  },
+  text17: {fontFamily: 'Fraunces-Bold', fontSize: 18},
+  view13: {flexDirection: 'row', gap: 6},
+  view14: {flex: 1, alignItems: 'center', gap: 4},
+  view15: {height: 6, width: '100%', borderRadius: 3},
+  text18: {fontSize: 10},
 });

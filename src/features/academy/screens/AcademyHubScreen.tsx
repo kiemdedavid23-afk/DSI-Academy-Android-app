@@ -28,7 +28,7 @@ export function AcademyHubScreen({onOpenHouse, onContinue}: AcademyHubScreenProp
 
   useEffect(() => {
     let alive = true;
-    void continueStore.get().then(e => {
+    continueStore.get().then(e => {
       if (alive) {
         setEntry(e);
       }
@@ -51,13 +51,11 @@ export function AcademyHubScreen({onOpenHouse, onContinue}: AcademyHubScreenProp
 
   return (
     <ScrollView
-      style={{flex: 1, backgroundColor: colors.bgApp}}
-      contentContainerStyle={{
-        gap: spacing.xxl,
-        paddingBottom: spacing.xl,
-        paddingHorizontal: spacing.xl,
-        paddingTop: 24.5,
-      }}
+      style={[styles.scrollView1, {backgroundColor: colors.bgApp}]}
+      contentContainerStyle={[
+        styles.scrollView2,
+        {gap: spacing.xxl, paddingBottom: spacing.xl, paddingHorizontal: spacing.xl},
+      ]}
       testID="screen-academy">
       <View
         style={[
@@ -67,20 +65,16 @@ export function AcademyHubScreen({onOpenHouse, onContinue}: AcademyHubScreenProp
         <View>
           <MixedCoverFans />
         </View>
-        <View style={{padding: spacing.xxl, gap: spacing.sm, alignItems: 'flex-start'}}>
+        <View style={[styles.view1, {padding: spacing.xxl, gap: spacing.sm}]}>
           <View
-            style={{
-              backgroundColor: withAlpha(colors.goldPrestige, 0.14),
-              borderColor: colors.goldBorder,
-              borderRadius: radii.sm,
-              borderWidth: 1,
-              paddingHorizontal: spacing.md,
-              paddingVertical: spacing.xs,
-            }}>
+            style={[
+              styles.view2,
+              {backgroundColor: withAlpha(colors.goldPrestige, 0.14), borderColor: colors.goldBorder, borderRadius: radii.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.xs},
+            ]}>
             <Text
               variant="captionStrong"
               color="gold"
-              style={{letterSpacing: 0.6, textTransform: 'uppercase'}}>
+              style={styles.text1}>
               {resumeId !== null ? t('academy.continueEyebrow') : t('academy.heroEyebrow')}
             </Text>
           </View>
@@ -90,7 +84,7 @@ export function AcademyHubScreen({onOpenHouse, onContinue}: AcademyHubScreenProp
                 variant="title"
                 color="primary"
                 accessibilityRole="header"
-                style={{lineHeight: 31}}>
+                style={styles.text2}>
                 {entry.title}
               </Text>
               {entryVisual ? (
@@ -107,11 +101,7 @@ export function AcademyHubScreen({onOpenHouse, onContinue}: AcademyHubScreenProp
                     {borderRadius: radii.pill, backgroundColor: withAlpha(colors.textPrimary, 0.12)},
                   ]}>
                   <View
-                    style={{
-                      width: `${progress}%`,
-                      height: '100%',
-                      backgroundColor: colors.goldPrestige,
-                    }}
+                    style={[styles.view3, {width: `${progress}%`, backgroundColor: colors.goldPrestige}]}
                   />
                 </View>
               ) : null}
@@ -119,17 +109,11 @@ export function AcademyHubScreen({onOpenHouse, onContinue}: AcademyHubScreenProp
                 onPress={() => onContinue(resumeId)}
                 accessibilityRole="button"
                 testID="academy-continue"
-                style={{
-                  alignItems: 'center',
-                  backgroundColor: colors.goldPrestige,
-                  borderRadius: radii.md,
-                  flexDirection: 'row',
-                  gap: spacing.sm,
-                  marginTop: spacing.xs,
-                  minHeight: touch.min,
-                  paddingHorizontal: spacing.xl,
-                }}>
-                <Text variant="button" style={{color: colors.bgDarkPremium, fontSize: 15}}>
+                style={[
+                  styles.pressable1,
+                  {backgroundColor: colors.goldPrestige, borderRadius: radii.md, gap: spacing.sm, marginTop: spacing.xs, minHeight: touch.min, paddingHorizontal: spacing.xl},
+                ]}>
+                <Text variant="button" style={[styles.text3, {color: colors.bgDarkPremium}]}>
                   {t('academy.continueCta')}
                 </Text>
                 <Icon name="ArrowRightIcon" size={18} color={colors.bgDarkPremium} />
@@ -141,7 +125,7 @@ export function AcademyHubScreen({onOpenHouse, onContinue}: AcademyHubScreenProp
                 variant="title"
                 color="primary"
                 accessibilityRole="header"
-                style={{lineHeight: 31}}>
+                style={styles.text2}>
                 {t('academy.heroTitle')}
               </Text>
               <Text variant="bodySmall" color="primary" >
@@ -157,12 +141,7 @@ export function AcademyHubScreen({onOpenHouse, onContinue}: AcademyHubScreenProp
           variant="captionStrong"
           color="secondary"
           accessibilityRole="header"
-          style={{
-            letterSpacing: 0.6,
-            marginBottom: 13,
-            marginHorizontal: spacing.xs,
-            textTransform: 'uppercase',
-          }}>
+          style={[styles.text4, {marginHorizontal: spacing.xs}]}>
           {t('academy.housesTitle')}
         </Text>
         <View style={styles.grid}>
@@ -184,26 +163,17 @@ export function AcademyHubScreen({onOpenHouse, onContinue}: AcademyHubScreenProp
                 testID={`house-${id}`}
                 style={[
                   styles.house,
-                  {
-                    backgroundColor: colors.bgDarkPremium,
-                    borderColor: glass.border,
-                    borderRadius: radii.lg,
-                    marginBottom: 14.5,
-                    opacity: h.available ? 1 : 0.6,
-                    padding: spacing.lg,
-                  },
+                  styles.pressable4,
+                  h.available ? styles.pressable2 : styles.pressable3,
+                  {backgroundColor: colors.bgDarkPremium, borderColor: glass.border, borderRadius: radii.lg, padding: spacing.lg},
                 ]}>
                 <Image source={h.image} style={styles.fill} resizeMode="cover" />
                 <Scrim from={0.05} to={0.92} />
                 <View
                   style={[
                     styles.chip,
-                    {
-                      backgroundColor: dark,
-                      borderColor: withAlpha(colors.textOnDark, 0.25),
-                      left: 14,
-                      top: 15,
-                    },
+                    styles.view4,
+                    {backgroundColor: dark, borderColor: withAlpha(colors.textOnDark, 0.25)},
                   ]}>
                   <Icon name={h.icon} size={22} color={colors.textOnDark} />
                 </View>
@@ -211,7 +181,7 @@ export function AcademyHubScreen({onOpenHouse, onContinue}: AcademyHubScreenProp
                   <Text variant="subtitle" color="onDark">
                     {name}
                   </Text>
-                  <Text variant="caption" color="onDark" style={{fontSize: 13, opacity: 0.85}}>
+                  <Text variant="caption" color="onDark" style={styles.text5}>
                     {h.available ? t(h.taglineKey) : t('houses.badgeSoon')}
                   </Text>
                 </View>
@@ -239,4 +209,19 @@ const styles = StyleSheet.create({
   hero: {overflow: 'hidden'},
   house: {borderWidth: 1, justifyContent: 'flex-end', minHeight: 189, overflow: 'hidden', width: '47.65625%'},
   track: {height: 6, maxWidth: 320, overflow: 'hidden', width: '100%'},
+  scrollView1: {flex: 1},
+  scrollView2: {paddingTop: 24.5},
+  view1: {alignItems: 'flex-start'},
+  view2: {borderWidth: 1},
+  text1: {letterSpacing: 0.6, textTransform: 'uppercase'},
+  text2: {lineHeight: 31},
+  view3: {height: '100%'},
+  pressable1: {alignItems: 'center', flexDirection: 'row'},
+  text3: {fontSize: 15},
+  text4: {letterSpacing: 0.6, marginBottom: 13, textTransform: 'uppercase'},
+  pressable2: {opacity: 1},
+  pressable3: {opacity: 0.6},
+  pressable4: {marginBottom: 14.5},
+  view4: {left: 14, top: 15},
+  text5: {fontSize: 13, opacity: 0.85},
 });

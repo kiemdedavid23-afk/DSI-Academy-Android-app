@@ -67,7 +67,7 @@ export function MemberCard({profile, subscriptionActive}: MemberCardProps) {
               {(profile.nom?.[0] || '').toUpperCase()}
             </Text>
           </View>
-          <View style={{flex: 1, gap: 4}}>
+          <View style={inlineStyles.view1}>
             <Text style={styles.name}>{fullName}</Text>
             <Text style={styles.meta}>
               {t('profile.dsiId')}{' '}
@@ -207,3 +207,7 @@ const createStyles = (colors: ColorTokens) =>
       letterSpacing: 0.96,
     },
   });
+
+const inlineStyles = StyleSheet.create({
+  view1: {flex: 1, gap: 4},
+});

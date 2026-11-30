@@ -5,7 +5,7 @@
  */
 
 import React, {useEffect, useMemo, useState, useSyncExternalStore} from 'react';
-import {ActivityIndicator, ScrollView, View} from 'react-native';
+import {ActivityIndicator, ScrollView, View, StyleSheet} from 'react-native';
 import type {ConversationSummary} from '../store/communityTypes';
 import {useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
@@ -44,7 +44,7 @@ export function CommunityChatsScreen({onNavigate, onOpenChat, onOpenProfile, onO
   const [filter, setFilter] = useState<Filter>('all');
 
   useEffect(() => {
-    void conversationsStore.load({force: true});
+    conversationsStore.load({force: true});
   }, []);
   // Mise à jour en direct (aperçus, nouvelles conversations) ; repli sans boucle.
   useCommunityRealtime();
@@ -78,13 +78,13 @@ export function CommunityChatsScreen({onNavigate, onOpenChat, onOpenProfile, onO
             title={t('communityApp.errors.title')}
             message={t(communityErrorKey(state.error))}
             actionLabel={t('common.retry')}
-            onAction={() => void conversationsStore.load({force: true})}
+            onAction={() => { conversationsStore.load({force: true}); }}
             testID="community-chats-error"
           />
         );
       }
       return (
-        <View style={{padding: spacing.xl, alignItems: 'center'}} testID="community-chats-loading">
+        <View style={[styles.view1, {padding: spacing.xl}]} testID="community-chats-loading">
           <ActivityIndicator color={colors.bluePrimary} />
         </View>
       );
@@ -102,7 +102,7 @@ export function CommunityChatsScreen({onNavigate, onOpenChat, onOpenProfile, onO
     }
     return (
       <>
-        <View style={{flexDirection: 'row'}}>
+        <View style={styles.view2}>
           <CommunitySearch
             value={query}
             onChangeText={setQuery}
@@ -137,7 +137,7 @@ export function CommunityChatsScreen({onNavigate, onOpenChat, onOpenProfile, onO
 
   return (
     <CommunityGate onOpenProfile={onOpenProfile} onOpenSubscription={onOpenSubscription}>
-      <View style={{flex: 1}}>
+      <View style={styles.view3}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{padding: spacing.lg, paddingBottom: spacing.xxxl * 3, gap: spacing.lg}}
@@ -150,3 +150,9 @@ export function CommunityChatsScreen({onNavigate, onOpenChat, onOpenProfile, onO
     </CommunityGate>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {alignItems: 'center'},
+  view2: {flexDirection: 'row'},
+  view3: {flex: 1},
+});

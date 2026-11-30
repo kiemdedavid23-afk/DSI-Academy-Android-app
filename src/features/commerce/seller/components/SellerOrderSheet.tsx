@@ -1,7 +1,7 @@
 /** Détail d'une vente : montants et statut. Aucune donnée technique (D17). */
 
 import React from 'react';
-import {Modal, Pressable, View} from 'react-native';
+import {Modal, Pressable, View, StyleSheet} from 'react-native';
 import {Text, useSellerColors} from '@shared/designsystem';
 
 export type SellerOrderSheetProps = {
@@ -20,24 +20,18 @@ export function SellerOrderSheet({visible, title, rows, closeLabel, onClose}: Se
         onPress={onClose}
         accessibilityRole="button"
         accessibilityLabel={closeLabel}
-        style={{backgroundColor: sellerColors.scrim, flex: 1, justifyContent: 'flex-end'}}>
+        style={[styles.pressable1, {backgroundColor: sellerColors.scrim}]}>
         <View
-          style={{
-            backgroundColor: sellerColors.bg,
-            borderTopLeftRadius: 24,
-            borderTopRightRadius: 24,
-            gap: 12,
-            padding: 16,
-          }}>
+          style={[styles.view1, {backgroundColor: sellerColors.bg}]}>
           <Text variant="subtitle" accessibilityRole="header" numberOfLines={2} style={{color: sellerColors.ink}}>
             {title}
           </Text>
           {rows.map(r => (
-            <View key={r.label} style={{flexDirection: 'row', gap: 12, justifyContent: 'space-between'}}>
+            <View key={r.label} style={styles.view2}>
               <Text variant="bodySmall" style={{color: sellerColors.inkMuted}}>
                 {r.label}
               </Text>
-              <Text variant="bodySmallStrong" style={{color: sellerColors.ink, flexShrink: 1, textAlign: 'right'}}>
+              <Text variant="bodySmallStrong" style={[styles.text1, {color: sellerColors.ink}]}>
                 {r.value}
               </Text>
             </View>
@@ -47,3 +41,10 @@ export function SellerOrderSheet({visible, title, rows, closeLabel, onClose}: Se
     </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {flex: 1, justifyContent: 'flex-end'},
+  view1: {borderTopLeftRadius: 24, borderTopRightRadius: 24, gap: 12, padding: 16},
+  view2: {flexDirection: 'row', gap: 12, justifyContent: 'space-between'},
+  text1: {flexShrink: 1, textAlign: 'right'},
+});

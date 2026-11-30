@@ -76,7 +76,7 @@ export function AudioStage(p: Props) {
   const hasImage = Boolean(p.thumbnailUrl) && !failed;
 
   return (
-    <View style={{flex: 1, backgroundColor: BLACK}} testID="screen-audio">
+    <View style={[styles.view1, {backgroundColor: BLACK}]} testID="screen-audio">
       {hasImage ? (
         <Image source={{uri: p.thumbnailUrl as string}} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setFailed(true)} accessible={false} />
       ) : (
@@ -95,7 +95,7 @@ export function AudioStage(p: Props) {
           accessibilityRole="button"
           accessibilityState={{disabled: true}}
           accessibilityLabel={t('app.reader.download', {defaultValue: 'Télécharger'}) + ' (verrouillé)'}
-          style={{opacity: 0.55}}
+          style={styles.view2}
           testID="player-download-locked">
           <Svg width={28} height={28} viewBox="0 0 24 24" fill="none">
             <Path d="M12 3v11M7 10l5 5 5-5M5 20h14" stroke={WHITE} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
@@ -105,7 +105,7 @@ export function AudioStage(p: Props) {
         </View>
       </View>
 
-      <View style={{flex: 1}} />
+      <View style={styles.view1} />
 
       <View style={[styles.bottom, {paddingBottom: insets.bottom + 18}]}>
         <View style={styles.tools}>
@@ -140,7 +140,7 @@ export function AudioStage(p: Props) {
             style={styles.seek}
             testID="player-progress">
             <View style={[styles.track, {backgroundColor: withAlpha(WHITE, 0.35)}]}>
-              <View style={{width: pct, height: '100%', backgroundColor: WHITE}} />
+              <View style={[styles.view3, {width: pct, backgroundColor: WHITE}]} />
             </View>
             <View style={[styles.bubble, {left: pct}]}>
               <Text style={styles.bubbleText}>{formatClock(p.positionMs)}/{formatClock(p.durationMs)}</Text>
@@ -149,7 +149,7 @@ export function AudioStage(p: Props) {
           <Skip dir="fwd" />
         </View>
 
-        <View style={{alignItems: 'center'}}>
+        <View style={styles.view4}>
           <Pressable
             onPress={playerStore.togglePlay}
             accessibilityRole="button"
@@ -179,7 +179,7 @@ export function AudioStage(p: Props) {
             <Text style={[styles.sheetTitle, {color: withAlpha(WHITE, 0.55)}]}>
               {sheet === 'speed' ? t('app.player.speedLabel', {defaultValue: 'Vitesse'}) : t('app.player.sleep')}
             </Text>
-            <View style={{height: 1, backgroundColor: withAlpha(WHITE, 0.15), marginHorizontal: 32}} />
+            <View style={[styles.view5, {backgroundColor: withAlpha(WHITE, 0.15)}]} />
             {sheet === 'sleep' ? (
               <Pressable
                 onPress={() => {
@@ -248,4 +248,9 @@ const styles = StyleSheet.create({
   sheetTitle: {fontSize: 26, fontWeight: '500', paddingBottom: 14, paddingHorizontal: 32},
   opt: {alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 60, paddingHorizontal: 32},
   optText: {fontSize: 22},
+  view1: {flex: 1},
+  view2: {opacity: 0.55},
+  view3: {height: '100%'},
+  view4: {alignItems: 'center'},
+  view5: {height: 1, marginHorizontal: 32},
 });

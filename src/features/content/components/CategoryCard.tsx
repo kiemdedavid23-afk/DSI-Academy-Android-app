@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import {Pressable, View} from 'react-native';
+import {Pressable, View, StyleSheet} from 'react-native';
 import {Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import type {HouseId} from '@shared/houses/houseVisuals';
@@ -30,7 +30,7 @@ export function CategoryCard({category, houseId, width, onPress}: CategoryCardPr
       testID={`category-card-${category.id}`}
       style={({pressed}) => ({width, minHeight: touch.min, opacity: pressed ? 0.85 : 1})}>
       <ContentCover thumbnailUrl={category.thumbnailUrl} houseId={houseId} />
-      <View style={{gap: 2, marginTop: spacing.sm}}>
+      <View style={[styles.view1, {marginTop: spacing.sm}]}>
         <Text variant="cardTitle" numberOfLines={2}>
           {category.name}
         </Text>
@@ -41,3 +41,7 @@ export function CategoryCard({category, houseId, width, onPress}: CategoryCardPr
     </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {gap: 2},
+});

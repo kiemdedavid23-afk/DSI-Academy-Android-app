@@ -5,7 +5,7 @@
  */
 
 import React, {useEffect, useState, useSyncExternalStore} from 'react';
-import {ActivityIndicator, ImageBackground, Pressable, ScrollView, View} from 'react-native';
+import {ActivityIndicator, ImageBackground, Pressable, ScrollView, View, StyleSheet} from 'react-native';
 import type {SpaceSummary} from '../store/communityTypes';
 import {Scrim, Text, useTheme, withAlpha} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
@@ -53,7 +53,7 @@ export function CommunitySpacesScreen({
 
   useEffect(() => {
     const timer = setTimeout(
-      () => void spacesStore.load(query),
+      () => { spacesStore.load(query); },
       query.trim() ? SEARCH_DELAY_MS : 0,
     );
     return () => clearTimeout(timer);
@@ -85,13 +85,13 @@ export function CommunitySpacesScreen({
             title={t('communityApp.errors.title')}
             message={t(state.error)}
             actionLabel={t('common.retry')}
-            onAction={() => void spacesStore.load(query)}
+            onAction={() => { spacesStore.load(query); }}
             testID="community-spaces-error"
           />
         );
       }
       return (
-        <View style={{padding: spacing.xl, alignItems: 'center'}} testID="community-spaces-loading">
+        <View style={[styles.view1, {padding: spacing.xl}]} testID="community-spaces-loading">
           <ActivityIndicator color={colors.bluePrimary} />
         </View>
       );
@@ -117,17 +117,10 @@ export function CommunitySpacesScreen({
             <ImageBackground
               key={space.id}
               source={spaceImageFor(space.id)}
-              style={{
-                minHeight: 190,
-                justifyContent: 'flex-end',
-                gap: spacing.sm,
-                padding: spacing.md,
-                overflow: 'hidden',
-                borderRadius: radii.lg,
-                borderWidth: 1,
-                borderColor: colors.goldBorder,
-                backgroundColor: colors.bgDarkPremium,
-              }}
+              style={[
+                styles.imageBackground1,
+                {gap: spacing.sm, padding: spacing.md, borderRadius: radii.lg, borderColor: colors.goldBorder, backgroundColor: colors.bgDarkPremium},
+              ]}
               testID={`community-space-card-${space.id}`}>
               <Scrim from={0.15} to={0.92} />
               <Pressable
@@ -139,11 +132,11 @@ export function CommunitySpacesScreen({
                   {space.name}
                 </Text>
                 {space.description ? (
-                  <Text variant="bodySmall" color="onDark" numberOfLines={2} style={{opacity: 0.85}}>
+                  <Text variant="bodySmall" color="onDark" numberOfLines={2} style={styles.text1}>
                     {space.description}
                   </Text>
                 ) : null}
-                <Text variant="caption" color="onDark" style={{opacity: 0.85}}>
+                <Text variant="caption" color="onDark" style={styles.text1}>
                   {t(
                     space.memberCount === 1
                       ? 'communityApp.home.memberOne'
@@ -154,25 +147,20 @@ export function CommunitySpacesScreen({
               </Pressable>
               {mine ? (
                 <View
-                  style={{
-                    alignSelf: 'flex-start',
-                    paddingHorizontal: spacing.md,
-                    paddingVertical: spacing.xs,
-                    borderRadius: radii.pill,
-                    borderWidth: 1,
-                    borderColor: colors.goldBorder,
-                    backgroundColor: withAlpha(colors.bgDarkPremium, 0.6),
-                  }}>
+                  style={[
+                    styles.view2,
+                    {paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radii.pill, borderColor: colors.goldBorder, backgroundColor: withAlpha(colors.bgDarkPremium, 0.6)},
+                  ]}>
                   <Text variant="captionStrong" color="gold">
                     {t('communityApp.spaces.owner')}
                   </Text>
                 </View>
               ) : (
-                <View style={{flexDirection: 'row'}}>
+                <View style={styles.view3}>
                   <CommunityButton
                     variant={space.joined ? 'default' : 'primary'}
                     label={space.joined ? t('communityApp.spaces.leave') : t('communityApp.spaces.join')}
-                    onPress={() => void toggle(space)}
+                    onPress={() => { toggle(space); }}
                     disabled={busyId !== null}
                     testID={`community-space-toggle-${space.id}`}
                   />
@@ -192,7 +180,7 @@ export function CommunitySpacesScreen({
         contentContainerStyle={{padding: spacing.lg, gap: spacing.lg}}
         testID="screen-community-spaces">
         <CommunityHeader variant="page" active="spaces" onNavigate={onNavigate} />
-        <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm}}>
+        <View style={[styles.view4, {gap: spacing.sm}]}>
           <CommunitySearch
             value={query}
             onChangeText={setQuery}
@@ -217,3 +205,17 @@ export function CommunitySpacesScreen({
     </CommunityGate>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {alignItems: 'center'},
+  imageBackground1: {
+    minHeight: 190,
+    justifyContent: 'flex-end',
+    overflow: 'hidden',
+    borderWidth: 1,
+  },
+  text1: {opacity: 0.85},
+  view2: {alignSelf: 'flex-start', borderWidth: 1},
+  view3: {flexDirection: 'row'},
+  view4: {flexDirection: 'row', flexWrap: 'wrap'},
+});

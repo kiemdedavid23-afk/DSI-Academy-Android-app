@@ -1,7 +1,7 @@
 /** Carte sombre « Solde disponible » avec le bouton orange « Retirer ». */
 
 import React from 'react';
-import {View} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import {Text, useSellerColors, sellerMetrics} from '@shared/designsystem';
 import {SellerPillButton} from './SellerPillButton';
 
@@ -27,16 +27,14 @@ export function SellerBalanceCard({
   return (
     <View
       testID="seller-balance-card"
-      style={{
-        backgroundColor: sellerColors.balanceBg,
-        borderRadius: sellerMetrics.cardRadius,
-        gap: 12,
-        padding: sellerMetrics.cardPadding,
-      }}>
+      style={[
+        styles.view1,
+        {backgroundColor: sellerColors.balanceBg, borderRadius: sellerMetrics.cardRadius, padding: sellerMetrics.cardPadding},
+      ]}>
       <Text variant="bodySmall" style={{color: sellerColors.inkOnDarkMuted}}>
         {label}
       </Text>
-      <View style={{alignItems: 'baseline', flexDirection: 'row', gap: 6}}>
+      <View style={styles.view2}>
         <Text variant="display" style={{color: sellerColors.onDark}}>
           {amount}
         </Text>
@@ -58,3 +56,8 @@ export function SellerBalanceCard({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {gap: 12},
+  view2: {alignItems: 'baseline', flexDirection: 'row', gap: 6},
+});

@@ -7,7 +7,7 @@
  */
 
 import React, {useEffect, useRef, useState, useSyncExternalStore} from 'react';
-import {ActivityIndicator, ImageBackground, Pressable, ScrollView, View} from 'react-native';
+import {ActivityIndicator, ImageBackground, Pressable, ScrollView, View, StyleSheet} from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {
   Icon,
@@ -72,7 +72,7 @@ export function CommunityMemberScreen({
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    void memberDirectory.loadCard(ref);
+    memberDirectory.loadCard(ref);
   }, [ref]);
 
   useEffect(
@@ -143,7 +143,7 @@ export function CommunityMemberScreen({
   const renderBody = () => {
     if (!entry || entry.status === 'loading') {
       return (
-        <View style={{padding: spacing.xl, alignItems: 'center'}} testID="community-member-loading">
+        <View style={[styles.view1, {padding: spacing.xl}]} testID="community-member-loading">
           <ActivityIndicator color={colors.bluePrimary} />
         </View>
       );
@@ -166,7 +166,7 @@ export function CommunityMemberScreen({
             title={t('communityApp.errors.title')}
             message={t(entry.errorKey ?? 'communityApp.errors.generic')}
             actionLabel={t('common.retry')}
-            onAction={() => void memberDirectory.loadCard(ref)}
+            onAction={() => { memberDirectory.loadCard(ref); }}
             testID="community-member-error"
           />
         </View>
@@ -201,41 +201,41 @@ export function CommunityMemberScreen({
         id: 'unblock',
         icon: 'ShieldIcon',
         label: t('communityApp.member.unblock'),
-        onPress: () => void run(() => unblockMemberAction(member.userId)),
+        onPress: () => { run(() => unblockMemberAction(member.userId)); },
       });
     } else if (status === 'ACCEPTED') {
       tiles.push({
         id: 'write',
         icon: 'UserIcon',
         label: t('communityApp.member.tileMessage'),
-        onPress: () => void write(member.userId, member.displayName),
+        onPress: () => { write(member.userId, member.displayName); },
       });
     } else if (status === 'NONE') {
       tiles.push({
         id: 'add',
         icon: 'PlusIcon',
         label: t('communityApp.member.tileAdd'),
-        onPress: () => void run(() => requestContactAction(member.userId)),
+        onPress: () => { run(() => requestContactAction(member.userId)); },
       });
     } else if (status === 'PENDING_INCOMING' && relationId) {
       tiles.push({
         id: 'accept',
         icon: 'CheckIcon',
         label: t('communityApp.member.accept'),
-        onPress: () => void run(() => acceptRequestAction(relationId)),
+        onPress: () => { run(() => acceptRequestAction(relationId)); },
       });
       tiles.push({
         id: 'reject',
         icon: 'CloseIcon',
         label: t('communityApp.member.reject'),
-        onPress: () => void run(() => rejectRequestAction(relationId)),
+        onPress: () => { run(() => rejectRequestAction(relationId)); },
       });
     } else if (status === 'PENDING_OUTGOING' && relationId) {
       tiles.push({
         id: 'cancel',
         icon: 'CloseIcon',
         label: t('communityApp.member.cancelRequest'),
-        onPress: () => void run(() => cancelRequestAction(relationId)),
+        onPress: () => { run(() => cancelRequestAction(relationId)); },
       });
     }
     if (handle) {
@@ -268,7 +268,7 @@ export function CommunityMemberScreen({
               icon: 'ShieldIcon',
               onPress: () => {
                 setMenuOpen(false);
-                void run(() => unblockMemberAction(member.userId));
+                run(() => unblockMemberAction(member.userId));
               },
             }
           : {
@@ -298,20 +298,19 @@ export function CommunityMemberScreen({
 
     const heroInner = (
       <View
-        style={{
-          alignItems: onPhoto ? 'stretch' : 'center',
-          justifyContent: 'flex-end',
-          gap: spacing.md,
-          padding: spacing.lg,
-          minHeight: onPhoto ? 460 : undefined,
-        }}>
+        style={[
+          styles.view4,
+          onPhoto ? styles.view2 : styles.view1,
+          onPhoto ? styles.view3 : {minHeight: undefined},
+          {gap: spacing.md, padding: spacing.lg},
+        ]}>
         {menuItems.length > 0 ? (
           <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: onPhoto ? 'space-between' : 'flex-end',
-              ...(onPhoto ? {position: 'absolute', top: spacing.lg, left: spacing.lg, right: spacing.lg} : null),
-            }}>
+            style={[
+              styles.menuRow,
+              onPhoto ? styles.menuRowOnPhoto : styles.menuRowPlain,
+              onPhoto ? [styles.menuRowPinned, {top: spacing.lg, left: spacing.lg, right: spacing.lg}] : null,
+            ]}>
             {onPhoto ? (
               <Pressable
                 onPress={() => setExpanded(false)}
@@ -348,19 +347,19 @@ export function CommunityMemberScreen({
           </Pressable>
         ) : null}
 
-        <View style={{alignItems: onPhoto ? 'flex-start' : 'center', gap: 2}}>
-          <Text variant="greeting" color={onPhoto ? 'onDark' : 'primary'} style={{textAlign: onPhoto ? 'left' : 'center'}}>
+        <View style={[styles.view6, onPhoto ? styles.view5 : styles.view1]}>
+          <Text variant="greeting" color={onPhoto ? 'onDark' : 'primary'} style={onPhoto ? styles.text1 : styles.text2}>
             {member.displayName}
           </Text>
           {statusLabel ? (
-            <Text variant="bodySmall" color={onPhoto ? 'onDark' : 'secondary'} style={onPhoto ? {opacity: 0.85} : undefined}>
+            <Text variant="bodySmall" color={onPhoto ? 'onDark' : 'secondary'} style={onPhoto ? styles.text3 : undefined}>
               {statusLabel}
             </Text>
           ) : null}
         </View>
 
         {tiles.length > 0 ? (
-          <View style={{flexDirection: 'row', gap: spacing.sm}}>
+          <View style={[styles.view7, {gap: spacing.sm}]}>
             {tiles.map(tile => (
               <Pressable
                 key={tile.id}
@@ -369,21 +368,13 @@ export function CommunityMemberScreen({
                 accessibilityRole="button"
                 accessibilityLabel={tile.label}
                 testID={`community-member-tile-${tile.id}`}
-                style={{
-                  flex: 1,
-                  minHeight: 76,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: spacing.xs,
-                  paddingHorizontal: spacing.xs,
-                  borderRadius: 20,
-                  borderWidth: 1,
-                  borderColor: onPhoto ? colors.onPhotoBorder : colors.borderLight,
-                  backgroundColor: onPhoto ? colors.onPhotoScrim : colors.bgSurface,
-                  opacity: busy ? 0.6 : 1,
-                }}>
+                style={[
+                  styles.pressable3,
+                  busy ? styles.pressable1 : styles.pressable2,
+                  {gap: spacing.xs, paddingHorizontal: spacing.xs, borderColor: onPhoto ? colors.onPhotoBorder : colors.borderLight, backgroundColor: onPhoto ? colors.onPhotoScrim : colors.bgSurface},
+                ]}>
                 <Icon name={tile.icon} size={22} color={onPhoto ? colors.onPhotoIcon : colors.textPrimary} />
-                <Text variant="captionStrong" color={onPhoto ? 'onDark' : 'primary'} style={{textAlign: 'center'}}>
+                <Text variant="captionStrong" color={onPhoto ? 'onDark' : 'primary'} style={styles.text2}>
                   {tile.label}
                 </Text>
               </Pressable>
@@ -407,7 +398,7 @@ export function CommunityMemberScreen({
           heroInner
         )}
 
-        <View style={{padding: spacing.lg, paddingTop: 0, gap: spacing.md}}>
+        <View style={[styles.view8, {padding: spacing.lg, gap: spacing.md}]}>
           {confirm ? (
             <CommunityConfirm
               message={t(
@@ -419,11 +410,11 @@ export function CommunityMemberScreen({
               disabled={busy}
               onCancel={() => setConfirm(null)}
               onConfirm={() =>
-                void run(() =>
+                { run(() =>
                   confirm === 'block'
                     ? blockMemberAction(member.userId)
                     : removeContactAction(member.userId),
-                )
+                ); }
               }
               testID="community-member-confirm"
             />
@@ -449,13 +440,10 @@ export function CommunityMemberScreen({
           ) : null}
 
           <View
-            style={{
-              paddingHorizontal: spacing.lg,
-              borderRadius: radii.lg,
-              borderWidth: 1,
-              borderColor: colors.borderLight,
-              backgroundColor: colors.bgSurface,
-            }}>
+            style={[
+              styles.view9,
+              {paddingHorizontal: spacing.lg, borderRadius: radii.lg, borderColor: colors.borderLight, backgroundColor: colors.bgSurface},
+            ]}>
             {handle ? (
               <InfoRow
                 label={t('communityApp.member.pseudonymLabel')}
@@ -466,7 +454,7 @@ export function CommunityMemberScreen({
                     onPress={() => copy(handle)}
                     accessibilityRole="button"
                     accessibilityLabel={t('communityApp.member.copy')}
-                    style={{width: 44, height: 44, alignItems: 'center', justifyContent: 'center'}}>
+                    style={styles.pressable4}>
                     <Icon
                       name={copied ? 'CheckIcon' : 'CopyIcon'}
                       size={20}
@@ -482,7 +470,7 @@ export function CommunityMemberScreen({
           </View>
 
           {self ? (
-            <View style={{flexDirection: 'row'}}>
+            <View style={styles.view7}>
               <CommunityButton
                 label={t('communityApp.member.editProfile')}
                 onPress={onOpenProfile}
@@ -524,16 +512,12 @@ function InfoRow({
   const {colors, spacing} = useTheme();
   return (
     <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: spacing.md,
-        paddingVertical: spacing.md,
-        borderBottomWidth: last ? 0 : 1,
-        borderBottomColor: colors.borderLight,
-      }}>
-      <View style={{flex: 1}}>
+      style={[
+        styles.view12,
+        last ? styles.view10 : styles.view11,
+        {gap: spacing.md, paddingVertical: spacing.md, borderBottomColor: colors.borderLight},
+      ]}>
+      <View style={styles.view13}>
         <Text variant="body">{value}</Text>
         <Text variant="caption" color="muted">
           {label}
@@ -543,3 +527,37 @@ function InfoRow({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  menuRow: {flexDirection: 'row'},
+  menuRowOnPhoto: {justifyContent: 'space-between'},
+  menuRowPlain: {justifyContent: 'flex-end'},
+  menuRowPinned: {position: 'absolute'},
+  view1: {alignItems: 'center'},
+  view2: {alignItems: 'stretch'},
+  view3: {minHeight: 460},
+  view4: {justifyContent: 'flex-end'},
+  view5: {alignItems: 'flex-start'},
+  view6: {gap: 2},
+  text1: {textAlign: 'left'},
+  text2: {textAlign: 'center'},
+  text3: {opacity: 0.85},
+  view7: {flexDirection: 'row'},
+  pressable1: {opacity: 0.6},
+  pressable2: {opacity: 1},
+  pressable3: {
+    flex: 1,
+    minHeight: 76,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 20,
+    borderWidth: 1,
+  },
+  view8: {paddingTop: 0},
+  view9: {borderWidth: 1},
+  pressable4: {width: 44, height: 44, alignItems: 'center', justifyContent: 'center'},
+  view10: {borderBottomWidth: 0},
+  view11: {borderBottomWidth: 1},
+  view12: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
+  view13: {flex: 1},
+});

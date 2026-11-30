@@ -1,7 +1,7 @@
 /** Lecteur EPUB / MOBI / DOCX natif : texte et titres, taille réglable, progression et reprise. */
 
 import React, {useEffect, useRef, useSyncExternalStore} from 'react';
-import {FlatList, View} from 'react-native';
+import {FlatList, View, StyleSheet} from 'react-native';
 
 type ViewToken = {index?: number | null};
 import type {DocBlock, DocErrorKind} from '@core/media/docNative';
@@ -40,14 +40,14 @@ export function DocReaderScreen({id, title}: {id: number; title: string}) {
   const resumed = useRef(false);
 
   useEffect(() => {
-    void readerLookStore.load();
+    readerLookStore.load();
   }, []);
 
   useEffect(() => {
     resumed.current = false;
-    void docReaderStore.open(id, title);
+    docReaderStore.open(id, title);
     return () => {
-      void docReaderStore.close(id);
+      docReaderStore.close(id);
     };
   }, [id, title]);
 
@@ -73,7 +73,7 @@ export function DocReaderScreen({id, title}: {id: number; title: string}) {
       <ErrorState
         message={t(docErrorKey(st.errorKind))}
         retryLabel={st.retryable ? t('common.retry') : undefined}
-        onRetry={st.retryable ? () => void docReaderStore.open(id, title) : undefined}
+        onRetry={st.retryable ? () => { docReaderStore.open(id, title); } : undefined}
         testID="reader-error"
       />
     );
@@ -82,7 +82,7 @@ export function DocReaderScreen({id, title}: {id: number; title: string}) {
   const size = Math.round((BASE * look.fontPercent) / 100);
   const bodyVariant = look.family === 'serif' ? 'readingSerif' : 'readingSans';
   return (
-    <View style={{flex: 1, backgroundColor: palette.background}} testID="screen-doc-reader">
+    <View style={[styles.view1, {backgroundColor: palette.background}]} testID="screen-doc-reader">
       <ReadingSettings />
       <FlatList
         ref={listRef}
@@ -110,3 +110,7 @@ export function DocReaderScreen({id, title}: {id: number; title: string}) {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flex: 1},
+});

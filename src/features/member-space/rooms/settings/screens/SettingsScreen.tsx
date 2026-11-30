@@ -20,7 +20,7 @@ export function SettingsScreen() {
         text: t('settings.security.logoutBtn'),
         style: 'destructive',
         onPress: () => {
-          void logoutMember();
+          logoutMember();
         },
       },
     ]);

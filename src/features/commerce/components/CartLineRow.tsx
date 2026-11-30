@@ -1,7 +1,7 @@
 /** Ligne du panier en carte horizontale : vignette, titre, total, quantité, actions. */
 
 import React from 'react';
-import {View} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import {Button, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {formatDsiAmount} from '../logic/format';
@@ -44,15 +44,11 @@ export function CartLineRow({
   return (
     <View
       testID={`cart-line-${productId}`}
-      style={{
-        backgroundColor: colors.bgSurface,
-        borderColor: colors.borderLight,
-        borderRadius: radii.md,
-        borderWidth: 1,
-        gap: spacing.sm,
-        padding: spacing.md,
-      }}>
-      <View style={{flexDirection: 'row', gap: spacing.md}}>
+      style={[
+        styles.view1,
+        {backgroundColor: colors.bgSurface, borderColor: colors.borderLight, borderRadius: radii.md, gap: spacing.sm, padding: spacing.md},
+      ]}>
+      <View style={[styles.view2, {gap: spacing.md}]}>
         <View style={{width: THUMB}}>
           <ProductCover
             coverUrl={product?.coverUrl ?? null}
@@ -61,7 +57,7 @@ export function CartLineRow({
             initialVariant="title"
           />
         </View>
-        <View style={{flex: 1, gap: spacing.xs}}>
+        <View style={[styles.view3, {gap: spacing.xs}]}>
           <Text variant="cardTitle" numberOfLines={2}>
             {title}
           </Text>
@@ -75,7 +71,7 @@ export function CartLineRow({
           ) : null}
         </View>
       </View>
-      <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm}}>
+      <View style={[styles.view4, {gap: spacing.sm}]}>
         {product ? (
           <>
             <Button
@@ -113,3 +109,10 @@ export function CartLineRow({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {borderWidth: 1},
+  view2: {flexDirection: 'row'},
+  view3: {flex: 1},
+  view4: {flexDirection: 'row', flexWrap: 'wrap'},
+});

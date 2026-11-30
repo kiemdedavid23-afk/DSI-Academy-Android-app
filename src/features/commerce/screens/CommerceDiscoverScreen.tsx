@@ -6,7 +6,7 @@
  */
 
 import React, {useCallback, useEffect, useState, useSyncExternalStore} from 'react';
-import {FlatList, View} from 'react-native';
+import {FlatList, View, StyleSheet} from 'react-native';
 import {
   Button,
   EmptyState,
@@ -55,13 +55,13 @@ export function CommerceDiscoverScreen({
   );
 
   useEffect(() => {
-    void stores.catalogue.load();
-    void stores.categories.load();
+    stores.catalogue.load();
+    stores.categories.load();
   }, [stores]);
 
   // Recherche différée : un appel par pause de saisie, jamais à chaque lettre.
   useEffect(() => {
-    const id = setTimeout(() => void stores.catalogue.setQuery(text), SEARCH_DEBOUNCE_MS);
+    const id = setTimeout(() => { stores.catalogue.setQuery(text); }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(id);
   }, [stores, text]);
 
@@ -99,9 +99,9 @@ export function CommerceDiscoverScreen({
         />
       </View>
       {source === 'marketplace' && (onOpenTrending || onOpenSellers) ? (
-        <View style={{flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.xl}}>
+        <View style={[styles.view1, {gap: spacing.sm, paddingHorizontal: spacing.xl}]}>
           {onOpenTrending ? (
-            <View style={{flex: 1}}>
+            <View style={styles.view2}>
               <Button
                 variant="secondary"
                 label={t('mp.trending')}
@@ -112,7 +112,7 @@ export function CommerceDiscoverScreen({
             </View>
           ) : null}
           {onOpenSellers ? (
-            <View style={{flex: 1}}>
+            <View style={styles.view2}>
               <Button
                 variant="secondary"
                 label={t('mp.sellers')}
@@ -129,7 +129,7 @@ export function CommerceDiscoverScreen({
           source={source}
           categories={categories.items}
           selected={cat.category}
-          onSelect={slug => void stores.catalogue.setCategory(slug)}
+          onSelect={slug => { stores.catalogue.setCategory(slug); }}
         />
       ) : null}
       {filtering && cat.status === 'success' && cat.items.length > 0 ? (
@@ -151,7 +151,7 @@ export function CommerceDiscoverScreen({
       <ErrorState
         message={t(commerceErrorKey(cat.errorKind))}
         retryLabel={t('common.retry')}
-        onRetry={() => void stores.catalogue.load({force: true})}
+        onRetry={() => { stores.catalogue.load({force: true}); }}
         testID="commerce-error"
       />
     );
@@ -166,7 +166,7 @@ export function CommerceDiscoverScreen({
 
   return (
     <FlatList
-      style={{flex: 1, backgroundColor: colors.bgApp}}
+      style={[styles.flatList1, {backgroundColor: colors.bgApp}]}
       testID={`screen-${source}-discover`}
       data={cat.items}
       keyExtractor={p => p.id}
@@ -180,3 +180,9 @@ export function CommerceDiscoverScreen({
     />
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flexDirection: 'row'},
+  view2: {flex: 1},
+  flatList1: {flex: 1},
+});

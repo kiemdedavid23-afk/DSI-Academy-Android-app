@@ -7,7 +7,7 @@
  */
 
 import React, {useCallback, useEffect, useRef, useState, useSyncExternalStore} from 'react';
-import {Modal, ScrollView, View} from 'react-native';
+import {Modal, ScrollView, View, StyleSheet} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {
   Button,
@@ -88,7 +88,7 @@ export function PurchaseStatusPage({
     } else if (target === 'purchases') {
       goPurchases();
     } else {
-      void openAccess();
+      openAccess();
     }
   }, [target, onOpenLibrary, stores, goPurchases, openAccess]);
 
@@ -130,7 +130,7 @@ export function PurchaseStatusPage({
     }
     const id = setTimeout(() => {
       attempts.current += 1;
-      void stores.purchase.verify();
+      stores.purchase.verify();
     }, AUTO_VERIFY_DELAY_MS);
     return () => clearTimeout(id);
   }, [pending, p.verifying, p.order, stores]);
@@ -143,13 +143,13 @@ export function PurchaseStatusPage({
   const rows = paid && order ? receiptRows(order) : [];
 
   const header = (icon: React.ReactNode, title: string, text: string | null) => (
-    <View style={{alignItems: 'center', gap: spacing.md}}>
+    <View style={[styles.view1, {gap: spacing.md}]}>
       {icon}
-      <Text variant="title" style={{textAlign: 'center'}} accessibilityRole="header">
+      <Text variant="title" style={styles.text1} accessibilityRole="header">
         {title}
       </Text>
       {text ? (
-        <Text variant="body" color="secondary" style={{textAlign: 'center'}}>
+        <Text variant="body" color="secondary" style={styles.text1}>
           {text}
         </Text>
       ) : null}
@@ -165,7 +165,7 @@ export function PurchaseStatusPage({
           t('mp.checkout.paying'),
           null,
         )}
-        <Text variant="caption" color="secondary" style={{textAlign: 'center'}} testID="purchase-processing">
+        <Text variant="caption" color="secondary" style={styles.text1} testID="purchase-processing">
           {t('commerce.purchase.doNotClose')}
         </Text>
       </>
@@ -178,23 +178,23 @@ export function PurchaseStatusPage({
           t('mp.checkout.result.processingTitle'),
           t('mp.orders.noteProcessing'),
         )}
-        <Text variant="body" style={{textAlign: 'center'}} testID="purchase-pending">
+        <Text variant="body" style={styles.text1} testID="purchase-pending">
           {order?.note ?? t('mp.checkout.result.processingText')}
         </Text>
         {p.verifyFailed ? (
-          <Text variant="caption" color="secondary" style={{textAlign: 'center'}}>
+          <Text variant="caption" color="secondary" style={styles.text1}>
             {t('app.catalogue.errorNetwork')}
           </Text>
         ) : null}
         {!exhausted ? (
-          <Text variant="caption" color="secondary" style={{textAlign: 'center'}}>
+          <Text variant="caption" color="secondary" style={styles.text1}>
             {t('commerce.purchase.autoChecking')}
           </Text>
         ) : null}
         <Button
           label={t(p.verifying ? 'mp.orders.checking' : 'mp.orders.check')}
           loading={p.verifying}
-          onPress={() => void stores.purchase.verify()}
+          onPress={() => { stores.purchase.verify(); }}
           testID="purchase-verify"
         />
         <Button variant="ghost" label={t('mp.checkout.result.myPurchases')} onPress={goPurchases} />
@@ -205,44 +205,31 @@ export function PurchaseStatusPage({
       <>
         {header(
           <View
-            style={{
-              alignItems: 'center',
-              backgroundColor: colors.goldLight,
-              borderColor: colors.goldBorder,
-              borderRadius: 40,
-              borderWidth: 1,
-              height: 80,
-              justifyContent: 'center',
-              width: 80,
-            }}>
+            style={[styles.view2, {backgroundColor: colors.goldLight, borderColor: colors.goldBorder}]}>
             <Icon name="CheckIcon" size={40} color={colors.goldPrestige} />
           </View>,
           t('mp.checkout.result.paidTitle'),
           t(target === 'access' ? 'mp.checkout.result.paidText' : 'commerce.cart.paid'),
         )}
-        <Text variant="caption" color="secondary" style={{textAlign: 'center'}} testID="purchase-paid">
+        <Text variant="caption" color="secondary" style={styles.text1} testID="purchase-paid">
           {p.cart ? t('commerce.cart.title') : p.product.title}
         </Text>
         <View
           testID="purchase-receipt"
-          style={{
-            backgroundColor: colors.bgSurface,
-            borderColor: colors.borderLight,
-            borderRadius: radii.md,
-            borderWidth: 1,
-            gap: spacing.sm,
-            padding: spacing.lg,
-          }}>
+          style={[
+            styles.view3,
+            {backgroundColor: colors.bgSurface, borderColor: colors.borderLight, borderRadius: radii.md, gap: spacing.sm, padding: spacing.lg},
+          ]}>
           {rows.map(row => (
             <View
               key={row.id}
-              style={{flexDirection: 'row', gap: spacing.md, justifyContent: 'space-between'}}>
+              style={[styles.view4, {gap: spacing.md}]}>
               <Text variant="bodySmall" color="secondary">
                 {t(`commerce.purchase.receipt.${row.id}`)}
               </Text>
               <Text
                 variant={row.id === 'total' ? 'bodyStrong' : 'bodySmall'}
-                style={{flexShrink: 1, textAlign: 'right'}}
+                style={styles.text2}
               >
                 {row.kind === 'dsi'
                   ? `${row.negative ? '− ' : ''}${t('commerce.priceDsi', {
@@ -254,12 +241,12 @@ export function PurchaseStatusPage({
           ))}
         </View>
         {accessMsg ? (
-          <Text variant="caption" color="secondary" style={{textAlign: 'center'}} testID="purchase-access-error">
+          <Text variant="caption" color="secondary" style={styles.text1} testID="purchase-access-error">
             {t(accessMsg)}
           </Text>
         ) : null}
         {left !== null ? (
-          <Text variant="body" color="secondary" style={{textAlign: 'center'}} testID="purchase-countdown">
+          <Text variant="body" color="secondary" style={styles.text1} testID="purchase-countdown">
             {t(`commerce.purchase.redirect.${target}`, {count: left})}
           </Text>
         ) : null}
@@ -300,18 +287,33 @@ export function PurchaseStatusPage({
 
   return (
     <Modal animationType="fade" visible onRequestClose={paid || pending ? stores.purchase.dismiss : undefined}>
-      <View style={{backgroundColor: colors.bgApp, flex: 1, paddingTop: insets.top}} testID="purchase-status-page">
+      <View style={[styles.view5, {backgroundColor: colors.bgApp, paddingTop: insets.top}]} testID="purchase-status-page">
         <ScrollView
-          contentContainerStyle={{
-            flexGrow: 1,
-            gap: spacing.lg,
-            justifyContent: 'center',
-            padding: spacing.xl,
-            paddingBottom: spacing.xxl + insets.bottom,
-          }}>
+          contentContainerStyle={[
+            styles.scrollView1,
+            {gap: spacing.lg, padding: spacing.xl, paddingBottom: spacing.xxl + insets.bottom},
+          ]}>
           {content}
         </ScrollView>
       </View>
     </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {alignItems: 'center'},
+  text1: {textAlign: 'center'},
+  view2: {
+    alignItems: 'center',
+    borderRadius: 40,
+    borderWidth: 1,
+    height: 80,
+    justifyContent: 'center',
+    width: 80,
+  },
+  view3: {borderWidth: 1},
+  view4: {flexDirection: 'row', justifyContent: 'space-between'},
+  text2: {flexShrink: 1, textAlign: 'right'},
+  view5: {flex: 1},
+  scrollView1: {flexGrow: 1, justifyContent: 'center'},
+});

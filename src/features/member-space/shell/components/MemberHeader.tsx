@@ -80,37 +80,18 @@ export function MemberHeader({
           <View style={styles.brand}>
             <Image
               source={APP_ICON}
-              style={[
-                styles.brandIcon,
-                {
-                  borderRadius: 10,
-                  borderWidth: 1,
-                  borderColor: colors.goldBorder,
-                },
-              ]}
+              style={[styles.brandIcon, styles.image1, {borderColor: colors.goldBorder}]}
               accessibilityElementsHidden
               importantForAccessibility="no"
             />
             <View style={styles.brandText}>
               <Text
-                style={[
-                  styles.title,
-                  {
-                    color: isDark ? colors.titleOnDark : colors.royalStart,
-                    fontFamily: 'Fraunces-Bold',
-                  },
-                ]}
+                style={[styles.title, styles.text1, {color: isDark ? colors.titleOnDark : colors.royalStart}]}
                 numberOfLines={1}>
                 DSI Academy
               </Text>
               <Text
-                style={[
-                  styles.tag,
-                  {
-                    color: colors.goldText,
-                    fontFamily: 'Fraunces-MediumItalic',
-                  },
-                ]}
+                style={[styles.tag, styles.text2, {color: colors.goldText}]}
                 numberOfLines={1}>
                 {t(welcomeKey)}
               </Text>
@@ -122,13 +103,13 @@ export function MemberHeader({
           {bellFirst ? (
             <>
               <MemberBell onPress={onOpenNotifications} />
-              <View style={{width: 6}} />
+              <View style={styles.view1} />
               <MemberClock />
             </>
           ) : (
             <>
               <MemberClock />
-              <View style={{width: 6}} />
+              <View style={styles.view1} />
               <MemberBell onPress={onOpenNotifications} />
             </>
           )}
@@ -206,4 +187,8 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     gap: 6,
   },
+  image1: {borderRadius: 10, borderWidth: 1},
+  text1: {fontFamily: 'Fraunces-Bold'},
+  text2: {fontFamily: 'Fraunces-MediumItalic'},
+  view1: {width: 6},
 });

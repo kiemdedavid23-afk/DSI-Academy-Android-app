@@ -6,7 +6,7 @@
  */
 
 import React, {useEffect, useState, useSyncExternalStore} from 'react';
-import {Image, ScrollView, View} from 'react-native';
+import {Image, ScrollView, View, StyleSheet} from 'react-native';
 import {ErrorState, LoadingState, Text, TextField, useSellerColors, sellerMetrics} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {SellerPillButton} from '../components/SellerPillButton';
@@ -43,7 +43,7 @@ export function SellerProfileScreen({header, initial, onBack}: SellerProfileScre
 
   useEffect(() => {
     sellerProfile.clearErrors();
-    void sellerProfile.load();
+    sellerProfile.load();
   }, []);
 
   // Le brouillon part du profil reçu, une seule fois (puis il reste à l'utilisateur).
@@ -97,7 +97,7 @@ export function SellerProfileScreen({header, initial, onBack}: SellerProfileScre
       <ErrorState
         message={t(overviewErrorKey(s.error))}
         retryLabel={t('common.retry')}
-        onRetry={() => void sellerProfile.load()}
+        onRetry={() => { sellerProfile.load(); }}
         testID="seller-profile-error"
       />
     );
@@ -105,36 +105,29 @@ export function SellerProfileScreen({header, initial, onBack}: SellerProfileScre
     body = <LoadingState accessibilityLabel={t('content.loading')} testID="seller-profile-loading" />;
   } else {
     body = (
-      <View style={{gap: 16, paddingHorizontal: sellerMetrics.margin}}>
-        <View style={{alignItems: 'center', flexDirection: 'row', gap: 16}}>
+      <View style={[styles.view1, {paddingHorizontal: sellerMetrics.margin}]}>
+        <View style={styles.view2}>
           {profile.logoUrl ? (
             <Image
               source={{uri: profile.logoUrl}}
               accessibilityIgnoresInvertColors
-              style={{backgroundColor: sellerColors.surfaceMuted, borderRadius: 9999, height: 72, width: 72}}
+              style={[styles.image1, {backgroundColor: sellerColors.surfaceMuted}]}
               testID="seller-profile-logo"
             />
           ) : (
             <View
-              style={{
-                alignItems: 'center',
-                backgroundColor: sellerColors.surfaceMuted,
-                borderRadius: 9999,
-                height: 72,
-                justifyContent: 'center',
-                width: 72,
-              }}>
+              style={[styles.view3, {backgroundColor: sellerColors.surfaceMuted}]}>
               <Text variant="title" style={{color: sellerColors.accent}}>
                 {initial}
               </Text>
             </View>
           )}
-          <View style={{flex: 1, gap: 4}}>
+          <View style={styles.view4}>
             <SellerPillButton
               label={t(profile.logoUrl ? `${P}.changeLogo` : `${P}.addLogo`)}
               loading={s.uploadingLogo}
               disabled={!editable}
-              onPress={() => void sellerProfile.changeLogo()}
+              onPress={() => { sellerProfile.changeLogo(); }}
               testID="seller-profile-logo-button"
             />
           </View>
@@ -188,7 +181,7 @@ export function SellerProfileScreen({header, initial, onBack}: SellerProfileScre
           error={fieldError('bio')}
           testID="seller-profile-bio"
         />
-        <Text variant="caption" style={{color: sellerColors.inkMuted, textAlign: 'right'}}>
+        <Text variant="caption" style={[styles.text1, {color: sellerColors.inkMuted}]}>
           {draft.bio.length} / {profile.limits.bioMax}
         </Text>
 
@@ -207,7 +200,7 @@ export function SellerProfileScreen({header, initial, onBack}: SellerProfileScre
           tone="orange"
           loading={s.saving}
           disabled={!editable || !hasProfileChanges(profile, draft)}
-          onPress={() => void save()}
+          onPress={() => { save(); }}
           testID="seller-profile-save"
         />
       </View>
@@ -216,8 +209,8 @@ export function SellerProfileScreen({header, initial, onBack}: SellerProfileScre
 
   return (
     <ScrollView
-      style={{flex: 1, backgroundColor: sellerColors.bg}}
-      contentContainerStyle={{paddingBottom: 32}}
+      style={[styles.scrollView1, {backgroundColor: sellerColors.bg}]}
+      contentContainerStyle={styles.scrollView2}
       keyboardShouldPersistTaps="handled"
       testID="seller-profile">
       {header}
@@ -231,3 +224,20 @@ export function SellerProfileScreen({header, initial, onBack}: SellerProfileScre
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {gap: 16},
+  view2: {alignItems: 'center', flexDirection: 'row', gap: 16},
+  image1: {borderRadius: 9999, height: 72, width: 72},
+  view3: {
+    alignItems: 'center',
+    borderRadius: 9999,
+    height: 72,
+    justifyContent: 'center',
+    width: 72,
+  },
+  view4: {flex: 1, gap: 4},
+  text1: {textAlign: 'right'},
+  scrollView1: {flex: 1},
+  scrollView2: {paddingBottom: 32},
+});

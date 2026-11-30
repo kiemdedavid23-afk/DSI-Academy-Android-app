@@ -71,7 +71,7 @@ function SeekBar({fraction, onSeek}: {fraction: number; onSeek: (f: number) => v
       style={styles.seek}
       testID="player-progress">
       <View style={[styles.track, {backgroundColor: withAlpha(WHITE, 0.3)}]}>
-        <View style={{width: pct, height: '100%', backgroundColor: WHITE, borderRadius: 2}} />
+        <View style={[styles.view1, {width: pct, backgroundColor: WHITE}]} />
       </View>
       <View style={[styles.thumb, {left: pct, backgroundColor: WHITE}]} />
     </Pressable>
@@ -130,9 +130,9 @@ export function VideoStage({title, fullscreen, playing, positionMs, durationMs, 
   const unlockLabel = t('app.player.unlock', {defaultValue: 'Taper pour déverrouiller'});
 
   return (
-    <View style={{flex: 1, backgroundColor: BLACK}} testID="screen-video">
-      <View style={fullscreen ? {flex: 1} : {flex: 1, justifyContent: 'center'}}>
-        <View style={fullscreen ? {flex: 1} : {width: '100%', aspectRatio: 16 / 9}}>
+    <View style={[styles.view2, {backgroundColor: BLACK}]} testID="screen-video">
+      <View style={fullscreen ? styles.view2 : styles.view3}>
+        <View style={fullscreen ? styles.view2 : [styles.view4, {aspectRatio: 16 / 9}]}>
           {video}
           {gestures({enabled: !locked, onSingleTap})}
         </View>
@@ -177,7 +177,7 @@ export function VideoStage({title, fullscreen, playing, positionMs, durationMs, 
               accessibilityRole="button"
               accessibilityState={{disabled: true}}
               accessibilityLabel={t('app.reader.download', {defaultValue: 'Télécharger'}) + ' (verrouillé)'}
-              style={{opacity: 0.5}}
+              style={styles.view5}
               testID="player-download-locked">
               <Svg width={26} height={26} viewBox="0 0 24 24" fill="none">
                 <Path d="M12 3v11M7 10l5 5 5-5M5 20h14" stroke={WHITE} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
@@ -245,7 +245,7 @@ export function VideoStage({title, fullscreen, playing, positionMs, durationMs, 
                   )}
                 </Svg>
               </Pressable>
-              <View style={{flexDirection: 'row', alignItems: 'center', gap: 28}}>
+              <View style={styles.view6}>
                 <Pressable
                   onPress={() => setSheet(true)}
                   accessibilityRole="button"
@@ -280,7 +280,7 @@ export function VideoStage({title, fullscreen, playing, positionMs, durationMs, 
           <View style={[styles.sheet, {paddingBottom: insets.bottom + 12, backgroundColor: withAlpha(colors.bgDarkPremium, 0.97)}]} testID="player-speed-sheet">
             <View style={[styles.handle, {backgroundColor: withAlpha(WHITE, 0.3)}]} />
             <Text style={[styles.sheetTitle, {color: withAlpha(WHITE, 0.55)}]}>{t('app.player.speedLabel', {defaultValue: 'Vitesse'})}</Text>
-            <View style={{height: 1, backgroundColor: withAlpha(WHITE, 0.15), marginHorizontal: 32}} />
+            <View style={[styles.view7, {backgroundColor: withAlpha(WHITE, 0.15)}]} />
             {SPEED_OPTIONS.map(s => {
               const on = s === speed;
               return (
@@ -333,4 +333,11 @@ const styles = StyleSheet.create({
   sheetTitle: {fontSize: 26, fontWeight: '500', paddingBottom: 14, paddingHorizontal: 32},
   opt: {alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 64, paddingHorizontal: 32},
   optText: {fontSize: 22},
+  view1: {height: '100%', borderRadius: 2},
+  view2: {flex: 1},
+  view3: {flex: 1, justifyContent: 'center'},
+  view4: {width: '100%'},
+  view5: {opacity: 0.5},
+  view6: {flexDirection: 'row', alignItems: 'center', gap: 28},
+  view7: {height: 1, marginHorizontal: 32},
 });

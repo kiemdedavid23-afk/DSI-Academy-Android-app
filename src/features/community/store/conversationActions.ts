@@ -17,7 +17,7 @@ export async function startDirectChat(userId: string): Promise<OpenChatResult> {
   if (res.kind !== 'success') {
     return {ok: false, errorKey: failureKey(res)};
   }
-  void conversationsStore.load({force: true});
+  conversationsStore.load({force: true});
   return {ok: true, id: res.id};
 }
 
@@ -31,6 +31,6 @@ export async function createGroupChat(
   if (res.kind !== 'success') {
     return {ok: false, errorKey: failureKey(res)};
   }
-  void conversationsStore.load({force: true});
+  conversationsStore.load({force: true});
   return {ok: true, id: res.id};
 }

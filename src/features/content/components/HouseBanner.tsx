@@ -8,7 +8,7 @@
  *  · sous la carte : pastilles de sections, collées au bord gauche.
  */
 import React, {useCallback, useRef} from 'react';
-import {Pressable, ScrollView, View} from 'react-native';
+import {Pressable, ScrollView, View, StyleSheet} from 'react-native';
 import {Icon, Text, useTheme, withAlpha} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {HOUSE_ORDER, HOUSE_VISUALS, type HouseId} from '@shared/houses/houseVisuals';
@@ -46,7 +46,7 @@ export function HouseBanner({houseId, section, onSwitchHouse, onSection}: HouseB
   }, [houseId]);
 
   return (
-    <View style={{gap: 16.5}}>
+    <View style={styles.view1}>
       <View style={{paddingHorizontal: PAD}}>
         <CoverFans houseId={houseId} />
         <ScrollView
@@ -54,15 +54,10 @@ export function HouseBanner({houseId, section, onSwitchHouse, onSection}: HouseB
           horizontal
           showsHorizontalScrollIndicator={false}
           onContentSizeChange={reveal}
-          style={{
-            alignSelf: 'stretch',
-            backgroundColor: colors.houseBannerBg,
-            borderColor: colors.goldBorder,
-            borderRadius: radii.pill,
-            borderWidth: 1,
-            flexGrow: 0,
-            marginTop: 16,
-          }}
+          style={[
+            styles.scrollView1,
+            {backgroundColor: colors.houseBannerBg, borderColor: colors.goldBorder, borderRadius: radii.pill},
+          ]}
           contentContainerStyle={{gap: spacing.xs, padding: spacing.xs}}
           accessibilityLabel={t('content.nav.switcherLabel')}>
           {HOUSE_ORDER.map(id => {
@@ -78,45 +73,34 @@ export function HouseBanner({houseId, section, onSwitchHouse, onSection}: HouseB
                 accessibilityRole="button"
                 accessibilityState={{selected: active}}
                 testID={`house-switch-${id}`}
-                style={{
-                  alignItems: 'center',
-                  backgroundColor: active ? withAlpha(colors.goldPrestige, 0.25) : 'transparent',
-                  borderColor: active ? withAlpha(colors.goldPrestige, 0.5) : 'transparent',
-                  borderRadius: radii.pill,
-                  borderWidth: 1,
-                  flexDirection: 'row',
-                  gap: spacing.sm,
-                  opacity: active ? 1 : 0.8,
-                  paddingHorizontal: 14,
-                  paddingVertical: 6,
-                }}>
+                style={[
+                  styles.pressable5,
+                  active ? {backgroundColor: withAlpha(colors.goldPrestige, 0.25)} : styles.pressable1,
+                  active ? {borderColor: withAlpha(colors.goldPrestige, 0.5)} : styles.pressable2,
+                  active ? styles.pressable3 : styles.pressable4,
+                  {borderRadius: radii.pill, gap: spacing.sm},
+                ]}>
                 <Icon name={v.icon} size={18} color={colors.textOnDark} />
-                <Text variant="bodySmallStrong" color="onDark" style={{fontSize: 13}}>
+                <Text variant="bodySmallStrong" color="onDark" style={styles.text1}>
                   {t(v.nameKey)}
                 </Text>
               </Pressable>
             );
           })}
         </ScrollView>
-        <View style={{alignItems: 'flex-end', flexDirection: 'row', gap: 14, marginTop: 30.5}}>
+        <View style={styles.view2}>
           <View
-            style={{
-              alignItems: 'center',
-              backgroundColor: colors.bgSurface,
-              borderColor: colors.goldBorder,
-              borderRadius: radii.md,
-              borderWidth: 1,
-              height: ICON_BOX,
-              justifyContent: 'center',
-              width: ICON_BOX,
-            }}>
+            style={[
+              styles.view3,
+              {backgroundColor: colors.bgSurface, borderColor: colors.goldBorder, borderRadius: radii.md, height: ICON_BOX, width: ICON_BOX},
+            ]}>
             <Icon name={visual.icon} size={26} color={colors.textPrimary} />
           </View>
-          <View style={{flex: 1}}>
+          <View style={styles.view4}>
             <Text
               variant="overline"
               color="gold"
-              style={{fontSize: 11, letterSpacing: 0.95, textTransform: 'uppercase'}}>
+              style={styles.text2}>
               {t('houses.eyebrow')}
             </Text>
             <Text variant="title" color="primary" accessibilityRole="header">
@@ -142,16 +126,11 @@ export function HouseBanner({houseId, section, onSwitchHouse, onSection}: HouseB
               accessibilityRole="button"
               accessibilityState={{selected: active}}
               testID={`house-section-${id}`}
-              style={{
-                alignItems: 'center',
-                backgroundColor: active ? colors.pillActiveBg : colors.bgSurface,
-                borderColor: active ? colors.goldBorder : 'transparent',
-                borderRadius: radii.pill,
-                borderWidth: 1,
-                height: 42,
-                justifyContent: 'center',
-                paddingHorizontal: 18,
-              }}>
+              style={[
+                styles.pressable6,
+                active ? {borderColor: colors.goldBorder} : styles.pressable2,
+                {backgroundColor: active ? colors.pillActiveBg : colors.bgSurface, borderRadius: radii.pill},
+              ]}>
               <Text variant="bodySmall" color={active ? 'primary' : 'secondary'}>
                 {t(`content.nav.${id}`)}
               </Text>
@@ -162,3 +141,31 @@ export function HouseBanner({houseId, section, onSwitchHouse, onSection}: HouseB
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {gap: 16.5},
+  scrollView1: {alignSelf: 'stretch', borderWidth: 1, flexGrow: 0, marginTop: 16},
+  pressable1: {backgroundColor: 'transparent'},
+  pressable2: {borderColor: 'transparent'},
+  pressable3: {opacity: 1},
+  pressable4: {opacity: 0.8},
+  pressable5: {
+    alignItems: 'center',
+    borderWidth: 1,
+    flexDirection: 'row',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  text1: {fontSize: 13},
+  view2: {alignItems: 'flex-end', flexDirection: 'row', gap: 14, marginTop: 30.5},
+  view3: {alignItems: 'center', borderWidth: 1, justifyContent: 'center'},
+  view4: {flex: 1},
+  text2: {fontSize: 11, letterSpacing: 0.95, textTransform: 'uppercase'},
+  pressable6: {
+    alignItems: 'center',
+    borderWidth: 1,
+    height: 42,
+    justifyContent: 'center',
+    paddingHorizontal: 18,
+  },
+});

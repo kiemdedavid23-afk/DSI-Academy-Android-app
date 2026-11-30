@@ -1,7 +1,7 @@
 /** Formation : programme (sections et modules), progression, « Continuer ». */
 
 import React, {useEffect, useMemo, useSyncExternalStore} from 'react';
-import {FlatList, Pressable, View} from 'react-native';
+import {FlatList, Pressable, View, StyleSheet} from 'react-native';
 import {Button, EmptyState, ErrorState, LoadingState, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {contentErrorKey} from '../logic/errorKey';
@@ -28,7 +28,7 @@ export function FormationScreen({id, title, house, onOpenModule}: FormationScree
   const st = useSyncExternalStore(formationStore.subscribe, formationStore.getState);
 
   useEffect(() => {
-    void formationStore.load(id, title, house);
+    formationStore.load(id, title, house);
   }, [id, title, house]);
 
   const sum = useMemo(() => summarize(st.items, st.progress), [st.items, st.progress]);
@@ -41,7 +41,7 @@ export function FormationScreen({id, title, house, onOpenModule}: FormationScree
       <ErrorState
         message={t(contentErrorKey(st.errorKind))}
         retryLabel={t('common.retry')}
-        onRetry={() => void formationStore.load(id, title, house)}
+        onRetry={() => { formationStore.load(id, title, house); }}
         testID="formation-error"
       />
     );
@@ -68,15 +68,10 @@ export function FormationScreen({id, title, house, onOpenModule}: FormationScree
       <Pressable
         onPress={() => onOpenModule(item)}
         accessibilityRole="button"
-        style={{
-          marginLeft: indent,
-          padding: spacing.md,
-          borderRadius: radii.md,
-          borderWidth: 1,
-          borderColor: colors.borderLight,
-          backgroundColor: colors.bgSurface,
-          gap: spacing.xs,
-        }}
+        style={[
+          styles.pressable1,
+          {marginLeft: indent, padding: spacing.md, borderRadius: radii.md, borderColor: colors.borderLight, backgroundColor: colors.bgSurface, gap: spacing.xs},
+        ]}
         testID={`module-${item.contentId}`}>
         <Text variant="bodySmallStrong">{item.title}</Text>
         <Text variant="bodySmall" color="muted">
@@ -89,7 +84,7 @@ export function FormationScreen({id, title, house, onOpenModule}: FormationScree
   };
 
   return (
-    <View style={{flex: 1, backgroundColor: colors.bgApp}} testID="screen-formation">
+    <View style={[styles.view1, {backgroundColor: colors.bgApp}]} testID="screen-formation">
       <View style={{padding: spacing.xl, gap: spacing.sm}}>
         <Text variant="heading" accessibilityRole="header">{st.title}</Text>
         <Text variant="bodySmall" color="muted">
@@ -115,3 +110,8 @@ export function FormationScreen({id, title, house, onOpenModule}: FormationScree
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {borderWidth: 1},
+  view1: {flex: 1},
+});

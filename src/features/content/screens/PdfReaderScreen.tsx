@@ -6,7 +6,7 @@
  */
 
 import React, {useCallback, useEffect, useRef, useState, useSyncExternalStore} from 'react';
-import {FlatList, Image, PixelRatio, Pressable, ScrollView, View, useWindowDimensions} from 'react-native';
+import {FlatList, Image, PixelRatio, Pressable, ScrollView, View, useWindowDimensions, StyleSheet} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {renderPdfPage} from '@core/media/pdfNative';
 import {loadTrace} from '@core/media/loadTrace';
@@ -72,7 +72,7 @@ function PdfPage({handle, index, width, height}: {handle: string; index: number;
   }, [handle, index, width]);
   return (
     <View
-      style={{width, height, backgroundColor: colors.bgApp, alignItems: 'center', justifyContent: 'center'}}
+      style={[styles.view1, {width, height, backgroundColor: colors.bgApp}]}
       testID={`pdf-page-${index}`}>
       {uri ? (
         <Image source={{uri}} style={{width, height}} resizeMode="contain" fadeDuration={0} />
@@ -100,15 +100,15 @@ export function PdfReaderScreen({id, title}: PdfReaderScreenProps) {
   const pageHeight = Math.round(pageWidth * FIRST_PAGE_RATIO);
 
   useEffect(() => {
-    void pdfReaderStore.open(id, title);
+    pdfReaderStore.open(id, title);
     return () => {
-      void pdfReaderStore.close(id);
+      pdfReaderStore.close(id);
     };
   }, [id, title]);
 
   useEffect(() => {
     let alive = true;
-    void bookmarksStore.list(id).then(list => {
+    bookmarksStore.list(id).then(list => {
       if (alive) {
         setBookmarks(list);
       }
@@ -153,7 +153,7 @@ export function PdfReaderScreen({id, title}: PdfReaderScreenProps) {
       <ErrorState
         message={t(pdfErrorKey(st.errorKind))}
         retryLabel={st.retryable ? t('common.retry') : undefined}
-        onRetry={st.retryable ? () => void pdfReaderStore.open(id, title) : undefined}
+        onRetry={st.retryable ? () => { pdfReaderStore.open(id, title); } : undefined}
         testID="reader-error"
       />
     );
@@ -176,16 +176,12 @@ export function PdfReaderScreen({id, title}: PdfReaderScreenProps) {
       accessibilityRole="button"
       accessibilityState={{selected: !!active}}
       testID={testID}
-      style={{
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: 44,
-        borderRadius: radii.md,
-        paddingHorizontal: spacing.sm,
-        backgroundColor: active ? withAlpha(colors.goldPrestige, 0.18) : 'transparent',
-      }}>
-      <Text variant="bodySmallStrong" color={active ? 'primary' : 'secondary'} numberOfLines={2} style={{fontSize: 13, textAlign: 'center'}}>
+      style={[
+        styles.pressable2,
+        active ? {backgroundColor: withAlpha(colors.goldPrestige, 0.18)} : styles.pressable1,
+        {borderRadius: radii.md, paddingHorizontal: spacing.sm},
+      ]}>
+      <Text variant="bodySmallStrong" color={active ? 'primary' : 'secondary'} numberOfLines={2} style={styles.text1}>
         {label}
       </Text>
     </Pressable>
@@ -197,16 +193,16 @@ export function PdfReaderScreen({id, title}: PdfReaderScreenProps) {
     borderWidth: 1,
     padding: spacing.md,
   };
-  const sep = <View style={{width: 1, alignSelf: 'stretch', backgroundColor: colors.borderLight, marginVertical: 6}} />;
+  const sep = <View style={[styles.view2, {backgroundColor: colors.borderLight}]} />;
 
   return (
-    <View style={{flex: 1, backgroundColor: colors.bgApp}} testID="screen-pdf-reader">
+    <View style={[styles.view3, {backgroundColor: colors.bgApp}]} testID="screen-pdf-reader">
       <ScrollView
         horizontal
         bounces={false}
         showsHorizontalScrollIndicator={zoom > ZOOM_MIN}
         contentContainerStyle={{width: pageWidth}}
-        style={{flex: 1}}>
+        style={styles.scrollView1}>
         <FlatList
           ref={listRef}
           data={Array.from({length: st.pageCount}, (_, i) => i)}
@@ -230,8 +226,8 @@ export function PdfReaderScreen({id, title}: PdfReaderScreenProps) {
 
       <View style={{gap: spacing.sm, paddingHorizontal: spacing.lg, paddingBottom: spacing.md + insets.bottom, paddingTop: spacing.sm}}>
         {panel === 'goto' ? (
-          <View style={[panelStyle, {flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md}]}>
-            <View style={{flex: 1}}>
+          <View style={[panelStyle, styles.view4, {gap: spacing.md}]}>
+            <View style={styles.view3}>
               <TextField
                 label={t('app.reader.pageNumber')}
                 value={gotoText}
@@ -252,7 +248,7 @@ export function PdfReaderScreen({id, title}: PdfReaderScreenProps) {
               </Text>
             ) : (
               bookmarks.map(p => (
-                <View key={p} style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md}}>
+                <View key={p} style={[styles.view5, {gap: spacing.md}]}>
                   <Button
                     label={t('app.reader.bookmarkPage', {page: p})}
                     variant="secondary"
@@ -265,7 +261,7 @@ export function PdfReaderScreen({id, title}: PdfReaderScreenProps) {
                   <Button
                     label={t('app.reader.bookmarkRemove')}
                     variant="ghost"
-                    onPress={() => void bookmarksStore.toggle(id, p).then(setBookmarks)}
+                    onPress={() => { bookmarksStore.toggle(id, p).then(setBookmarks); }}
                     testID={`pdf-bookmark-remove-${p}`}
                   />
                 </View>
@@ -275,17 +271,13 @@ export function PdfReaderScreen({id, title}: PdfReaderScreenProps) {
         ) : null}
 
         <View
-          style={{
-            backgroundColor: colors.bgSurface,
-            borderColor: colors.goldBorder,
-            borderRadius: radii.lg,
-            borderWidth: 1,
-            gap: spacing.xs,
-            padding: spacing.sm,
-          }}
+          style={[
+            styles.view6,
+            {backgroundColor: colors.bgSurface, borderColor: colors.goldBorder, borderRadius: radii.lg, gap: spacing.xs, padding: spacing.sm},
+          ]}
           testID="pdf-toolbar">
-          <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.xs}}>
-            <View style={{flexDirection: 'row', alignItems: 'center', gap: spacing.xs}}>
+          <View style={[styles.view5, {paddingHorizontal: spacing.xs}]}>
+            <View style={[styles.view7, {gap: spacing.xs}]}>
               <Button
                 label="−"
                 accessibilityLabel={t('app.reader.zoomOut')}
@@ -299,7 +291,7 @@ export function PdfReaderScreen({id, title}: PdfReaderScreenProps) {
                 accessibilityRole="button"
                 accessibilityLabel={t('app.reader.zoomReset')}
                 testID="pdf-zoom-reset"
-                style={{minWidth: 56, alignItems: 'center'}}>
+                style={styles.pressable3}>
                 <Text variant="bodySmallStrong" accessibilityLabel={t('app.reader.zoomValue', {percent: Math.round(zoom * 100)})}>
                   {Math.round(zoom * 100)} %
                 </Text>
@@ -317,14 +309,14 @@ export function PdfReaderScreen({id, title}: PdfReaderScreenProps) {
               {t('app.reader.pageOf', {current, total: st.pageCount})}
             </Text>
           </View>
-          <View style={{height: 1, backgroundColor: colors.borderLight}} />
-          <View style={{flexDirection: 'row', alignItems: 'center'}}>
+          <View style={[styles.view8, {backgroundColor: colors.borderLight}]} />
+          <View style={styles.view7}>
             <Action label={t('app.reader.goToPage')} active={panel === 'goto'} onPress={() => togglePanel('goto')} testID="pdf-goto" />
             {sep}
             <Action
               label={marked ? t('app.reader.bookmarkRemove') : t('app.reader.bookmarkAdd')}
               active={marked}
-              onPress={() => void bookmarksStore.toggle(id, current).then(setBookmarks)}
+              onPress={() => { bookmarksStore.toggle(id, current).then(setBookmarks); }}
               testID="pdf-bookmark-toggle"
             />
             {sep}
@@ -340,3 +332,19 @@ export function PdfReaderScreen({id, title}: PdfReaderScreenProps) {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {alignItems: 'center', justifyContent: 'center'},
+  pressable1: {backgroundColor: 'transparent'},
+  pressable2: {flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44},
+  text1: {fontSize: 13, textAlign: 'center'},
+  view2: {width: 1, alignSelf: 'stretch', marginVertical: 6},
+  view3: {flex: 1},
+  scrollView1: {flex: 1},
+  view4: {flexDirection: 'row', alignItems: 'flex-end'},
+  view5: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
+  view6: {borderWidth: 1},
+  view7: {flexDirection: 'row', alignItems: 'center'},
+  pressable3: {minWidth: 56, alignItems: 'center'},
+  view8: {height: 1},
+});

@@ -148,7 +148,7 @@ export const registerBrowserStore = {
       return true;
     }
     if (decision.action === 'openExternal') {
-      void Linking.openURL(decision.url).catch(() => {
+      Linking.openURL(decision.url).catch(() => {
         // Échec silencieux : pas de log d'adresse (R-SEC-5).
       });
       return false;

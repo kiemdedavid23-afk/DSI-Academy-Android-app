@@ -182,7 +182,7 @@ export const supportStore = {
       sending: false,
       messages: mergeSupport(s.messages, [res.message]),
     }));
-    void supportStore.poll();
+    supportStore.poll();
     return {ok: true};
   },
 

@@ -12,6 +12,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  StyleSheet,
 } from 'react-native';
 import {Text, useTheme, Icon} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
@@ -56,24 +57,19 @@ export function GiftCodeOverlay({visible, onClose}: Props) {
   }, [errorMessage, errorKey, t]);
 
   const submit = () => {
-    void giftCodeStore.submit(code);
+    giftCodeStore.submit(code);
   };
 
   return (
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
       <KeyboardAvoidingView
-        style={{flex: 1, backgroundColor: colors.overlay, justifyContent: 'center', padding: 20}}
+        style={[styles.keyboardAvoidingView1, {backgroundColor: colors.overlay}]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View
-          style={{
-            backgroundColor: colors.bgSurface,
-            borderRadius: radii.lg,
-            padding: 20,
-            gap: 12,
-          }}
+          style={[styles.view1, {backgroundColor: colors.bgSurface, borderRadius: radii.lg}]}
           accessibilityViewIsModal>
-          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-            <Text style={{fontFamily: 'Fraunces-Bold', fontSize: 18, color: colors.textPrimary}}>
+          <View style={styles.view2}>
+            <Text style={[styles.text1, {color: colors.textPrimary}]}>
               {successAmount != null
                 ? t('dsi.gift.successTitle')
                 : t('dsi.gift.title', {defaultValue: t('dsi.giftBannerTitle')})}
@@ -85,7 +81,7 @@ export function GiftCodeOverlay({visible, onClose}: Props) {
 
           {successAmount != null ? (
             <View accessibilityRole="summary">
-              <Text style={{color: colors.success, fontWeight: '700', fontSize: 16}}>
+              <Text style={[styles.text2, {color: colors.success}]}>
                 {t('dsi.gift.successAmount', {
                   amount: new Intl.NumberFormat(locale).format(successAmount),
                 })}
@@ -93,7 +89,7 @@ export function GiftCodeOverlay({visible, onClose}: Props) {
             </View>
           ) : (
             <>
-              <Text style={{color: colors.textSecondary, fontSize: 13}}>
+              <Text style={[styles.text3, {color: colors.textSecondary}]}>
                 {t('dsi.gift.label')}
               </Text>
               <TextInput
@@ -104,14 +100,7 @@ export function GiftCodeOverlay({visible, onClose}: Props) {
                 autoCapitalize="characters"
                 autoCorrect={false}
                 autoComplete="off"
-                style={{
-                  borderWidth: 1,
-                  borderColor: colors.borderLight,
-                  borderRadius: 8,
-                  padding: 12,
-                  color: colors.textPrimary,
-                  fontSize: 16,
-                }}
+                style={[styles.textInput1, {borderColor: colors.borderLight, color: colors.textPrimary}]}
                 testID="gift-code-input"
               />
               {emptyError ? (
@@ -122,18 +111,16 @@ export function GiftCodeOverlay({visible, onClose}: Props) {
               <Pressable
                 onPress={submit}
                 disabled={submitting}
-                style={{
-                  backgroundColor: colors.bgDarkPremium,
-                  padding: 14,
-                  borderRadius: 10,
-                  alignItems: 'center',
-                  opacity: submitting ? 0.6 : 1,
-                }}
+                style={[
+                  styles.pressable3,
+                  submitting ? styles.pressable1 : styles.pressable2,
+                  {backgroundColor: colors.bgDarkPremium},
+                ]}
                 testID="gift-submit">
                 {submitting ? (
                   <ActivityIndicator color={colors.goldPrestige} />
                 ) : (
-                  <Text style={{color: colors.goldPrestige, fontWeight: '700'}}>
+                  <Text style={[styles.text4, {color: colors.goldPrestige}]}>
                     {t('dsi.gift.submit', {defaultValue: t('dsi.giftOpen')})}
                   </Text>
                 )}
@@ -146,3 +133,17 @@ export function GiftCodeOverlay({visible, onClose}: Props) {
     </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  keyboardAvoidingView1: {flex: 1, justifyContent: 'center', padding: 20},
+  view1: {padding: 20, gap: 12},
+  view2: {flexDirection: 'row', justifyContent: 'space-between'},
+  text1: {fontFamily: 'Fraunces-Bold', fontSize: 18},
+  text2: {fontWeight: '700', fontSize: 16},
+  text3: {fontSize: 13},
+  textInput1: {borderWidth: 1, borderRadius: 8, padding: 12, fontSize: 16},
+  pressable1: {opacity: 0.6},
+  pressable2: {opacity: 1},
+  pressable3: {padding: 14, borderRadius: 10, alignItems: 'center'},
+  text4: {fontWeight: '700'},
+});

@@ -7,7 +7,7 @@
  */
 
 import React, {useEffect, useState, useSyncExternalStore} from 'react';
-import {Image, Pressable, ScrollView, View} from 'react-native';
+import {Image, Pressable, ScrollView, View, StyleSheet} from 'react-native';
 import {
   Button,
   ErrorState,
@@ -59,8 +59,8 @@ export function CommerceProductScreen({
 
   useEffect(() => {
     setExpanded(false);
-    void stores.detail.open(id, seed ?? null);
-    void stores.favorites.loadIds();
+    stores.detail.open(id, seed ?? null);
+    stores.favorites.loadIds();
     // `seed` n'est lu qu'à l'ouverture : un changement ne doit pas relancer l'appel.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stores, id]);
@@ -77,18 +77,18 @@ export function CommerceProductScreen({
   if (!product) {
     if (detail.id === id && detail.status === 'error') {
       return (
-        <View style={{flex: 1, backgroundColor: colors.bgApp}}>
+        <View style={[styles.view1, {backgroundColor: colors.bgApp}]}>
           <ErrorState
             message={t(commerceErrorKey(detail.errorKind))}
             retryLabel={t('common.retry')}
-            onRetry={() => void stores.detail.open(id, null)}
+            onRetry={() => { stores.detail.open(id, null); }}
             testID="commerce-product-error"
           />
         </View>
       );
     }
     return (
-      <View style={{flex: 1, backgroundColor: colors.bgApp}}>
+      <View style={[styles.view1, {backgroundColor: colors.bgApp}]}>
         <LoadingState accessibilityLabel={t('content.loading')} />
       </View>
     );
@@ -126,47 +126,33 @@ export function CommerceProductScreen({
   };
 
   return (
-    <View style={{flex: 1, backgroundColor: colors.bgApp}} testID={`screen-${source}-product`}>
+    <View style={[styles.view1, {backgroundColor: colors.bgApp}]} testID={`screen-${source}-product`}>
       <ScrollView
         contentContainerStyle={{paddingBottom: renderBar ? BAR_HEIGHT + spacing.xl : spacing.xxxl}}>
         <View
-          style={{
-            backgroundColor: colors.bgDarkPremium,
-            borderBottomColor: colors.goldBorder,
-            borderBottomWidth: 1,
-            overflow: 'hidden',
-          }}>
+          style={[styles.view2, {backgroundColor: colors.bgDarkPremium, borderBottomColor: colors.goldBorder}]}>
           <Image
             source={product.coverUrl ? {uri: product.coverUrl} : artFor(product.title)}
             blurRadius={24}
             resizeMode="cover"
-            style={{position: 'absolute', top: 0, bottom: 0, left: 0, right: 0}}
+            style={styles.image1}
             accessible={false}
           />
           <View
-            style={{
-              position: 'absolute',
-              top: 0,
-              bottom: 0,
-              left: 0,
-              right: 0,
-              backgroundColor: withAlpha(colors.bgDarkPremium, 0.55),
-            }}
+            style={[styles.view3, {backgroundColor: withAlpha(colors.bgDarkPremium, 0.55)}]}
           />
           <View
-            style={{
-              alignItems: 'center',
-              gap: spacing.md,
-              paddingHorizontal: spacing.xl,
-              paddingVertical: spacing.xl,
-            }}>
-            <View style={{maxWidth: 240, width: '60%'}}>
+            style={[
+              styles.view4,
+              {gap: spacing.md, paddingHorizontal: spacing.xl, paddingVertical: spacing.xl},
+            ]}>
+            <View style={styles.view5}>
               <ProductCover source={source} coverUrl={product.coverUrl} title={product.title} />
             </View>
-            <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center'}}>
+            <View style={styles.view6}>
               {category ? (
                 <View style={chip}>
-                  <Text variant="micro" style={{color: colors.textOnDark, textTransform: 'uppercase'}}>
+                  <Text variant="micro" style={[styles.text1, {color: colors.textOnDark}]}>
                     {category}
                   </Text>
                 </View>
@@ -180,51 +166,40 @@ export function CommerceProductScreen({
                       borderColor: colors.goldBorder,
                     },
                   ]}>
-                  <Text variant="micro" style={{color: colors.goldPrestige, textTransform: 'uppercase'}}>
+                  <Text variant="micro" style={[styles.text1, {color: colors.goldPrestige}]}>
                     {t('mp.card.free')}
                   </Text>
                 </View>
               ) : null}
             </View>
-            <Text variant="title" accessibilityRole="header" style={{color: colors.textOnDark, textAlign: 'center'}}>
+            <Text variant="title" accessibilityRole="header" style={[styles.text2, {color: colors.textOnDark}]}>
               {product.title}
             </Text>
             {product.storeName ? (
               <Text
                 variant="bodySmall"
-                style={{
-                  color: colors.textOnDark,
-                  opacity: 0.9,
-                  textDecorationColor: colors.goldPrestige,
-                  textDecorationLine: 'underline',
-                }}>
+                style={[styles.text3, {color: colors.textOnDark, textDecorationColor: colors.goldPrestige}]}>
                 {t('mp.pd.by', {store: product.storeName})}
               </Text>
             ) : null}
             {rating !== null || product.salesCount > 0 ? (
               <View
-                style={{
-                  alignItems: 'center',
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  gap: spacing.md,
-                  justifyContent: 'center',
-                }}>
+                style={[styles.view7, {gap: spacing.md}]}>
                 {rating !== null ? (
                   <View
-                    style={{alignItems: 'center', flexDirection: 'row', gap: 6}}
+                    style={styles.view8}
                     accessibilityLabel={t('mp.pd.ratingAria', {value: rating.toFixed(1)})}>
                     <RatingStars value={rating} />
                     <Text variant="captionStrong" style={{color: colors.textOnDark}}>
                       {rating.toFixed(1)}
                     </Text>
-                    <Text variant="caption" style={{color: colors.textOnDark, opacity: 0.85}}>
+                    <Text variant="caption" style={[styles.text4, {color: colors.textOnDark}]}>
                       {`(${t('mp.pd.reviewCount', {count: product.reviewCount})})`}
                     </Text>
                   </View>
                 ) : null}
                 {product.salesCount > 0 ? (
-                  <Text variant="caption" style={{color: colors.textOnDark, opacity: 0.85}}>
+                  <Text variant="caption" style={[styles.text4, {color: colors.textOnDark}]}>
                     {t('mp.pd.sold', {count: product.salesCount})}
                   </Text>
                 ) : null}
@@ -234,23 +209,17 @@ export function CommerceProductScreen({
         </View>
 
         <View style={{gap: spacing.xl, padding: spacing.xl}}>
-          <View style={{alignItems: 'center', flexDirection: 'row', gap: spacing.sm, justifyContent: 'flex-end'}}>
+          <View style={[styles.view9, {gap: spacing.sm}]}>
             <Pressable
-              onPress={() => void onToggle()}
+              onPress={() => { onToggle(); }}
               accessibilityRole="button"
               accessibilityState={{selected: isFavorite}}
               accessibilityLabel={isFavorite ? t('mp.pd.favoriteOn') : t('mp.pd.favoriteOff')}
               testID="commerce-favorite-toggle"
-              style={{
-                alignItems: 'center',
-                backgroundColor: isFavorite ? colors.goldLight : colors.bgSurface,
-                borderColor: isFavorite ? colors.goldBorder : colors.borderLight,
-                borderRadius: radii.pill,
-                borderWidth: 1,
-                height: 52,
-                justifyContent: 'center',
-                width: 52,
-              }}>
+              style={[
+                styles.pressable1,
+                {backgroundColor: isFavorite ? colors.goldLight : colors.bgSurface, borderColor: isFavorite ? colors.goldBorder : colors.borderLight, borderRadius: radii.pill},
+              ]}>
               <Icon
                 name="BookmarkIcon"
                 size={22}
@@ -266,15 +235,15 @@ export function CommerceProductScreen({
 
           {source === 'marketplace' ? (
             <View style={{gap: spacing.md}} testID="commerce-perks">
-              <View style={{alignItems: 'center', flexDirection: 'row', gap: spacing.md}}>
+              <View style={[styles.view10, {gap: spacing.md}]}>
                 <Glyph name="clock" size={28} color={colors.goldPrestige} />
-                <Text variant="bodySmall" color="secondary" style={{flex: 1}}>
+                <Text variant="bodySmall" color="secondary" style={styles.text5}>
                   {t('mp.pd.instant')}
                 </Text>
               </View>
-              <View style={{alignItems: 'center', flexDirection: 'row', gap: spacing.md}}>
+              <View style={[styles.view10, {gap: spacing.md}]}>
                 <Icon name="ShieldIcon" size={28} color={colors.goldPrestige} />
-                <Text variant="bodySmall" color="secondary" style={{flex: 1}}>
+                <Text variant="bodySmall" color="secondary" style={styles.text5}>
                   {t('mp.pd.secure')}
                 </Text>
               </View>
@@ -312,22 +281,10 @@ export function CommerceProductScreen({
 
       {renderBar ? (
         <View
-          style={{
-            alignItems: 'center',
-            backgroundColor: colors.bgSurface,
-            borderTopColor: colors.goldBorder,
-            borderTopWidth: 1,
-            bottom: 0,
-            flexDirection: 'row',
-            gap: spacing.lg,
-            justifyContent: 'space-between',
-            left: 0,
-            minHeight: BAR_HEIGHT,
-            paddingHorizontal: spacing.xl,
-            paddingVertical: spacing.md,
-            position: 'absolute',
-            right: 0,
-          }}
+          style={[
+            styles.view11,
+            {backgroundColor: colors.bgSurface, borderTopColor: colors.goldBorder, gap: spacing.lg, minHeight: BAR_HEIGHT, paddingHorizontal: spacing.xl, paddingVertical: spacing.md},
+          ]}
           testID="commerce-buy-bar">
           <View>
             <Text variant="caption" color="secondary">
@@ -335,9 +292,46 @@ export function CommerceProductScreen({
             </Text>
             <PriceTag priceDsi={product.priceDsi} free={product.free} large />
           </View>
-          <View style={{flex: 1, maxWidth: 220}}>{renderBar(product)}</View>
+          <View style={styles.view12}>{renderBar(product)}</View>
         </View>
       ) : null}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flex: 1},
+  view2: {borderBottomWidth: 1, overflow: 'hidden'},
+  image1: {position: 'absolute', top: 0, bottom: 0, left: 0, right: 0},
+  view3: {position: 'absolute', top: 0, bottom: 0, left: 0, right: 0},
+  view4: {alignItems: 'center'},
+  view5: {maxWidth: 240, width: '60%'},
+  view6: {flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center'},
+  text1: {textTransform: 'uppercase'},
+  text2: {textAlign: 'center'},
+  text3: {opacity: 0.9, textDecorationLine: 'underline'},
+  view7: {alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center'},
+  view8: {alignItems: 'center', flexDirection: 'row', gap: 6},
+  text4: {opacity: 0.85},
+  view9: {alignItems: 'center', flexDirection: 'row', justifyContent: 'flex-end'},
+  pressable1: {
+    alignItems: 'center',
+    borderWidth: 1,
+    height: 52,
+    justifyContent: 'center',
+    width: 52,
+  },
+  view10: {alignItems: 'center', flexDirection: 'row'},
+  text5: {flex: 1},
+  view11: {
+    alignItems: 'center',
+    borderTopWidth: 1,
+    bottom: 0,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    left: 0,
+    position: 'absolute',
+    right: 0,
+  },
+  view12: {flex: 1, maxWidth: 220},
+});

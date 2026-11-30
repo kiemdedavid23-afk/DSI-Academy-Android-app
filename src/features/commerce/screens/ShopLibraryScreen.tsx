@@ -6,7 +6,7 @@
  */
 
 import React, {useEffect, useState, useSyncExternalStore} from 'react';
-import {FlatList, View} from 'react-native';
+import {FlatList, View, StyleSheet} from 'react-native';
 import {
   Button,
   EmptyState,
@@ -39,7 +39,7 @@ export function ShopLibraryScreen({
   const [blocked, setBlocked] = useState<string[]>([]);
 
   useEffect(() => {
-    void shopLibraryStore.load({force: true});
+    shopLibraryStore.load({force: true});
   }, []);
 
   const open = async (productId: string) => {
@@ -63,7 +63,7 @@ export function ShopLibraryScreen({
       <ErrorState
         message={t(commerceErrorKey(lib.errorKind))}
         retryLabel={t('common.retry')}
-        onRetry={() => void shopLibraryStore.load({force: true})}
+        onRetry={() => { shopLibraryStore.load({force: true}); }}
         testID="library-error"
       />
     );
@@ -71,7 +71,7 @@ export function ShopLibraryScreen({
 
   return (
     <FlatList
-      style={{flex: 1, backgroundColor: colors.bgApp}}
+      style={[styles.flatList1, {backgroundColor: colors.bgApp}]}
       testID="screen-shop-library"
       data={lib.items}
       keyExtractor={i => i.productId}
@@ -130,7 +130,7 @@ export function ShopLibraryScreen({
                 )}
                 loading={lib.openingId === item.productId}
                 disabled={lib.openingId !== null}
-                onPress={() => void open(item.productId)}
+                onPress={() => { open(item.productId); }}
                 testID={`library-open-${item.productId}`}
               />
             )}
@@ -140,3 +140,7 @@ export function ShopLibraryScreen({
     />
   );
 }
+
+const styles = StyleSheet.create({
+  flatList1: {flex: 1},
+});

@@ -6,7 +6,7 @@
  */
 
 import React, {useState} from 'react';
-import {Pressable, ScrollView, View} from 'react-native';
+import {Pressable, ScrollView, View, StyleSheet} from 'react-native';
 import {Button, Icon, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 
@@ -38,7 +38,7 @@ export function SellerIntroScreen({shellHeader, onStart}: SellerIntroScreenProps
 
   return (
     <ScrollView
-      style={{flex: 1, backgroundColor: colors.bgApp}}
+      style={[styles.scrollView1, {backgroundColor: colors.bgApp}]}
       contentContainerStyle={{gap: spacing.xl, paddingBottom: spacing.xxxl}}
       testID="screen-marketplace-seller">
       {shellHeader}
@@ -56,23 +56,17 @@ export function SellerIntroScreen({shellHeader, onStart}: SellerIntroScreenProps
           {t(`${L}.howTitle`)}
         </Text>
         {STEPS.map((key, i) => (
-          <View key={key} style={{alignItems: 'center', flexDirection: 'row', gap: spacing.md}}>
+          <View key={key} style={[styles.view1, {gap: spacing.md}]}>
             <View
-              style={{
-                alignItems: 'center',
-                backgroundColor: colors.goldLight,
-                borderColor: colors.goldBorder,
-                borderRadius: radii.pill,
-                borderWidth: 1,
-                height: 32,
-                justifyContent: 'center',
-                width: 32,
-              }}>
+              style={[
+                styles.view2,
+                {backgroundColor: colors.goldLight, borderColor: colors.goldBorder, borderRadius: radii.pill},
+              ]}>
               <Text variant="bodySmallStrong" color="gold">
                 {i + 1}
               </Text>
             </View>
-            <Text variant="body" style={{flex: 1}} testID={`seller-step-${i + 1}`}>
+            <Text variant="body" style={styles.text1} testID={`seller-step-${i + 1}`}>
               {t(`${L}.${key}`)}
             </Text>
           </View>
@@ -84,9 +78,9 @@ export function SellerIntroScreen({shellHeader, onStart}: SellerIntroScreenProps
           {t(`${L}.needTitle`)}
         </Text>
         {NEEDS.map(key => (
-          <View key={key} style={{alignItems: 'center', flexDirection: 'row', gap: spacing.sm}}>
+          <View key={key} style={[styles.view1, {gap: spacing.sm}]}>
             <Icon name="CheckIcon" size={20} color={colors.goldPrestige} />
-            <Text variant="body" style={{flex: 1}}>
+            <Text variant="body" style={styles.text1}>
               {t(`${L}.${key}`)}
             </Text>
           </View>
@@ -99,33 +93,21 @@ export function SellerIntroScreen({shellHeader, onStart}: SellerIntroScreenProps
           accessibilityRole="checkbox"
           accessibilityState={{checked: accepted}}
           testID="seller-terms"
-          style={{
-            alignItems: 'center',
-            backgroundColor: colors.goldLight,
-            borderColor: colors.goldBorder,
-            borderRadius: radii.md,
-            borderWidth: 1,
-            flexDirection: 'row',
-            gap: spacing.md,
-            minHeight: 44,
-            padding: spacing.md,
-          }}>
+          style={[
+            styles.pressable1,
+            {backgroundColor: colors.goldLight, borderColor: colors.goldBorder, borderRadius: radii.md, gap: spacing.md, padding: spacing.md},
+          ]}>
           <View
-            style={{
-              alignItems: 'center',
-              backgroundColor: accepted ? colors.goldPrestige : 'transparent',
-              borderColor: accepted ? colors.goldPrestige : colors.borderLight,
-              borderRadius: 6,
-              borderWidth: 1,
-              height: 24,
-              justifyContent: 'center',
-              width: 24,
-            }}>
+            style={[
+              styles.view4,
+              accepted ? {backgroundColor: colors.goldPrestige} : styles.view3,
+              {borderColor: accepted ? colors.goldPrestige : colors.borderLight},
+            ]}>
             {accepted ? <Icon name="CheckIcon" size={16} color={colors.bgApp} /> : null}
           </View>
-          <Text variant="bodySmall" style={{flex: 1}}>
+          <Text variant="bodySmall" style={styles.text1}>
             {t(`${L}.termsPrefix`)}
-            <Text variant="bodySmallStrong" style={{textDecorationLine: 'underline'}}>
+            <Text variant="bodySmallStrong" style={styles.text2}>
               {t(`${L}.termsLink`)}
             </Text>
             {t(`${L}.termsSuffix`)}
@@ -138,7 +120,7 @@ export function SellerIntroScreen({shellHeader, onStart}: SellerIntroScreenProps
           testID="seller-start"
         />
         {!accepted ? (
-          <Text variant="caption" color="secondary" style={{textAlign: 'center'}} testID="seller-check-note">
+          <Text variant="caption" color="secondary" style={styles.text3} testID="seller-check-note">
             {t(`${L}.hintCheck`)}
           </Text>
         ) : null}
@@ -151,3 +133,22 @@ export function SellerIntroScreen({shellHeader, onStart}: SellerIntroScreenProps
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  scrollView1: {flex: 1},
+  view1: {alignItems: 'center', flexDirection: 'row'},
+  view2: {alignItems: 'center', borderWidth: 1, height: 32, justifyContent: 'center', width: 32},
+  text1: {flex: 1},
+  pressable1: {alignItems: 'center', borderWidth: 1, flexDirection: 'row', minHeight: 44},
+  view3: {backgroundColor: 'transparent'},
+  view4: {
+    alignItems: 'center',
+    borderRadius: 6,
+    borderWidth: 1,
+    height: 24,
+    justifyContent: 'center',
+    width: 24,
+  },
+  text2: {textDecorationLine: 'underline'},
+  text3: {textAlign: 'center'},
+});

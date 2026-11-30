@@ -76,7 +76,7 @@ export function ChatBackground({theme, style, children}: Props) {
   const last = theme.bg.length - 1;
   return (
     <View
-      style={[{overflow: 'hidden', backgroundColor: theme.bg[0]}, style]}
+      style={[styles.view1, {backgroundColor: theme.bg[0]}, style]}
       onLayout={e => setSize(e.nativeEvent.layout)}>
       {size.width > 0 && size.height > 0 ? (
         <Svg
@@ -115,3 +115,7 @@ export function ChatBackground({theme, style, children}: Props) {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {overflow: 'hidden'},
+});

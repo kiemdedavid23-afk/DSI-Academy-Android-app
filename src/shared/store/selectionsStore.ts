@@ -75,5 +75,5 @@ export const selectionsStore = {
 };
 
 sessionStore.onSessionCleared(() => {
-  void selectionsStore.clear();
+  selectionsStore.clear();
 });

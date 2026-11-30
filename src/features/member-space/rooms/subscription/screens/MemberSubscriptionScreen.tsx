@@ -81,14 +81,14 @@ export function MemberSubscriptionScreen() {
   );
 
   useEffect(() => {
-    void memberSubscriptionStore.load();
+    memberSubscriptionStore.load();
     return () => {
       subscriptionRenewalStore.leaveScreen();
     };
   }, []);
 
   const onRefresh = useCallback(() => {
-    void memberSubscriptionStore.load();
+    memberSubscriptionStore.load();
   }, []);
 
   const loading = subState.status === 'loading' && !subState.data;
@@ -112,9 +112,9 @@ export function MemberSubscriptionScreen() {
 
   if (loading) {
     return (
-      <View style={[styles.center, {padding: 24}]} testID="subscription-skeleton">
+      <View style={[styles.center, styles.view1]} testID="subscription-skeleton">
         <ActivityIndicator color={colors.bluePrimary} />
-        <Text style={{marginTop: 12, color: colors.textSecondary}}>
+        <Text style={[styles.text1, {color: colors.textSecondary}]}>
           {t('subscription.loading')}
         </Text>
       </View>
@@ -123,14 +123,14 @@ export function MemberSubscriptionScreen() {
 
   if (error && !abonnement) {
     return (
-      <View style={[styles.center, {padding: 24}]} testID="subscription-error">
-        <Text style={{color: colors.textSecondary, textAlign: 'center'}}>
+      <View style={[styles.center, styles.view1]} testID="subscription-error">
+        <Text style={[styles.text2, {color: colors.textSecondary}]}>
           {String(error)}
         </Text>
         <Pressable
-          onPress={() => void memberSubscriptionStore.load()}
-          style={[styles.btn, {backgroundColor: colors.bgDarkPremium, marginTop: 16}]}>
-          <Text style={{color: colors.goldPrestige, fontWeight: '600'}}>
+          onPress={() => { memberSubscriptionStore.load(); }}
+          style={[styles.btn, styles.pressable1, {backgroundColor: colors.bgDarkPremium}]}>
+          <Text style={[styles.text3, {color: colors.goldPrestige}]}>
             {t('common.retry')}
           </Text>
         </Pressable>
@@ -140,7 +140,7 @@ export function MemberSubscriptionScreen() {
 
   if (!abonnement?.formule) {
     return (
-      <View style={[styles.center, {padding: 24}]} testID="subscription-empty">
+      <View style={[styles.center, styles.view1]} testID="subscription-empty">
         <Text style={{color: colors.textSecondary}}>{t('subscription.empty')}</Text>
       </View>
     );
@@ -164,8 +164,8 @@ export function MemberSubscriptionScreen() {
 
   return (
     <ScrollView
-      style={{flex: 1, backgroundColor: 'transparent'}}
-      contentContainerStyle={{padding: 16, paddingBottom: 32, gap: 16}}
+      style={styles.scrollView1}
+      contentContainerStyle={styles.scrollView2}
       refreshControl={
         <RefreshControl refreshing={subState.status === 'loading'} onRefresh={onRefresh} />
       }
@@ -180,29 +180,20 @@ export function MemberSubscriptionScreen() {
       <View
         style={[
           styles.card,
-          {
-            backgroundColor: glass.bg,
-            borderColor: glass.border,
-            borderRadius: radii.lg,
-            padding: 16,
-          },
+          styles.view2,
+          {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg},
         ]}>
-        <Text style={{fontSize: 11, fontWeight: '700', color: colors.textMuted}}>
+        <Text style={[styles.text4, {color: colors.textMuted}]}>
           {t('subscription.currentAccess')}
         </Text>
-        <View style={{flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8}}>
+        <View style={styles.view3}>
           <Text
-            style={{
-              fontFamily: 'Fraunces-Bold',
-              fontSize: 20,
-              color: colors.textPrimary,
-              flex: 1,
-            }}>
+            style={[styles.text5, {color: colors.textPrimary}]}>
             {planLabel(t, abonnement.formule)}
           </Text>
           {abonnement.statut ? (
             <View style={[styles.pill, {backgroundColor: pillBg}]}>
-              <Text style={{color: pillFg, fontWeight: '700', fontSize: 12}}>
+              <Text style={[styles.text6, {color: pillFg}]}>
                 {statusLabel(t, abonnement.statut)}
               </Text>
             </View>
@@ -211,7 +202,7 @@ export function MemberSubscriptionScreen() {
       </View>
 
       {/* 3 chiffres */}
-      <View style={{flexDirection: 'row', gap: 8}}>
+      <View style={styles.view4}>
         {[
           {
             label: t('subscription.startDate'),
@@ -233,23 +224,12 @@ export function MemberSubscriptionScreen() {
             key={c.label}
             style={[
               styles.card,
-              {
-                flex: 1,
-                backgroundColor: glass.bg,
-                borderColor: glass.border,
-                borderRadius: radii.md,
-                padding: 12,
-                justifyContent: 'space-between',
-              },
+              styles.view5,
+              {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.md},
             ]}>
-            <Text numberOfLines={2} style={{fontSize: 11, color: colors.textSecondary}}>{c.label}</Text>
+            <Text numberOfLines={2} style={[styles.text7, {color: colors.textSecondary}]}>{c.label}</Text>
             <Text
-              style={{
-                marginTop: 4,
-                fontWeight: '700',
-                fontSize: 13,
-                color: c.gold ? colors.homeGold : colors.textPrimary,
-              }}>
+              style={[styles.text8, {color: c.gold ? colors.homeGold : colors.textPrimary}]}>
               {c.value}
             </Text>
           </View>
@@ -260,16 +240,11 @@ export function MemberSubscriptionScreen() {
       <View
         style={[
           styles.card,
-          {
-            backgroundColor: glass.bg,
-            borderColor: glass.border,
-            borderRadius: radii.lg,
-            padding: 16,
-            gap: 12,
-          },
+          styles.view6,
+          {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg},
         ]}>
         {renewal.paymentInProgress ? (
-          <Text style={{color: colors.warning, fontWeight: '600'}}>
+          <Text style={[styles.text3, {color: colors.warning}]}>
             {t('subscription.paymentInProgress', {
               defaultValue: 'Paiement en cours…',
             })}
@@ -282,36 +257,34 @@ export function MemberSubscriptionScreen() {
             disabled={renewDisabled}
             style={[
               styles.btn,
-              {
-                backgroundColor: colors.bgDarkPremium,
-                opacity: renewDisabled ? 0.5 : 1,
-              },
+              renewDisabled ? styles.pressable2 : styles.pressable3,
+              {backgroundColor: colors.bgDarkPremium},
             ]}
             accessibilityRole="button"
             testID="renew-open">
-            <Text style={{color: colors.goldPrestige, fontWeight: '700'}}>
+            <Text style={[styles.text9, {color: colors.goldPrestige}]}>
               {t('subscription.renewButton')}
             </Text>
           </Pressable>
         ) : null}
 
         {!online ? (
-          <Text style={{color: colors.warning, fontSize: 13}}>
+          <Text style={[styles.text10, {color: colors.warning}]}>
             {t('app.connectivity.offlineMessage')}
           </Text>
         ) : null}
 
         {/* Panneau choix mode */}
         {renewal.phase === 'choose_mode' ? (
-          <View style={{gap: 8}}>
-            <Text style={{fontWeight: '600', color: colors.textPrimary}}>
+          <View style={styles.view7}>
+            <Text style={[styles.text3, {color: colors.textPrimary}]}>
               {t('subscription.chooseMode')}
             </Text>
             <Pressable
-              onPress={() => void subscriptionRenewalStore.chooseFcfa()}
+              onPress={() => { subscriptionRenewalStore.chooseFcfa(); }}
               style={[styles.btn, {backgroundColor: colors.blueLight}]}
               testID="renew-fcfa">
-              <Text style={{color: colors.bluePrimary, fontWeight: '600'}}>
+              <Text style={[styles.text3, {color: colors.bluePrimary}]}>
                 {t('subscription.payFcfa')}
               </Text>
             </Pressable>
@@ -319,11 +292,11 @@ export function MemberSubscriptionScreen() {
               onPress={() => subscriptionRenewalStore.chooseDsi()}
               style={[styles.btn, {backgroundColor: colors.goldLight}]}
               testID="renew-dsi">
-              <Text style={{color: colors.badgeActiveText, fontWeight: '600'}}>
+              <Text style={[styles.text3, {color: colors.badgeActiveText}]}>
                 {t('subscription.payDsi')}
               </Text>
             </Pressable>
-            <Text style={{fontSize: 12, color: colors.textMuted}}>
+            <Text style={[styles.text11, {color: colors.textMuted}]}>
               {t('subscription.actionNote')}
             </Text>
             <Pressable onPress={() => subscriptionRenewalStore.closePanel()}>
@@ -334,7 +307,7 @@ export function MemberSubscriptionScreen() {
 
         {/* Confirmation DSI */}
         {renewal.phase === 'dsi_confirm' ? (
-          <View style={{gap: 10}}>
+          <View style={styles.view8}>
             <Text style={{color: colors.textPrimary}}>
               {t('subscription.confirmWarning', {amount: amountDsi}).replace(
                 /<\/?strong>/g,
@@ -342,14 +315,15 @@ export function MemberSubscriptionScreen() {
               )}
             </Text>
             <Pressable
-              onPress={() => void subscriptionRenewalStore.submitDsi()}
+              onPress={() => { subscriptionRenewalStore.submitDsi(); }}
               disabled={renewal.submitting}
               style={[
                 styles.btn,
-                {backgroundColor: colors.bgDarkPremium, opacity: renewal.submitting ? 0.6 : 1},
+                renewal.submitting ? styles.pressable4 : styles.pressable3,
+                {backgroundColor: colors.bgDarkPremium},
               ]}
               testID="renew-dsi-confirm">
-              <Text style={{color: colors.goldPrestige, fontWeight: '700'}}>
+              <Text style={[styles.text9, {color: colors.goldPrestige}]}>
                 {renewal.submitting
                   ? t('subscription.processing')
                   : t('subscription.confirmDebit', {amount: amountDsi})}
@@ -363,9 +337,9 @@ export function MemberSubscriptionScreen() {
 
         {/* FCFA loading */}
         {renewal.phase === 'fcfa_loading_networks' || renewal.phase === 'submitting' ? (
-          <View style={{alignItems: 'center', padding: 12}}>
+          <View style={styles.view9}>
             <ActivityIndicator color={colors.bluePrimary} />
-            <Text style={{marginTop: 8, color: colors.textSecondary}}>
+            <Text style={[styles.text12, {color: colors.textSecondary}]}>
               {t('subscription.processing')}
             </Text>
           </View>
@@ -373,7 +347,7 @@ export function MemberSubscriptionScreen() {
 
         {/* Hosted confirm */}
         {renewal.phase === 'fcfa_hosted_confirm' ? (
-          <View style={{gap: 10}}>
+          <View style={styles.view8}>
             <Text style={{color: colors.textPrimary}}>
               {t('subscription.continuePayment')}
               {renewal.catalogue
@@ -381,10 +355,10 @@ export function MemberSubscriptionScreen() {
                 : ''}
             </Text>
             <Pressable
-              onPress={() => void subscriptionRenewalStore.submitFcfaHosted()}
+              onPress={() => { subscriptionRenewalStore.submitFcfaHosted(); }}
               disabled={renewal.submitting}
               style={[styles.btn, {backgroundColor: colors.bgDarkPremium}]}>
-              <Text style={{color: colors.goldPrestige, fontWeight: '700'}}>
+              <Text style={[styles.text9, {color: colors.goldPrestige}]}>
                 {t('subscription.continuePayment')}
               </Text>
             </Pressable>
@@ -396,13 +370,13 @@ export function MemberSubscriptionScreen() {
 
         {/* Pick network */}
         {renewal.phase === 'fcfa_pick_network' && renewal.catalogue ? (
-          <View style={{gap: 8}}>
-            <Text style={{fontWeight: '600'}}>
+          <View style={styles.view7}>
+            <Text style={styles.text3}>
               {t('inscription.direct.network.title', {
                 defaultValue: 'Choisissez un réseau',
               })}
             </Text>
-            <Text style={{color: colors.textSecondary, fontSize: 13}}>
+            <Text style={[styles.text10, {color: colors.textSecondary}]}>
               {t('inscription.direct.launch', {
                 amount: renewal.catalogue.montant,
                 defaultValue: `Total : ${renewal.catalogue.montant}`,
@@ -414,9 +388,10 @@ export function MemberSubscriptionScreen() {
                 onPress={() => subscriptionRenewalStore.selectNetwork(n)}
                 style={[
                   styles.btn,
-                  {backgroundColor: colors.bgSurfaceAlt, borderWidth: 1, borderColor: colors.borderLight},
+                  styles.pressable5,
+                  {backgroundColor: colors.bgSurfaceAlt, borderColor: colors.borderLight},
                 ]}>
-                <Text style={{color: colors.textPrimary, fontWeight: '600'}}>
+                <Text style={[styles.text3, {color: colors.textPrimary}]}>
                   {n.libelle}
                 </Text>
               </Pressable>
@@ -429,17 +404,17 @@ export function MemberSubscriptionScreen() {
 
         {/* Formulaire direct */}
         {renewal.phase === 'fcfa_form' && renewal.selectedNetwork && renewal.catalogue ? (
-          <View style={{gap: 10}}>
-            <Text style={{fontWeight: '600'}}>
+          <View style={styles.view8}>
+            <Text style={styles.text3}>
               {renewal.selectedNetwork.libelle}
             </Text>
             {renewal.selectedNetwork.otpRequis &&
             renewal.selectedNetwork.instructionsOtp ? (
-              <Text style={{fontSize: 12, color: colors.textSecondary}}>
+              <Text style={[styles.text11, {color: colors.textSecondary}]}>
                 {renewal.selectedNetwork.instructionsOtp}
               </Text>
             ) : null}
-            <Text style={{fontSize: 12, color: colors.textMuted}}>
+            <Text style={[styles.text11, {color: colors.textMuted}]}>
               {t('inscription.fields.numeroPaiement.label', {
                 defaultValue: 'Numéro de paiement',
               })}
@@ -453,13 +428,13 @@ export function MemberSubscriptionScreen() {
               testID="renew-numero"
             />
             {renewal.fieldErrors.numeroPaiement ? (
-              <Text style={{color: colors.error, fontSize: 12}}>
+              <Text style={[styles.text11, {color: colors.error}]}>
                 {t(renewal.fieldErrors.numeroPaiement)}
               </Text>
             ) : null}
             {renewal.selectedNetwork.otpRequis ? (
               <>
-                <Text style={{fontSize: 12, color: colors.textMuted}}>
+                <Text style={[styles.text11, {color: colors.textMuted}]}>
                   {t('inscription.fields.otp.label', {defaultValue: 'Code OTP'})}
                 </Text>
                 <TextInput
@@ -481,15 +456,15 @@ export function MemberSubscriptionScreen() {
                 if (e1 || e2) {
                   subscriptionRenewalStore.setField('numeroPaiement', renewal.numeroPaiement);
                   // set errors via direct state is limited; submit validates again
-                  void subscriptionRenewalStore.submitFcfaDirect();
+                  subscriptionRenewalStore.submitFcfaDirect();
                   return;
                 }
-                void subscriptionRenewalStore.submitFcfaDirect();
+                subscriptionRenewalStore.submitFcfaDirect();
               }}
               disabled={renewal.submitting}
               style={[styles.btn, {backgroundColor: colors.bgDarkPremium}]}
               testID="renew-submit-fcfa">
-              <Text style={{color: colors.goldPrestige, fontWeight: '700'}}>
+              <Text style={[styles.text9, {color: colors.goldPrestige}]}>
                 {t('inscription.direct.launch', {
                   amount: renewal.catalogue.montant,
                 })}
@@ -503,16 +478,16 @@ export function MemberSubscriptionScreen() {
 
         {/* Suivi */}
         {renewal.phase === 'tracking' ? (
-          <View style={{gap: 10, alignItems: 'center'}}>
+          <View style={styles.view10}>
             <ActivityIndicator color={colors.bluePrimary} />
             <Text style={{color: colors.textSecondary}}>
               {t('subscription.processing')}
             </Text>
             {renewal.paymentUrl ? (
               <Pressable
-                onPress={() => void subscriptionRenewalStore.reopenHostedPayment()}
+                onPress={() => { subscriptionRenewalStore.reopenHostedPayment(); }}
                 style={[styles.btn, {backgroundColor: colors.blueLight}]}>
-                <Text style={{color: colors.bluePrimary, fontWeight: '600'}}>
+                <Text style={[styles.text3, {color: colors.bluePrimary}]}>
                   {t('subscription.reopenPayment', {
                     defaultValue: 'Rouvrir la page de paiement',
                   })}
@@ -523,7 +498,7 @@ export function MemberSubscriptionScreen() {
         ) : null}
 
         {renewal.phase === 'tracking_timeout' ? (
-          <View style={{gap: 10}}>
+          <View style={styles.view8}>
             <Text style={{color: colors.warning}}>
               {t('subscription.stillPending', {
                 defaultValue:
@@ -531,16 +506,16 @@ export function MemberSubscriptionScreen() {
               })}
             </Text>
             <Pressable
-              onPress={() => void subscriptionRenewalStore.verifyNow()}
+              onPress={() => { subscriptionRenewalStore.verifyNow(); }}
               style={[styles.btn, {backgroundColor: colors.blueLight}]}>
-              <Text style={{color: colors.bluePrimary, fontWeight: '600'}}>
+              <Text style={[styles.text3, {color: colors.bluePrimary}]}>
                 {t('subscription.verifyNow', {defaultValue: 'Vérifier maintenant'})}
               </Text>
             </Pressable>
             <Pressable
               onPress={() => subscriptionRenewalStore.restartAfterTimeout()}
               style={[styles.btn, {backgroundColor: colors.bgSurfaceAlt}]}>
-              <Text style={{color: colors.textPrimary, fontWeight: '600'}}>
+              <Text style={[styles.text3, {color: colors.textPrimary}]}>
                 {t('subscription.restart', {defaultValue: 'Recommencer'})}
               </Text>
             </Pressable>
@@ -552,44 +527,35 @@ export function MemberSubscriptionScreen() {
       <View
         style={[
           styles.card,
-          {
-            backgroundColor: glass.bg,
-            borderColor: glass.border,
-            borderRadius: radii.lg,
-            padding: 16,
-          },
+          styles.view2,
+          {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg},
         ]}>
         <Text
-          style={{
-            fontFamily: 'Fraunces-Bold',
-            fontSize: 16,
-            color: colors.textPrimary,
-            marginBottom: 12,
-          }}>
+          style={[styles.text13, {color: colors.textPrimary}]}>
           {t('subscription.historyTitle')}
         </Text>
         {abonnement.renouvellements.length === 0 ? (
-          <Text style={{color: colors.textSecondary, fontSize: 13}}>
+          <Text style={[styles.text10, {color: colors.textSecondary}]}>
             {t('subscription.historyEmpty')}
           </Text>
         ) : (
           abonnement.renouvellements.map((item, idx) => (
             <View
               key={`${item.date}-${idx}`}
-              style={{
-                paddingVertical: 10,
-                borderBottomWidth: idx < abonnement.renouvellements.length - 1 ? StyleSheet.hairlineWidth : 0,
-                borderBottomColor: colors.borderLight,
-              }}>
-              <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-                <Text style={{color: colors.textPrimary, fontWeight: '600'}}>
+              style={[
+                styles.view12,
+                idx < abonnement.renouvellements.length - 1 ? {borderBottomWidth: StyleSheet.hairlineWidth} : styles.view11,
+                {borderBottomColor: colors.borderLight},
+              ]}>
+              <View style={styles.view13}>
+                <Text style={[styles.text3, {color: colors.textPrimary}]}>
                   {formatDate(item.date, locale)}
                 </Text>
                 <Text style={{color: colors.textSecondary}}>
                   {statusLabel(t, item.statut)}
                 </Text>
               </View>
-              <Text style={{color: colors.textSecondary, fontSize: 12, marginTop: 2}}>
+              <Text style={[styles.text14, {color: colors.textSecondary}]}>
                 {t('subscription.modeLabel')} {modeLabel(item.modePaiement, t)}
               </Text>
             </View>
@@ -621,4 +587,38 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     fontSize: 16,
   },
+  view1: {padding: 24},
+  text1: {marginTop: 12},
+  text2: {textAlign: 'center'},
+  pressable1: {marginTop: 16},
+  text3: {fontWeight: '600'},
+  scrollView1: {flex: 1, backgroundColor: 'transparent'},
+  scrollView2: {padding: 16, paddingBottom: 32, gap: 16},
+  view2: {padding: 16},
+  text4: {fontSize: 11, fontWeight: '700'},
+  view3: {flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8},
+  text5: {fontFamily: 'Fraunces-Bold', fontSize: 20, flex: 1},
+  text6: {fontWeight: '700', fontSize: 12},
+  view4: {flexDirection: 'row', gap: 8},
+  view5: {flex: 1, padding: 12, justifyContent: 'space-between'},
+  text7: {fontSize: 11},
+  text8: {marginTop: 4, fontWeight: '700', fontSize: 13},
+  view6: {padding: 16, gap: 12},
+  pressable2: {opacity: 0.5},
+  pressable3: {opacity: 1},
+  text9: {fontWeight: '700'},
+  text10: {fontSize: 13},
+  view7: {gap: 8},
+  text11: {fontSize: 12},
+  view8: {gap: 10},
+  pressable4: {opacity: 0.6},
+  view9: {alignItems: 'center', padding: 12},
+  text12: {marginTop: 8},
+  pressable5: {borderWidth: 1},
+  view10: {gap: 10, alignItems: 'center'},
+  text13: {fontFamily: 'Fraunces-Bold', fontSize: 16, marginBottom: 12},
+  view11: {borderBottomWidth: 0},
+  view12: {paddingVertical: 10},
+  view13: {flexDirection: 'row', justifyContent: 'space-between'},
+  text14: {fontSize: 12, marginTop: 2},
 });

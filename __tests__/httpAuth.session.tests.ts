@@ -21,7 +21,7 @@ describe('http auth branching', () => {
       getAccessProof: () => sessionStore.getAccessProof(),
       onUnauthorized: ctx => {
         if (ctx.auth === 'bearer') {
-          void sessionStore.expireSession('unauthorized');
+          sessionStore.expireSession('unauthorized');
         }
       },
     });

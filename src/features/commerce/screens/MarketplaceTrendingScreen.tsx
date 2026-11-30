@@ -4,7 +4,7 @@
  */
 
 import React, {useEffect, useSyncExternalStore} from 'react';
-import {FlatList, View} from 'react-native';
+import {FlatList, View, StyleSheet} from 'react-native';
 import {EmptyState, ErrorState, LoadingState, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {ProductCard} from '../components/ProductCard';
@@ -26,7 +26,7 @@ export function MarketplaceTrendingScreen({onOpenProduct}: MarketplaceTrendingSc
   const state = useSyncExternalStore(store.subscribe, store.getState);
 
   useEffect(() => {
-    void store.load();
+    store.load();
   }, [store]);
 
 
@@ -39,7 +39,7 @@ export function MarketplaceTrendingScreen({onOpenProduct}: MarketplaceTrendingSc
         <ErrorState
           message={t(commerceErrorKey(state.errorKind))}
           retryLabel={t('common.retry')}
-          onRetry={() => void store.load({force: true})}
+          onRetry={() => { store.load({force: true}); }}
           testID="marketplace-trending-error"
         />
       );
@@ -56,7 +56,7 @@ export function MarketplaceTrendingScreen({onOpenProduct}: MarketplaceTrendingSc
 
   return (
     <FlatList
-      style={{flex: 1, backgroundColor: colors.bgApp}}
+      style={[styles.flatList1, {backgroundColor: colors.bgApp}]}
       testID="screen-marketplace-trending"
       data={state.items}
       keyExtractor={p => p.id}
@@ -84,3 +84,7 @@ export function MarketplaceTrendingScreen({onOpenProduct}: MarketplaceTrendingSc
     />
   );
 }
+
+const styles = StyleSheet.create({
+  flatList1: {flex: 1},
+});

@@ -113,7 +113,7 @@ export function createDocReaderStore() {
       if (timer) {
         clearTimeout(timer);
       }
-      timer = setTimeout(() => void persist(), 1000);
+      timer = setTimeout(() => { persist(); }, 1000);
     },
     close: async (expectedId?: number) => {
       if (expectedId !== undefined && store.getState().contentId !== expectedId) {

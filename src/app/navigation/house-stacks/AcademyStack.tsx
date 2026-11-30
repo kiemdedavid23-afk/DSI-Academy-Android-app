@@ -4,7 +4,7 @@
  */
 
 import React, {useCallback} from 'react';
-import {View} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {useTranslation} from '@shared/i18n';
@@ -35,7 +35,7 @@ export type AcademyStackParamList = {
 function FormationRoute(props: React.ComponentProps<typeof FormationScreen>) {
   useFocusEffect(
     useCallback(() => {
-      void formationStore.refreshProgress();
+      formationStore.refreshProgress();
     }, []),
   );
   return <FormationScreen {...props} />;
@@ -138,8 +138,8 @@ export function AcademyStack() {
         options={({route}) => ({title: route.params.title, headerShown: false})}>
         {({route, navigation}) => (
           <ReaderFrame title={route.params.title} onBack={() => navigation.goBack()}>
-            <View style={{flex: 1}}>
-              <View style={{flex: 1}}>
+            <View style={styles.view1}>
+              <View style={styles.view1}>
                 <TextReaderScreen id={route.params.id} title={route.params.title} />
               </View>
               <ModuleNav contentId={route.params.id} onGo={m => goToModule(navigation, m)} />
@@ -167,8 +167,8 @@ export function AcademyStack() {
         name="Player"
         options={({route}) => ({title: route.params.title, headerShown: false})}>
         {({route, navigation}) => (
-          <View style={{flex: 1}}>
-            <View style={{flex: 1}}>
+          <View style={styles.view1}>
+            <View style={styles.view1}>
               <PlayerScreen
                 id={route.params.id}
                 title={route.params.title}
@@ -183,3 +183,7 @@ export function AcademyStack() {
     </Stack.Navigator>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flex: 1},
+});

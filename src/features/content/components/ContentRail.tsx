@@ -1,7 +1,7 @@
 /** Rangée horizontale de cartes sous un titre de section (site : ContentRail). */
 
 import React from 'react';
-import {FlatList, Pressable, View} from 'react-native';
+import {FlatList, Pressable, View, StyleSheet} from 'react-native';
 import type {Content} from '@core/utils/contentDisplay';
 import {Icon, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
@@ -39,14 +39,8 @@ export function ContentRail({
   return (
     <View style={{gap: spacing.md}} testID={testID}>
       <View
-        style={{
-          alignItems: 'center',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          paddingLeft: 2.5,
-          paddingRight: 5,
-        }}>
-        <Text variant="subtitle" accessibilityRole="header" style={{flexShrink: 1}}>
+        style={styles.view1}>
+        <Text variant="subtitle" accessibilityRole="header" style={styles.text1}>
           {title}
         </Text>
         {onSeeAll ? (
@@ -54,7 +48,7 @@ export function ContentRail({
             onPress={onSeeAll}
             accessibilityRole="button"
             testID={testID ? `${testID}-all` : undefined}
-            style={{alignItems: 'center', flexDirection: 'row', gap: spacing.xs}}>
+            style={[styles.pressable1, {gap: spacing.xs}]}>
             <Text variant="bodySmall" color="secondary">
               {t('content.seeAll')}
             </Text>
@@ -67,8 +61,8 @@ export function ContentRail({
         data={items}
         keyExtractor={item => String(item.id)}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{paddingHorizontal: 0}}
-        ItemSeparatorComponent={() => <View style={{width: 13}} />}
+        contentContainerStyle={styles.flatList1}
+        ItemSeparatorComponent={() => <View style={styles.view2} />}
         renderItem={({item}) => (
           <View style={{width}}>
             <ContentCard
@@ -87,3 +81,17 @@ export function ContentRail({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingLeft: 2.5,
+    paddingRight: 5,
+  },
+  text1: {flexShrink: 1},
+  pressable1: {alignItems: 'center', flexDirection: 'row'},
+  flatList1: {paddingHorizontal: 0},
+  view2: {width: 13},
+});

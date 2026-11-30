@@ -7,7 +7,7 @@
  */
 
 import React, {useEffect, useRef, useState, useSyncExternalStore} from 'react';
-import {Alert, FlatList, TextInput, View} from 'react-native';
+import {Alert, FlatList, TextInput, View, StyleSheet} from 'react-native';
 import {ErrorState, LoadingState, Text, useSellerColors, useTheme, sellerMetrics} from '@shared/designsystem';
 import {textStyle} from '@shared/designsystem/components/textStyle';
 import {useTranslation} from '@shared/i18n';
@@ -56,7 +56,7 @@ export function SellerProductsScreen({header, onCreate, onEdit}: SellerProductsS
   const first = useRef(true);
 
   useEffect(() => {
-    void sellerProducts.load();
+    sellerProducts.load();
   }, []);
 
   useEffect(() => {
@@ -64,7 +64,7 @@ export function SellerProductsScreen({header, onCreate, onEdit}: SellerProductsS
       first.current = false;
       return;
     }
-    const id = setTimeout(() => void sellerProducts.setQuery(text), SEARCH_DELAY_MS);
+    const id = setTimeout(() => { sellerProducts.setQuery(text); }, SEARCH_DELAY_MS);
     return () => clearTimeout(id);
   }, [text]);
 
@@ -87,7 +87,7 @@ export function SellerProductsScreen({header, onCreate, onEdit}: SellerProductsS
         {
           text: t(`${P}.actions.archive`),
           style: 'destructive',
-          onPress: () => void sellerProducts.act(item.id, 'archive'),
+          onPress: () => { sellerProducts.act(item.id, 'archive'); },
         },
       ]);
       return;
@@ -96,7 +96,7 @@ export function SellerProductsScreen({header, onCreate, onEdit}: SellerProductsS
   };
 
   const top = (
-    <View style={{gap: 12, paddingHorizontal: sellerMetrics.margin, paddingBottom: 16}}>
+    <View style={[styles.view1, {paddingHorizontal: sellerMetrics.margin}]}>
       <Text variant="display" accessibilityRole="header" style={{color: sellerColors.ink}}>
         {t(`${P}.title`)}
       </Text>
@@ -112,7 +112,7 @@ export function SellerProductsScreen({header, onCreate, onEdit}: SellerProductsS
         onPress={onCreate}
         testID="seller-products-create"
       />
-      <SellerSegmented options={options} value={s.filter} onChange={f => void sellerProducts.setFilter(f)} />
+      <SellerSegmented options={options} value={s.filter} onChange={f => { sellerProducts.setFilter(f); }} />
       <TextInput
         value={text}
         onChangeText={setText}
@@ -122,14 +122,11 @@ export function SellerProductsScreen({header, onCreate, onEdit}: SellerProductsS
         returnKeyType="search"
         maxLength={80}
         testID="seller-products-search"
-        style={{
-          ...textStyle(theme, 'field'),
-          backgroundColor: sellerColors.surfaceMuted,
-          borderRadius: 9999,
-          color: sellerColors.ink,
-          minHeight: 52,
-          paddingHorizontal: 20,
-        }}
+        style={[
+          textStyle(theme, 'field'),
+          styles.searchField,
+          {backgroundColor: sellerColors.surfaceMuted, color: sellerColors.ink},
+        ]}
       />
       {s.actionError ? (
         <Text variant="bodySmall" accessibilityLiveRegion="polite" style={{color: sellerColors.negativeText}}>
@@ -145,7 +142,7 @@ export function SellerProductsScreen({header, onCreate, onEdit}: SellerProductsS
       <ErrorState
         message={t(productErrorKey(s.error))}
         retryLabel={t('common.retry')}
-        onRetry={() => void sellerProducts.load()}
+        onRetry={() => { sellerProducts.load(); }}
         testID="seller-products-error"
       />
     );
@@ -153,7 +150,10 @@ export function SellerProductsScreen({header, onCreate, onEdit}: SellerProductsS
     body = <LoadingState accessibilityLabel={t('content.loading')} testID="seller-products-loading" />;
   } else if (s.items.length === 0) {
     body = (
-      <Text variant="bodySmall" style={{color: sellerColors.inkMuted, padding: sellerMetrics.margin, textAlign: 'center'}} testID="seller-products-empty">
+      <Text variant="bodySmall" style={[
+        styles.text1,
+        {color: sellerColors.inkMuted, padding: sellerMetrics.margin},
+      ]} testID="seller-products-empty">
         {t(s.query ? `${P}.emptySearch` : `${P}.empty`)}
       </Text>
     );
@@ -166,9 +166,9 @@ export function SellerProductsScreen({header, onCreate, onEdit}: SellerProductsS
         keyExtractor={i => i.id}
         numColumns={2}
         columnWrapperStyle={{gap: sellerMetrics.gap, paddingHorizontal: sellerMetrics.margin}}
-        contentContainerStyle={{gap: 20, paddingBottom: 32}}
+        contentContainerStyle={styles.flatList1}
         keyboardShouldPersistTaps="handled"
-        style={{backgroundColor: sellerColors.bg, flex: 1}}
+        style={[styles.flatList2, {backgroundColor: sellerColors.bg}]}
         testID="seller-products"
         ListHeaderComponent={
           <>
@@ -177,7 +177,7 @@ export function SellerProductsScreen({header, onCreate, onEdit}: SellerProductsS
             {body}
           </>
         }
-        onEndReached={() => void sellerProducts.loadMore()}
+        onEndReached={() => { sellerProducts.loadMore(); }}
         onEndReachedThreshold={0.5}
         initialNumToRender={10}
         maxToRenderPerBatch={10}
@@ -213,9 +213,21 @@ export function SellerProductsScreen({header, onCreate, onEdit}: SellerProductsS
           label: t(`${P}.actions.${a}`),
           danger: a === 'archive',
         }))}
-        onSelect={id => menuFor && void run(menuFor, id as ProductAction)}
+        onSelect={id => {
+          if (menuFor) {
+            run(menuFor, id as ProductAction);
+          }
+        }}
         onClose={() => setMenuFor(null)}
       />
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  searchField: {borderRadius: 9999, minHeight: 52, paddingHorizontal: 20},
+  view1: {gap: 12, paddingBottom: 16},
+  text1: {textAlign: 'center'},
+  flatList1: {gap: 20, paddingBottom: 32},
+  flatList2: {flex: 1},
+});

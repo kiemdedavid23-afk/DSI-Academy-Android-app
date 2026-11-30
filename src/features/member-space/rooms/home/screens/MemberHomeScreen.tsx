@@ -58,8 +58,8 @@ function HomeSkeleton({colors, glass}: {colors: any; glass: any}) {
     />
   );
   return (
-    <View style={{padding: 16, gap: 16}} testID="home-skeleton">
-      <View style={[styles.glassCard, {backgroundColor: glass.bg, borderColor: glass.border, padding: 16, gap: 12}]}>
+    <View style={styles.view1} testID="home-skeleton">
+      <View style={[styles.glassCard, styles.view2, {backgroundColor: glass.bg, borderColor: glass.border}]}>
         {block(64, 12)}
         {block(140, 24)}
         {block(110, 11)}
@@ -67,21 +67,11 @@ function HomeSkeleton({colors, glass}: {colors: any; glass: any}) {
         {block(210, 26, 999)}
         {block('100%', 12)}
       </View>
-      <View style={{flexDirection: 'row', gap: 10}}>
+      <View style={styles.view3}>
         {[0, 1, 2].map(i => (
           <View
             key={i}
-            style={[
-              styles.glassCard,
-              {
-                flex: 1,
-                backgroundColor: glass.bg,
-                borderColor: glass.border,
-                alignItems: 'center',
-                padding: 12,
-                gap: 8,
-              },
-            ]}>
+            style={[styles.glassCard, styles.view4, {backgroundColor: glass.bg, borderColor: glass.border}]}>
             {block(24, 24, 12)}
             {block(56, 11)}
           </View>
@@ -90,10 +80,7 @@ function HomeSkeleton({colors, glass}: {colors: any; glass: any}) {
       {[0, 1].map(i => (
         <View
           key={i}
-          style={[
-            styles.glassCard,
-            {backgroundColor: glass.bg, borderColor: glass.border, padding: 16, gap: 12},
-          ]}>
+          style={[styles.glassCard, styles.view2, {backgroundColor: glass.bg, borderColor: glass.border}]}>
           {block(90, 14)}
           {block('100%', 44)}
         </View>
@@ -241,23 +228,14 @@ export function MemberHomeScreen() {
   return (
     <View style={styles.fill} testID="member-home">
       <ScrollView
-        contentContainerStyle={{paddingBottom: 24}}
+        contentContainerStyle={styles.scrollView1}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }>
         {error ? (
           <View
-            style={[
-              styles.glassCard,
-              {
-                margin: 16,
-                padding: 24,
-                backgroundColor: glass.bg,
-                borderColor: glass.border,
-                alignItems: 'center',
-              },
-            ]}>
-            <Text style={{color: colors.textSecondary, textAlign: 'center'}}>
+            style={[styles.glassCard, styles.view5, {backgroundColor: glass.bg, borderColor: glass.border}]}>
+            <Text style={[styles.text1, {color: colors.textSecondary}]}>
               {String(error)}
             </Text>
             <Pressable
@@ -270,7 +248,7 @@ export function MemberHomeScreen() {
                 },
               ]}
               accessibilityRole="button">
-              <Text style={{color: colors.goldPrestige, fontWeight: '600'}}>
+              <Text style={[styles.text2, {color: colors.goldPrestige}]}>
                 {t('common.retry')}
               </Text>
             </Pressable>
@@ -278,91 +256,47 @@ export function MemberHomeScreen() {
         ) : (
           <>
             {/* Hero */}
-            <View style={[styles.hero, {minHeight: heroMinH, paddingHorizontal: 16, paddingTop: 16}]}>
+            <View style={[styles.hero, styles.view6, {minHeight: heroMinH}]}>
               {/* Carte verre greeting */}
               <View
                 style={[
                   styles.glassCard,
-                  {
-                    backgroundColor: glass.bg,
-                    borderColor: glass.border,
-                    borderRadius: radii.lg,
-                    paddingVertical: 16,
-                    paddingHorizontal: 17.6,
-                    // glass shadow
-                    shadowColor: glass.shadowColor,
-                    shadowOffset: {width: 0, height: 8},
-                    shadowOpacity: 0.25,
-                    shadowRadius: 12,
-                    elevation: elevation.card,
-                  },
+                  styles.view7,
+                  {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg, shadowColor: glass.shadowColor, shadowOffset: {width: 0, height: 8}, elevation: elevation.card},
                 ]}>
-                <View style={{marginBottom: 14.4, gap: 2}}>
+                <View style={styles.view8}>
                   <Text
-                    style={{
-                      fontFamily: 'Fraunces-MediumItalic',
-                      fontSize: 15.2,
-                      fontWeight: '500',
-                      fontStyle: 'italic',
-                      color: colors.homeGold,
-                    }}>
+                    style={[styles.text3, {color: colors.homeGold}]}>
                     {t('drawer.hello')}
                   </Text>
                   <Text
-                    style={{
-                      fontFamily: 'Fraunces-Bold',
-                      fontSize: 24,
-                      fontWeight: '700',
-                      lineHeight: 28.8,
-                      color: colors.textPrimary,
-                    }}>
+                    style={[styles.text4, {color: colors.textPrimary}]}>
                     {prenom}
                   </Text>
                 </View>
 
-                <View style={{gap: 2}}>
+                <View style={styles.view9}>
                   <Text
-                    style={{
-                      fontSize: 12.48,
-                      fontWeight: '600',
-                      color: colors.textSecondary,
-                    }}>
+                    style={[styles.text5, {color: colors.textSecondary}]}>
                     {t('home.balanceTitle')}
                   </Text>
-                  <View style={{flexDirection: 'row', alignItems: 'baseline', gap: 6.4}}>
+                  <View style={styles.view10}>
                     <Text
-                      style={{
-                        fontFamily: 'Fraunces-Bold',
-                        fontSize: 38.4,
-                        fontWeight: '700',
-                        lineHeight: 42,
-                        color: colors.textPrimary,
-                        fontVariant: ['lining-nums'],
-                      }}>
+                      style={[styles.text6, {color: colors.textPrimary, fontVariant: ['lining-nums']}]}>
                       {soldeValue}
                     </Text>
                     <Text
-                      style={{
-                        fontFamily: 'Fraunces-MediumItalic',
-                        fontSize: 16.8,
-                        fontWeight: '500',
-                        fontStyle: 'italic',
-                        color: colors.homeGold,
-                      }}>
+                      style={[styles.text7, {color: colors.homeGold}]}>
                       DSI
                     </Text>
                   </View>
                 </View>
 
-                <View style={{marginTop: 12.8, gap: 8.8}}>
+                <View style={styles.view11}>
                   <View
                     style={[
                       styles.badge,
-                      subState === 'active' && {
-                        backgroundColor: colors.goldLight,
-                        borderWidth: 1,
-                        borderColor: colors.goldBorder,
-                      },
+                      subState === 'active' && [styles.view12, {backgroundColor: colors.goldLight, borderColor: colors.goldBorder}],
                       subState === 'expired' && {
                         backgroundColor: colors.badgeExpiredBg,
                       },
@@ -371,36 +305,26 @@ export function MemberHomeScreen() {
                       },
                     ]}>
                     <Text
-                      style={{
-                        fontSize: 12.48,
-                        fontWeight: '600',
-                        color:
+                      style={[
+                        styles.text5,
+                        {color:
                           subState === 'active'
                             ? colors.badgeActiveText
                             : subState === 'expired'
                               ? colors.badgeExpiredText
-                              : colors.badgeNoneText,
-                      }}>
+                              : colors.badgeNoneText},
+                      ]}>
                       {badgeLabel}
                       {finTexte ? ` · ${finTexte}` : ''}
                     </Text>
                   </View>
                   <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      alignItems: 'baseline',
-                      width: '100%',
-                    }}>
-                    <Text style={{fontSize: 13.12, color: colors.textSecondary}}>
+                    style={styles.view13}>
+                    <Text style={[styles.text8, {color: colors.textSecondary}]}>
                       {t('home.totalEarnedTitle')}
                     </Text>
                     <Text
-                      style={{
-                        fontSize: 13.12,
-                        fontWeight: '700',
-                        color: colors.textPrimary,
-                      }}>
+                      style={[styles.text9, {color: colors.textPrimary}]}>
                       {totalValue} DSI
                     </Text>
                   </View>
@@ -408,7 +332,7 @@ export function MemberHomeScreen() {
               </View>
 
               {/* 3 actions rapides en bas du hero */}
-              <View style={[styles.actions, {marginTop: 'auto'}]}>
+              <View style={[styles.actions, styles.view14]}>
                 {QUICK.map(q => (
                   <Pressable
                     key={q.screen}
@@ -425,17 +349,11 @@ export function MemberHomeScreen() {
                     accessibilityLabel={t(q.labelKey)}
                     android_ripple={{color: colors.blueLight}}
                     testID={`home-quick-${q.screen}`}>
-                    <View style={{width: 24, height: 24}}>
+                    <View style={styles.view15}>
                       <Icon name={q.icon} size={24} color={colors.textPrimary} />
                     </View>
                     <Text
-                      style={{
-                        fontSize: 12.5,
-                        fontWeight: '600',
-                        textAlign: 'center',
-                        lineHeight: 15,
-                        color: colors.textPrimary,
-                      }}
+                      style={[styles.text10, {color: colors.textPrimary}]}
                       numberOfLines={2}>
                       {t(q.labelKey)}
                     </Text>
@@ -445,52 +363,35 @@ export function MemberHomeScreen() {
             </View>
 
             {/* Feuille de cartes */}
-            <View style={{paddingHorizontal: 16, gap: 16, marginTop: 16}}>
+            <View style={styles.view16}>
               {/* Continuer */}
               <View
                 style={[
                   styles.glassCard,
-                  {
-                    backgroundColor: glass.bg,
-                    borderColor: glass.border,
-                    borderRadius: radii.lg,
-                    padding: 16,
-                  },
+                  styles.view17,
+                  {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg},
                 ]}>
                 <Text
-                  style={{
-                    fontFamily: 'Fraunces-Bold',
-                    fontSize: 16.8,
-                    fontWeight: '700',
-                    color: colors.textPrimary,
-                    marginBottom: 12,
-                  }}>
+                  style={[styles.text11, {color: colors.textPrimary}]}>
                   {t('premium.continueTitle')}
                 </Text>
                 {!continueEntry ? (
                   <>
-                    <Text style={{color: colors.textSecondary, fontSize: 14}}>
+                    <Text style={[styles.text12, {color: colors.textSecondary}]}>
                       {t('premium.continueEmpty')}
                     </Text>
-                    <View style={{flexDirection: 'row', gap: 8, marginTop: 12}}>
+                    <View style={styles.view18}>
                       <Pressable
                         onPress={goLibrary}
                         style={[
                           styles.btnAction,
-                          {
-                            backgroundColor: colors.bgSurfaceAlt,
-                            borderColor: colors.borderLight,
-                            flex: 1,
-                          },
+                          styles.pressable1,
+                          {backgroundColor: colors.bgSurfaceAlt, borderColor: colors.borderLight},
                         ]}
                         accessibilityRole="button"
                         testID="continue-library">
                         <Text
-                          style={{
-                            color: colors.textPrimary,
-                            fontWeight: '600',
-                            fontSize: 13.6,
-                          }}>
+                          style={[styles.text13, {color: colors.textPrimary}]}>
                           {t('houses.library')}
                         </Text>
                       </Pressable>
@@ -498,49 +399,36 @@ export function MemberHomeScreen() {
                         onPress={goFormations}
                         style={[
                           styles.btnAction,
-                          {
-                            backgroundColor: colors.bgDarkPremium,
-                            borderColor: colors.goldBorder,
-                            flex: 1,
-                          },
+                          styles.pressable1,
+                          {backgroundColor: colors.bgDarkPremium, borderColor: colors.goldBorder},
                         ]}
                         accessibilityRole="button"
                         testID="continue-formations">
                         <Text
-                          style={{
-                            color: colors.goldPrestige,
-                            fontWeight: '600',
-                            fontSize: 13.6,
-                          }}>
+                          style={[styles.text13, {color: colors.goldPrestige}]}>
                           {t('houses.formations')}
                         </Text>
                       </Pressable>
                     </View>
                   </>
                 ) : (
-                  <View style={{gap: 8}}>
-                    <Text style={{color: colors.textPrimary, fontWeight: '600'}}>
+                  <View style={styles.view19}>
+                    <Text style={[styles.text2, {color: colors.textPrimary}]}>
                       {continueEntry.title}
                     </Text>
                     {continueEntry.house ? (
-                      <Text style={{color: colors.textSecondary, fontSize: 13}}>
+                      <Text style={[styles.text14, {color: colors.textSecondary}]}>
                         {continueEntry.house}
                       </Text>
                     ) : null}
                     {typeof continueEntry.progress === 'number' ? (
                       <View
-                        style={{
-                          height: 6,
-                          borderRadius: 3,
-                          backgroundColor: colors.bgSurfaceAlt,
-                          overflow: 'hidden',
-                        }}>
+                        style={[styles.view20, {backgroundColor: colors.bgSurfaceAlt}]}>
                         <View
-                          style={{
-                            width: `${Math.min(100, continueEntry.progress)}%`,
-                            height: '100%',
-                            backgroundColor: colors.goldPrestige,
-                          }}
+                          style={[
+                            styles.view21,
+                            {width: `${Math.min(100, continueEntry.progress)}%`, backgroundColor: colors.goldPrestige},
+                          ]}
                         />
                       </View>
                     ) : null}
@@ -550,20 +438,12 @@ export function MemberHomeScreen() {
                       }}
                       style={[
                         styles.btnAction,
-                        {
-                          backgroundColor: colors.bgDarkPremium,
-                          borderColor: colors.goldBorder,
-                          alignSelf: 'flex-start',
-                          marginTop: 4,
-                        },
+                        styles.pressable2,
+                        {backgroundColor: colors.bgDarkPremium, borderColor: colors.goldBorder},
                       ]}
                       accessibilityRole="button">
                       <Text
-                        style={{
-                          color: colors.goldPrestige,
-                          fontWeight: '600',
-                          fontSize: 13.6,
-                        }}>
+                        style={[styles.text13, {color: colors.goldPrestige}]}>
                         {t('premium.continueCta')}
                       </Text>
                     </Pressable>
@@ -575,25 +455,15 @@ export function MemberHomeScreen() {
               <View
                 style={[
                   styles.glassCard,
-                  {
-                    backgroundColor: glass.bg,
-                    borderColor: glass.border,
-                    borderRadius: radii.lg,
-                    padding: 16,
-                  },
+                  styles.view17,
+                  {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg},
                 ]}>
                 <Text
-                  style={{
-                    fontFamily: 'Fraunces-Bold',
-                    fontSize: 16.8,
-                    fontWeight: '700',
-                    color: colors.textPrimary,
-                    marginBottom: 12,
-                  }}>
+                  style={[styles.text11, {color: colors.textPrimary}]}>
                   {t('home.recentActivity', {defaultValue: 'Activité récente'})}
                 </Text>
                 {recent.length === 0 ? (
-                  <Text style={{color: colors.textSecondary, fontSize: 13.6}}>
+                  <Text style={[styles.text15, {color: colors.textSecondary}]}>
                     {t('home.activityEmpty', {
                       defaultValue: 'Aucune activité récente',
                     })}
@@ -604,36 +474,27 @@ export function MemberHomeScreen() {
                     return (
                       <View
                         key={w.idRetrait}
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          gap: 12,
-                          marginBottom: 10,
-                        }}>
+                        style={styles.view22}>
                         <Text
-                          style={{flex: 1, color: colors.textPrimary, fontSize: 13.6}}
+                          style={[styles.text16, {color: colors.textPrimary}]}
                           numberOfLines={1}>
                           {`${t('rooms.withdrawals')} · ${new Intl.NumberFormat(
                             i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR',
                           ).format(w.montantDsiDemande)} DSI`}
                         </Text>
                         <Text
-                          style={{
-                            color: colors.textSecondary,
-                            fontSize: 12,
-                          }}>
+                          style={[styles.text17, {color: colors.textSecondary}]}>
                           {formatDate(w.dateDemande) ?? ''}
                         </Text>
                         <Text
-                          style={{
-                            fontWeight: '700',
-                            color: meta.isRejected
+                          style={[
+                            styles.text18,
+                            {color: meta.isRejected
                               ? colors.error
                               : meta.isTerminal
                                 ? colors.success
-                                : colors.textPrimary,
-                            fontSize: 13.6,
-                          }}>
+                                : colors.textPrimary},
+                          ]}>
                           {meta.labelKey ? t(meta.labelKey) : meta.status}
                         </Text>
                       </View>
@@ -646,25 +507,15 @@ export function MemberHomeScreen() {
               <View
                 style={[
                   styles.glassCard,
-                  {
-                    backgroundColor: glass.bg,
-                    borderColor: glass.border,
-                    borderRadius: radii.lg,
-                    padding: 16,
-                  },
+                  styles.view17,
+                  {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg},
                 ]}>
                 <Text
-                  style={{
-                    fontFamily: 'Fraunces-Bold',
-                    fontSize: 16.8,
-                    fontWeight: '700',
-                    color: colors.textPrimary,
-                    marginBottom: 12,
-                  }}>
+                  style={[styles.text11, {color: colors.textPrimary}]}>
                   {t('home.favorites', {defaultValue: 'Favoris'})}
                 </Text>
                 {favorites.length === 0 ? (
-                  <Text style={{color: colors.textSecondary, fontSize: 13.6}}>
+                  <Text style={[styles.text15, {color: colors.textSecondary}]}>
                     {t('home.favoritesEmpty', {
                       defaultValue: 'Aucun favori pour le moment',
                     })}
@@ -673,17 +524,13 @@ export function MemberHomeScreen() {
                   favorites.map((f, idx) => (
                     <View
                       key={f.id ?? idx}
-                      style={{
-                        paddingVertical: 8,
-                        borderBottomWidth: idx < favorites.length - 1 ? StyleSheet.hairlineWidth : 0,
-                        borderBottomColor: colors.borderLight,
-                      }}>
+                      style={[
+                        styles.view24,
+                        idx < favorites.length - 1 ? {borderBottomWidth: StyleSheet.hairlineWidth} : styles.view23,
+                        {borderBottomColor: colors.borderLight},
+                      ]}>
                       <Text
-                        style={{
-                          color: colors.textPrimary,
-                          fontWeight: '600',
-                          fontSize: 14,
-                        }}
+                        style={[styles.text19, {color: colors.textPrimary}]}
                         numberOfLines={1}>
                         {f.title}
                       </Text>
@@ -740,4 +587,65 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
   },
+  view1: {padding: 16, gap: 16},
+  view2: {padding: 16, gap: 12},
+  view3: {flexDirection: 'row', gap: 10},
+  view4: {flex: 1, alignItems: 'center', padding: 12, gap: 8},
+  scrollView1: {paddingBottom: 24},
+  view5: {margin: 16, padding: 24, alignItems: 'center'},
+  text1: {textAlign: 'center'},
+  text2: {fontWeight: '600'},
+  view6: {paddingHorizontal: 16, paddingTop: 16},
+  view7: {paddingVertical: 16, paddingHorizontal: 17.6, shadowOpacity: 0.25, shadowRadius: 12},
+  view8: {marginBottom: 14.4, gap: 2},
+  text3: {
+    fontFamily: 'Fraunces-MediumItalic',
+    fontSize: 15.2,
+    fontWeight: '500',
+    fontStyle: 'italic',
+  },
+  text4: {fontFamily: 'Fraunces-Bold', fontSize: 24, fontWeight: '700', lineHeight: 28.8},
+  view9: {gap: 2},
+  text5: {fontSize: 12.48, fontWeight: '600'},
+  view10: {flexDirection: 'row', alignItems: 'baseline', gap: 6.4},
+  text6: {fontFamily: 'Fraunces-Bold', fontSize: 38.4, fontWeight: '700', lineHeight: 42},
+  text7: {
+    fontFamily: 'Fraunces-MediumItalic',
+    fontSize: 16.8,
+    fontWeight: '500',
+    fontStyle: 'italic',
+  },
+  view11: {marginTop: 12.8, gap: 8.8},
+  view12: {borderWidth: 1},
+  view13: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    width: '100%',
+  },
+  text8: {fontSize: 13.12},
+  text9: {fontSize: 13.12, fontWeight: '700'},
+  view14: {marginTop: 'auto'},
+  view15: {width: 24, height: 24},
+  text10: {fontSize: 12.5, fontWeight: '600', textAlign: 'center', lineHeight: 15},
+  view16: {paddingHorizontal: 16, gap: 16, marginTop: 16},
+  view17: {padding: 16},
+  text11: {fontFamily: 'Fraunces-Bold', fontSize: 16.8, fontWeight: '700', marginBottom: 12},
+  text12: {fontSize: 14},
+  view18: {flexDirection: 'row', gap: 8, marginTop: 12},
+  pressable1: {flex: 1},
+  text13: {fontWeight: '600', fontSize: 13.6},
+  view19: {gap: 8},
+  text14: {fontSize: 13},
+  view20: {height: 6, borderRadius: 3, overflow: 'hidden'},
+  view21: {height: '100%'},
+  pressable2: {alignSelf: 'flex-start', marginTop: 4},
+  text15: {fontSize: 13.6},
+  view22: {flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10},
+  text16: {flex: 1, fontSize: 13.6},
+  text17: {fontSize: 12},
+  text18: {fontWeight: '700', fontSize: 13.6},
+  view23: {borderBottomWidth: 0},
+  view24: {paddingVertical: 8},
+  text19: {fontWeight: '600', fontSize: 14},
 });

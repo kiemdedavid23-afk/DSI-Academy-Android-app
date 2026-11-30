@@ -155,7 +155,7 @@ export function createPdfReaderStore() {
       if (timer) {
         clearTimeout(timer);
       }
-      timer = setTimeout(() => void persist(), PDF_SAVE_DELAY_MS);
+      timer = setTimeout(() => { persist(); }, PDF_SAVE_DELAY_MS);
     },
     close: async (expectedId?: number) => {
       if (expectedId !== undefined && store.getState().contentId !== expectedId) {
@@ -177,12 +177,12 @@ export function createPdfReaderStore() {
         timer = null;
       }
       pending = null;
-      void release();
+      release();
       store.replace(INITIAL);
     },
     purge: () => {
       api.reset();
-      void clearPdfCache();
+      clearPdfCache();
     },
   };
   storeRegistry.register(api);

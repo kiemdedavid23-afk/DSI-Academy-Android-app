@@ -3,7 +3,7 @@
  */
 
 import React, {useCallback, useState, useSyncExternalStore} from 'react';
-import {View, Pressable, Alert, BackHandler} from 'react-native';
+import {View, Pressable, Alert, BackHandler, StyleSheet} from 'react-native';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {Text, useTheme, Icon, MemberAvatar} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
@@ -54,7 +54,7 @@ export function MemberSettingsScreen() {
         text: t('settings.logout'),
         style: 'destructive',
         onPress: () => {
-          void logoutMember();
+          logoutMember();
         },
       },
     ]);
@@ -98,26 +98,19 @@ export function MemberSettingsScreen() {
       <Pressable
         onPress={() => navigation.navigate('MemberProfile')}
         accessibilityRole="button"
-        style={{
-          backgroundColor: colors.bgSurface,
-          borderColor: colors.borderLight,
-          borderWidth: 1,
-          borderRadius: radii.lg + 6,
-          paddingVertical: 16,
-          paddingHorizontal: 18,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 14,
-        }}>
+        style={[
+          styles.pressable1,
+          {backgroundColor: colors.bgSurface, borderColor: colors.borderLight, borderRadius: radii.lg + 6},
+        ]}>
         <MemberAvatar
           initials={`${p?.prenom?.[0] || 'D'}${p?.nom?.[0] || ''}`.toUpperCase()}
           size="md"
         />
-        <View style={{flex: 1, gap: 2}}>
-          <Text style={{fontSize: 18, fontWeight: '700', color: colors.textPrimary}}>
+        <View style={styles.view1}>
+          <Text style={[styles.text1, {color: colors.textPrimary}]}>
             {fullName}
           </Text>
-          <Text style={{fontSize: 14, color: colors.textSecondary}}>
+          <Text style={[styles.text2, {color: colors.textSecondary}]}>
             {p?.identifiantDsi || '—'}
           </Text>
         </View>
@@ -178,3 +171,17 @@ export function MemberSettingsScreen() {
     </SettingsScaffold>
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {
+    borderWidth: 1,
+    paddingVertical: 16,
+    paddingHorizontal: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  view1: {flex: 1, gap: 2},
+  text1: {fontSize: 18, fontWeight: '700'},
+  text2: {fontSize: 14},
+});

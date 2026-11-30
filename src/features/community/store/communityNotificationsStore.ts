@@ -44,7 +44,7 @@ export function refreshNotifications(): void {
   if (isRateLimited('community') || (state.status === 'error' && !state.data)) {
     return;
   }
-  void communityNotificationsStore.load({force: true});
+  communityNotificationsStore.load({force: true});
 }
 
 /**

@@ -1,5 +1,5 @@
 import React from 'react';
-import {Pressable, View} from 'react-native';
+import {Pressable, View, StyleSheet} from 'react-native';
 import type {CommunityPeer} from '../store/communityTypes';
 import {MemberAvatar, Text, useTheme} from '@shared/designsystem';
 import {initialsOf} from '@shared/community';
@@ -20,27 +20,23 @@ export function PersonRow({peer, subtitle, onPress, actions, testID}: Props) {
   return (
     <View
       testID={testID}
-      style={{
-        borderWidth: 1,
-        borderColor: glass.border,
-        backgroundColor: glass.bg,
-        borderRadius: radii.lg,
-        padding: spacing.md,
-        gap: spacing.sm,
-      }}>
+      style={[
+        styles.view1,
+        {borderColor: glass.border, backgroundColor: glass.bg, borderRadius: radii.lg, padding: spacing.md, gap: spacing.sm},
+      ]}>
       <Pressable
         onPress={onPress}
         disabled={!onPress}
         accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={`${peer.displayName} ${peer.publicPseudonym}`}
-        style={{flexDirection: 'row', alignItems: 'center', gap: spacing.md}}>
+        style={[styles.pressable1, {gap: spacing.md}]}>
         <MemberAvatar
           initials={initialsOf(peer.displayName)}
           size="sm"
           src={peer.avatarThumbUrl ?? peer.avatarUrl}
           onImageError={refreshAfterImageError}
         />
-        <View style={{flex: 1, gap: 2}}>
+        <View style={styles.view2}>
           <Text variant="bodyStrong">{peer.displayName}</Text>
           <Text variant="captionStrong" color="gold">
             {peer.publicPseudonym}
@@ -53,10 +49,17 @@ export function PersonRow({peer, subtitle, onPress, actions, testID}: Props) {
         </View>
       </Pressable>
       {actions ? (
-        <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm}}>
+        <View style={[styles.view3, {gap: spacing.sm}]}>
           {actions}
         </View>
       ) : null}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {borderWidth: 1},
+  pressable1: {flexDirection: 'row', alignItems: 'center'},
+  view2: {flex: 1, gap: 2},
+  view3: {flexDirection: 'row', flexWrap: 'wrap'},
+});

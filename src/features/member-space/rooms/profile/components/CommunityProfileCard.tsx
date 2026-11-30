@@ -51,7 +51,7 @@ export function CommunityProfileCard({suggestedDisplayName = ''}: Props) {
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => {
-    void communityMeStore.load();
+    communityMeStore.load();
     const list = timers.current;
     return () => list.forEach(clearTimeout);
   }, []);
@@ -91,11 +91,11 @@ export function CommunityProfileCard({suggestedDisplayName = ''}: Props) {
     testID: string,
   ) => (
     <View style={{gap: spacing.sm}} testID={testID}>
-      <Text style={{fontSize: 15.2, fontWeight: '700', color: colors.textPrimary}}>
+      <Text style={[styles.text1, {color: colors.textPrimary}]}>
         {title}
       </Text>
-      <Text style={{fontSize: 13.5, color: colors.textSecondary}}>{text}</Text>
-      <View style={{flexDirection: 'row'}}>
+      <Text style={[styles.text2, {color: colors.textSecondary}]}>{text}</Text>
+      <View style={styles.view1}>
         <Button label={actionLabel} onPress={onAction} />
       </View>
     </View>
@@ -106,7 +106,7 @@ export function CommunityProfileCard({suggestedDisplayName = ''}: Props) {
       case 'loading':
         return (
           <View
-            style={{alignItems: 'center', paddingVertical: spacing.lg}}
+            style={[styles.view2, {paddingVertical: spacing.lg}]}
             testID="community-profile-skeleton">
             <ActivityIndicator color={colors.bluePrimary} />
           </View>
@@ -132,7 +132,7 @@ export function CommunityProfileCard({suggestedDisplayName = ''}: Props) {
           t('communityProfile.errorTitle'),
           t('communityProfile.errors.generic'),
           t('common.retry'),
-          () => void communityMeStore.load({force: true}),
+          () => { communityMeStore.load({force: true}); },
           'community-profile-error',
         );
       case 'needsProfile':
@@ -171,22 +171,22 @@ export function CommunityProfileCard({suggestedDisplayName = ''}: Props) {
     const visible = profile.discoverable !== false;
     return (
       <View style={{gap: spacing.md}} testID="community-profile-ready">
-        <View style={{flexDirection: 'row', alignItems: 'center', gap: spacing.md}}>
+        <View style={[styles.view3, {gap: spacing.md}]}>
           <MemberAvatar
             src={profile.avatarUrl}
             initials={initialsOf(profile.displayName)}
             size="md"
             onImageError={refreshAfterImageError}
           />
-          <View style={{flex: 1}}>
+          <View style={styles.view4}>
             <Text
-              style={{fontSize: 16, fontWeight: '700', color: colors.textPrimary}}
+              style={[styles.text3, {color: colors.textPrimary}]}
               accessibilityLabel={t('communityProfile.photo.alt', {
                 name: profile.displayName,
               })}>
               {profile.displayName}
             </Text>
-            <Text style={{fontSize: 14, color: colors.textSecondary}}>
+            <Text style={[styles.text4, {color: colors.textSecondary}]}>
               {profile.publicPseudonym || `@${profile.pseudonym}`}
             </Text>
           </View>
@@ -198,16 +198,10 @@ export function CommunityProfileCard({suggestedDisplayName = ''}: Props) {
                 ? t('communityProfile.copied')
                 : t('communityProfile.copyPseudonym')
             }
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: radii.md,
-              borderWidth: 1,
-              borderColor: colors.borderLight,
-              backgroundColor: colors.bgSurfaceAlt,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
+            style={[
+              styles.pressable1,
+              {borderRadius: radii.md, borderColor: colors.borderLight, backgroundColor: colors.bgSurfaceAlt},
+            ]}>
             <Icon
               name={copied ? 'CheckIcon' : 'CopyIcon'}
               size={18}
@@ -216,21 +210,18 @@ export function CommunityProfileCard({suggestedDisplayName = ''}: Props) {
           </Pressable>
         </View>
         <Text
-          style={{
-            fontSize: 12.5,
-            color: visible ? colors.success : colors.textMuted,
-          }}>
+          style={[styles.text5, {color: visible ? colors.success : colors.textMuted}]}>
           {visible
             ? t('communityProfile.visibleInSearch')
             : t('communityProfile.hiddenFromSearch')}
         </Text>
         <CommunityAvatarPicker hasPhoto={Boolean(profile.avatarUrl)} />
         {copyError ? (
-          <Text accessibilityRole="alert" style={{fontSize: 12.5, color: colors.error}}>
+          <Text accessibilityRole="alert" style={[styles.text5, {color: colors.error}]}>
             {t('profile.copyError')}
           </Text>
         ) : null}
-        <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm}}>
+        <View style={[styles.view5, {gap: spacing.sm}]}>
           <Button
             label={t('communityProfile.edit')}
             onPress={() => setEditing(true)}
@@ -260,16 +251,16 @@ export function CommunityProfileCard({suggestedDisplayName = ''}: Props) {
         },
       ]}
       testID="community-profile-card">
-      <Text style={{fontSize: 16, fontWeight: '700', color: colors.textPrimary}}>
+      <Text style={[styles.text3, {color: colors.textPrimary}]}>
         {t('communityProfile.title')}
       </Text>
-      <Text style={{fontSize: 12.5, color: colors.textMuted}}>
+      <Text style={[styles.text5, {color: colors.textMuted}]}>
         {t('communityProfile.subtitle')}
       </Text>
       {notice ? (
         <Text
           accessibilityRole="alert"
-          style={{fontSize: 13, color: colors.success}}>
+          style={[styles.text6, {color: colors.success}]}>
           {notice}
         </Text>
       ) : null}
@@ -280,4 +271,22 @@ export function CommunityProfileCard({suggestedDisplayName = ''}: Props) {
 
 const styles = StyleSheet.create({
   card: {borderWidth: 1},
+  text1: {fontSize: 15.2, fontWeight: '700'},
+  text2: {fontSize: 13.5},
+  view1: {flexDirection: 'row'},
+  view2: {alignItems: 'center'},
+  view3: {flexDirection: 'row', alignItems: 'center'},
+  view4: {flex: 1},
+  text3: {fontSize: 16, fontWeight: '700'},
+  text4: {fontSize: 14},
+  pressable1: {
+    width: 38,
+    height: 38,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  text5: {fontSize: 12.5},
+  view5: {flexDirection: 'row', flexWrap: 'wrap'},
+  text6: {fontSize: 13},
 });

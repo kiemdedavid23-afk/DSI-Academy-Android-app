@@ -157,7 +157,7 @@ export function createRealtimeStore(client: RealtimeClient, ports: RealtimePorts
       const support = markSupportPending && supportOpen;
       markChatPending = false;
       markSupportPending = false;
-      void (async () => {
+      (async () => {
         try {
           await ports.notifications.reload();
           if (chatId) {
@@ -223,10 +223,10 @@ export function createRealtimeStore(client: RealtimeClient, ports: RealtimePorts
     lastListReloadAt = now();
     ports.conversations.reload();
     if (activeChatId) {
-      void ports.chat.catchUp(activeChatId);
+      ports.chat.catchUp(activeChatId);
     }
     if (supportOpen) {
-      void ports.support.catchUp();
+      ports.support.catchUp();
     }
     scheduleNotificationsRefresh(activeChatId !== null, supportOpen);
     resyncListeners.forEach(l => {
@@ -389,7 +389,7 @@ export const realtimeStore = createRealtimeStore(client, {
   conversations: {
     applyIncoming: applyIncomingMessage,
     reload: () => {
-      void conversationsStore.load({force: true});
+      conversationsStore.load({force: true});
     },
   },
   lifecycle: {

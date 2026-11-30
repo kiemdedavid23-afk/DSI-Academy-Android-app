@@ -51,7 +51,7 @@ function bindHttpAuth(): void {
     getAccessProof: () => memorySession?.accessProof ?? null,
     onUnauthorized: ctx => {
       if (ctx.auth === 'bearer' && ctx.status === 401) {
-        void sessionStore.expireSession('unauthorized');
+        sessionStore.expireSession('unauthorized');
       }
     },
   });
@@ -281,7 +281,7 @@ export const sessionStore = {
     bindHttpAuth();
     emit();
     emitCleared();
-    void clearSecure();
+    clearSecure();
     sessionExpiryWatch.reschedule();
   },
 

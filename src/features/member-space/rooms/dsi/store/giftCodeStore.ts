@@ -83,6 +83,6 @@ export const giftCodeStore = {
       return;
     }
     set({submitting: false, successAmount: res.montantDsi});
-    void memberBalanceStore.load({force: true});
+    memberBalanceStore.load({force: true});
   },
 };

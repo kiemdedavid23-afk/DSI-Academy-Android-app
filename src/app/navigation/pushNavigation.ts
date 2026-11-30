@@ -88,7 +88,7 @@ export function startPushNavigation(): () => void {
   if (stopStart) {
     return stopStart;
   }
-  void readInitialOpenedPush().then(initial => {
+  readInitialOpenedPush().then(initial => {
     if (initial) {
       handleOpenedPush(initial);
     }

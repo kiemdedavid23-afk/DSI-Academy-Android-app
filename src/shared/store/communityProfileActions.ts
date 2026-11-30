@@ -163,10 +163,10 @@ export function refreshAfterImageError(): void {
     return;
   }
   lastImageRefreshAt = now;
-  void communityMeStore.load({force: true});
+  communityMeStore.load({force: true});
 }
 
 /** « Se reconnecter » : fin de session, retour à la connexion (R-NAV-1). */
 export function reconnectMember(): void {
-  void sessionStore.expireSession('unauthorized');
+  sessionStore.expireSession('unauthorized');
 }

@@ -4,7 +4,7 @@
  */
 
 import React, {useCallback} from 'react';
-import {View} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import {WebView} from 'react-native-webview';
 import {ErrorState, LoadingState, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
@@ -25,7 +25,7 @@ export function CommerceLinkScreen({url, onClose}: CommerceLinkScreenProps) {
 
   if (!isAllowedLinkUrl(url)) {
     return (
-      <View style={{flex: 1, backgroundColor: colors.bgApp}}>
+      <View style={[styles.view1, {backgroundColor: colors.bgApp}]}>
         <ErrorState
           message={t('mp.orders.accessErrors.unknown')}
           retryLabel={t('common.close')}
@@ -37,7 +37,7 @@ export function CommerceLinkScreen({url, onClose}: CommerceLinkScreenProps) {
   }
 
   return (
-    <View style={{flex: 1, backgroundColor: colors.bgApp}} testID="screen-commerce-link">
+    <View style={[styles.view1, {backgroundColor: colors.bgApp}]} testID="screen-commerce-link">
       <WebView
         source={{uri: url}}
         originWhitelist={HTTPS_ORIGIN_WHITELIST}
@@ -52,3 +52,7 @@ export function CommerceLinkScreen({url, onClose}: CommerceLinkScreenProps) {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flex: 1},
+});

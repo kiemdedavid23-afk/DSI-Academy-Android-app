@@ -27,8 +27,8 @@ export function SettingsAccountView({onBack}: {onBack: () => void}) {
   );
 
   useEffect(() => {
-    void memberProfileStore.load();
-    void memberSubscriptionStore.load();
+    memberProfileStore.load();
+    memberSubscriptionStore.load();
   }, []);
 
   const p = profile.data;

@@ -1,7 +1,7 @@
 /** Bouton pastille de l'espace vendeur : gris (secondaire) ou orange à dégradé. */
 
 import React from 'react';
-import {ActivityIndicator, Pressable, View} from 'react-native';
+import {ActivityIndicator, Pressable, View, StyleSheet} from 'react-native';
 import {Text, useSellerColors, sellerMetrics} from '@shared/designsystem';
 import {SellerGradientFill} from './SellerGradientFill';
 
@@ -49,7 +49,7 @@ export function SellerPillButton({
         paddingHorizontal: 20,
       })}>
       {orange ? <SellerGradientFill /> : null}
-      <View style={{alignItems: 'center', flexDirection: 'row', gap: 8}}>
+      <View style={styles.view1}>
         {loading ? (
           <ActivityIndicator
             size="small"
@@ -68,3 +68,7 @@ export function SellerPillButton({
     </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {alignItems: 'center', flexDirection: 'row', gap: 8},
+});

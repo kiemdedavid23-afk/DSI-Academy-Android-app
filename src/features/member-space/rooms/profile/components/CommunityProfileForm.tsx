@@ -5,7 +5,7 @@
  */
 
 import React, {useState} from 'react';
-import {Pressable, Switch, View} from 'react-native';
+import {Pressable, Switch, View, StyleSheet} from 'react-native';
 import {Button, Text, TextField, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {
@@ -170,7 +170,7 @@ export function CommunityProfileForm({
         testID="community-form-pseudonym"
       />
       {isEdit && pseudonymChanged && isPseudonymValid(normalized) ? (
-        <Text style={{fontSize: 12.5, color: colors.textSecondary}}>
+        <Text style={[styles.text1, {color: colors.textSecondary}]}>
           {t('communityProfile.pseudonymChangeWarning', {
             old: `@${currentPseudonym}`,
           })}
@@ -183,13 +183,13 @@ export function CommunityProfileForm({
         accessibilityState={{checked: discoverable, disabled: saving}}
         accessibilityLabel={t('communityProfile.discoverableLabel')}
         disabled={saving}
-        style={{flexDirection: 'row', alignItems: 'center', gap: spacing.md}}
+        style={[styles.pressable1, {gap: spacing.md}]}
         testID="community-form-discoverable">
-        <View style={{flex: 1, gap: spacing.xs}}>
-          <Text style={{fontSize: 14.5, fontWeight: '600', color: colors.textPrimary}}>
+        <View style={[styles.view1, {gap: spacing.xs}]}>
+          <Text style={[styles.text2, {color: colors.textPrimary}]}>
             {t('communityProfile.discoverableLabel')}
           </Text>
-          <Text style={{fontSize: 12, color: colors.textMuted}}>
+          <Text style={[styles.text3, {color: colors.textMuted}]}>
             {t('communityProfile.discoverableHint')}
           </Text>
         </View>
@@ -199,13 +199,13 @@ export function CommunityProfileForm({
       {otherError ? (
         <Text
           accessibilityRole="alert"
-          style={{fontSize: 13, color: colors.error}}
+          style={[styles.text4, {color: colors.error}]}
           testID="community-form-error">
           {errText(otherError)}
         </Text>
       ) : null}
 
-      <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm}}>
+      <View style={[styles.view2, {gap: spacing.sm}]}>
         <Button
           label={
             saving
@@ -231,3 +231,13 @@ export function CommunityProfileForm({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  text1: {fontSize: 12.5},
+  pressable1: {flexDirection: 'row', alignItems: 'center'},
+  view1: {flex: 1},
+  text2: {fontSize: 14.5, fontWeight: '600'},
+  text3: {fontSize: 12},
+  text4: {fontSize: 13},
+  view2: {flexDirection: 'row', flexWrap: 'wrap'},
+});

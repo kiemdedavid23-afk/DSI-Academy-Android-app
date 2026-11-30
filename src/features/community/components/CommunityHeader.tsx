@@ -6,7 +6,7 @@
  */
 
 import React, {useState} from 'react';
-import {ImageBackground, Pressable, View} from 'react-native';
+import {ImageBackground, Pressable, View, StyleSheet} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {
   Icon,
@@ -62,16 +62,10 @@ function RoundButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       testID={testID}
-      style={{
-        width: touch.min,
-        height: touch.min,
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderRadius: radii.round,
-        borderWidth: 1,
-        borderColor: onBanner ? withAlpha(colors.textOnDark, 0.28) : glass.border,
-        backgroundColor: onBanner ? withAlpha(colors.textOnDark, 0.12) : glass.bg,
-      }}>
+      style={[
+        styles.pressable1,
+        {width: touch.min, height: touch.min, borderRadius: radii.round, borderColor: onBanner ? withAlpha(colors.textOnDark, 0.28) : glass.border, backgroundColor: onBanner ? withAlpha(colors.textOnDark, 0.12) : glass.bg},
+      ]}>
       <Icon name={icon} size={22} color={onBanner ? colors.textOnDark : colors.textPrimary} />
     </Pressable>
   );
@@ -85,7 +79,7 @@ export function CommunityHeader({variant, active, onNavigate}: Props) {
   const onBanner = variant === 'home';
 
   const actions = (
-    <View style={{flexDirection: 'row', gap: spacing.sm}}>
+    <View style={[styles.view1, {gap: spacing.sm}]}>
       <RoundButton
         icon="SearchIcon"
         label={t('communityApp.actions.findMember')}
@@ -104,7 +98,7 @@ export function CommunityHeader({variant, active, onNavigate}: Props) {
   );
 
   const eyebrow = (
-    <Text variant="micro" color="gold" style={{letterSpacing: 1.6, textTransform: 'uppercase'}}>
+    <Text variant="micro" color="gold" style={styles.text1}>
       {t('communityApp.eyebrow')}
     </Text>
   );
@@ -129,19 +123,12 @@ export function CommunityHeader({variant, active, onNavigate}: Props) {
         <ImageBackground
           source={COMMUNITY_BANNER}
           resizeMode="cover"
-          style={{
-            minHeight: 170,
-            padding: spacing.lg,
-            justifyContent: 'space-between',
-            gap: spacing.xxl,
-            overflow: 'hidden',
-            borderRadius: radii.lg,
-            borderWidth: 1,
-            borderColor: colors.goldBorder,
-            backgroundColor: colors.bgDarkPremium,
-          }}>
+          style={[
+            styles.imageBackground1,
+            {padding: spacing.lg, gap: spacing.xxl, borderRadius: radii.lg, borderColor: colors.goldBorder, backgroundColor: colors.bgDarkPremium},
+          ]}>
           <Scrim from={0.25} to={0.88} />
-          <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
+          <View style={styles.view2}>
             {eyebrow}
             {actions}
           </View>
@@ -149,14 +136,14 @@ export function CommunityHeader({variant, active, onNavigate}: Props) {
             <Text variant="title" color="onDark" accessibilityRole="header">
               {t('communityApp.titles.home')}
             </Text>
-            <Text variant="bodySmall" color="onDark" style={{opacity: 0.85, marginTop: spacing.xs}}>
+            <Text variant="bodySmall" color="onDark" style={[styles.text2, {marginTop: spacing.xs}]}>
               {t('communityApp.banner')}
             </Text>
           </View>
         </ImageBackground>
       ) : (
-        <View style={{flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between'}}>
-          <View style={{flex: 1}}>
+        <View style={styles.view3}>
+          <View style={styles.view4}>
             {eyebrow}
             <Text variant="greeting" accessibilityRole="header">
               {t(`communityApp.titles.${active}`)}
@@ -166,7 +153,7 @@ export function CommunityHeader({variant, active, onNavigate}: Props) {
         </View>
       )}
 
-      <View accessibilityRole="tablist" style={{flexDirection: 'row', gap: spacing.sm}}>
+      <View accessibilityRole="tablist" style={[styles.view1, {gap: spacing.sm}]}>
         {TABS.map(tab => {
           const selected = tab === active;
           return (
@@ -177,16 +164,10 @@ export function CommunityHeader({variant, active, onNavigate}: Props) {
               accessibilityRole="tab"
               accessibilityState={{selected}}
               testID={`community-tab-${tab}`}
-              style={{
-                flex: 1,
-                minHeight: touch.min,
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: radii.pill,
-                borderWidth: 1,
-                borderColor: selected ? colors.goldPrestige : glass.border,
-                backgroundColor: selected ? colors.goldLight : glass.bg,
-              }}>
+              style={[
+                styles.pressable2,
+                {minHeight: touch.min, borderRadius: radii.pill, borderColor: selected ? colors.goldPrestige : glass.border, backgroundColor: selected ? colors.goldLight : glass.bg},
+              ]}>
               <Text variant="bodySmallStrong" color={selected ? 'primary' : 'secondary'}>
                 {t(`communityApp.tabs.${tab}`)}
               </Text>
@@ -205,3 +186,20 @@ export function CommunityHeader({variant, active, onNavigate}: Props) {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {alignItems: 'center', justifyContent: 'center', borderWidth: 1},
+  view1: {flexDirection: 'row'},
+  text1: {letterSpacing: 1.6, textTransform: 'uppercase'},
+  imageBackground1: {
+    minHeight: 170,
+    justifyContent: 'space-between',
+    overflow: 'hidden',
+    borderWidth: 1,
+  },
+  view2: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
+  text2: {opacity: 0.85},
+  view3: {flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between'},
+  view4: {flex: 1},
+  pressable2: {flex: 1, alignItems: 'center', justifyContent: 'center', borderWidth: 1},
+});

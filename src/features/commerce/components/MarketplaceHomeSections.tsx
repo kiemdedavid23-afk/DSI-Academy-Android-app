@@ -4,7 +4,7 @@
  */
 
 import React, {useEffect, useMemo, useSyncExternalStore} from 'react';
-import {Pressable, View} from 'react-native';
+import {Pressable, View, StyleSheet} from 'react-native';
 import {Text, useTheme, withAlpha} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {MARKETPLACE_STORES} from '../store/marketplaceStores';
@@ -32,7 +32,7 @@ export function MarketplaceHomeSections({
   const trending = useSyncExternalStore(store.subscribe, store.getState);
 
   useEffect(() => {
-    void store.load();
+    store.load();
   }, [store]);
 
   const newest = useMemo(
@@ -60,23 +60,18 @@ export function MarketplaceHomeSections({
             aspect={16 / 10}
             style={{borderRadius: radii.lg, borderColor: colors.goldBorder}}>
             <View
-              style={{
-                backgroundColor: withAlpha(colors.bgDarkPremium, 0.72),
-                bottom: 0,
-                gap: 4,
-                left: 0,
-                padding: spacing.lg,
-                position: 'absolute',
-                right: 0,
-              }}>
-              <Text variant="micro" style={{color: colors.goldPrestige, textTransform: 'uppercase'}}>
+              style={[
+                styles.view1,
+                {backgroundColor: withAlpha(colors.bgDarkPremium, 0.72), padding: spacing.lg},
+              ]}>
+              <Text variant="micro" style={[styles.text1, {color: colors.goldPrestige}]}>
                 {t('mp.home.featuredEyebrow')}
               </Text>
               <Text variant="subtitle" numberOfLines={2} style={{color: colors.textOnDark}}>
                 {featured.title}
               </Text>
               {featured.storeName ? (
-                <Text variant="caption" numberOfLines={1} style={{color: colors.textOnDark, opacity: 0.9}}>
+                <Text variant="caption" numberOfLines={1} style={[styles.text2, {color: colors.textOnDark}]}>
                   {featured.storeName}
                 </Text>
               ) : null}
@@ -109,3 +104,9 @@ export function MarketplaceHomeSections({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {bottom: 0, gap: 4, left: 0, position: 'absolute', right: 0},
+  text1: {textTransform: 'uppercase'},
+  text2: {opacity: 0.9},
+});

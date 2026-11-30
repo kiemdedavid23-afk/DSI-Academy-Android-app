@@ -66,15 +66,8 @@ export function ContentCard({item, categoryName, badge, onPress}: ContentCardPro
           <View
             style={[
               styles.pill,
-              {
-                backgroundColor: dark,
-                borderColor: withAlpha(colors.textOnDark, 0.2),
-                borderRadius: radii.pill,
-                borderWidth: 1,
-                bottom: spacing.sm,
-                left: spacing.sm,
-                paddingHorizontal: spacing.sm,
-              },
+              styles.view1,
+              {backgroundColor: dark, borderColor: withAlpha(colors.textOnDark, 0.2), borderRadius: radii.pill, bottom: spacing.sm, left: spacing.sm, paddingHorizontal: spacing.sm},
             ]}>
             <Text variant="micro" color="onDark">
               {chip}
@@ -141,4 +134,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: PLAY_SIZE,
   },
+  view1: {borderWidth: 1},
 });

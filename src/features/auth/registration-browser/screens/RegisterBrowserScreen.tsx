@@ -37,7 +37,7 @@ export function RegisterBrowserScreen({navigation, route}: Props) {
   );
 
   useEffect(() => {
-    void registerBrowserStore.prepare(mode);
+    registerBrowserStore.prepare(mode);
     return () => {
       registerBrowserStore.reset();
     };

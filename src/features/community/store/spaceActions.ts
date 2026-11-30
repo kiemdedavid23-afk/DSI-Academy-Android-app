@@ -20,9 +20,9 @@ export {SPACE_DESCRIPTION_MAX_LENGTH, SPACE_NAME_MAX_LENGTH};
 export type SpaceActionResult = {ok: true} | {ok: false; errorKey: string};
 
 function refreshAfterChange(id: string): void {
-  void spacesStore.reload();
-  void spaceStore.reload(id);
-  void conversationsStore.load({force: true});
+  spacesStore.reload();
+  spaceStore.reload(id);
+  conversationsStore.load({force: true});
 }
 
 export async function joinSpaceAction(id: string): Promise<SpaceActionResult> {
@@ -74,7 +74,7 @@ export async function createSpaceAction(input: {
           : failureKey(res),
     };
   }
-  void spacesStore.reload();
-  void conversationsStore.load({force: true});
+  spacesStore.reload();
+  conversationsStore.load({force: true});
   return {ok: true, id: res.id, name};
 }

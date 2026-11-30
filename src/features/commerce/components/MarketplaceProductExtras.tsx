@@ -5,7 +5,7 @@
  */
 
 import React, {useEffect, useSyncExternalStore} from 'react';
-import {Pressable, View} from 'react-native';
+import {Pressable, View, StyleSheet} from 'react-native';
 import {Icon, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {MARKETPLACE_STORES} from '../store/marketplaceStores';
@@ -33,7 +33,7 @@ export function MarketplaceProductExtras({
 
   useEffect(() => {
     if (sellerId) {
-      void store.open(sellerId, null);
+      store.open(sellerId, null);
     }
   }, [store, sellerId]);
 
@@ -55,18 +55,11 @@ export function MarketplaceProductExtras({
             accessibilityRole="button"
             accessibilityLabel={`${t('mp.pd.storeVisit')} ${storeName}`}
             testID="marketplace-visit-seller"
-            style={{
-              alignItems: 'center',
-              backgroundColor: glass.bg,
-              borderColor: glass.border,
-              borderRadius: radii.lg,
-              borderWidth: 1,
-              flexDirection: 'row',
-              gap: spacing.md,
-              minHeight: touch.min,
-              padding: spacing.md,
-            }}>
-            <View style={{width: 52}}>
+            style={[
+              styles.pressable1,
+              {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg, gap: spacing.md, minHeight: touch.min, padding: spacing.md},
+            ]}>
+            <View style={styles.view1}>
               <ProductCover
                 coverUrl={null}
                 title={storeName}
@@ -74,7 +67,7 @@ export function MarketplaceProductExtras({
                 initialVariant="cardTitle"
               />
             </View>
-            <View style={{flex: 1, gap: 2}}>
+            <View style={styles.view2}>
               <Text variant="cardTitle" numberOfLines={1}>
                 {storeName}
               </Text>
@@ -102,3 +95,9 @@ export function MarketplaceProductExtras({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {alignItems: 'center', borderWidth: 1, flexDirection: 'row'},
+  view1: {width: 52},
+  view2: {flex: 1, gap: 2},
+});

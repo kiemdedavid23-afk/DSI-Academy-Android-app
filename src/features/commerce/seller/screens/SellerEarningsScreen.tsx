@@ -6,7 +6,7 @@
  */
 
 import React, {useEffect, useSyncExternalStore} from 'react';
-import {FlatList, View} from 'react-native';
+import {FlatList, View, StyleSheet} from 'react-native';
 import {ErrorState, LoadingState, Text, useSellerColors, sellerMetrics} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {formatOrderDate} from '../../logic/purchases';
@@ -34,7 +34,7 @@ export function SellerEarningsScreen({header, onBack, onWithdraw}: SellerEarning
   );
 
   useEffect(() => {
-    void sellerEarnings.load();
+    sellerEarnings.load();
   }, []);
 
   const cur = t(`${O}.currency`);
@@ -42,7 +42,7 @@ export function SellerEarningsScreen({header, onBack, onWithdraw}: SellerEarning
   const ready = s.status === 'success' && s.availableDsi !== null;
 
   const top = (
-    <View style={{gap: 16}}>
+    <View style={styles.view1}>
       <SellerSubHeader
         title={t(`${E}.title`)}
         backLabel={t('commerce.sellerSpace.tabs.more')}
@@ -52,14 +52,10 @@ export function SellerEarningsScreen({header, onBack, onWithdraw}: SellerEarning
       {ready ? (
         <View
           testID="seller-earnings-balance"
-          style={{
-            borderColor: sellerColors.border,
-            borderRadius: sellerMetrics.cardRadius,
-            borderWidth: 1,
-            gap: 8,
-            marginHorizontal: sellerMetrics.margin,
-            padding: sellerMetrics.cardPadding,
-          }}>
+          style={[
+            styles.view2,
+            {borderColor: sellerColors.border, borderRadius: sellerMetrics.cardRadius, marginHorizontal: sellerMetrics.margin, padding: sellerMetrics.cardPadding},
+          ]}>
           <Text variant="bodySmall" style={{color: sellerColors.inkMuted}}>
             {t(`${E}.available`)}
           </Text>
@@ -86,7 +82,7 @@ export function SellerEarningsScreen({header, onBack, onWithdraw}: SellerEarning
       <ErrorState
         message={t(overviewErrorKey(s.error))}
         retryLabel={t('common.retry')}
-        onRetry={() => void sellerEarnings.load()}
+        onRetry={() => { sellerEarnings.load(); }}
         testID="seller-earnings-error"
       />
     );
@@ -94,7 +90,10 @@ export function SellerEarningsScreen({header, onBack, onWithdraw}: SellerEarning
     body = <LoadingState accessibilityLabel={t('content.loading')} testID="seller-earnings-loading" />;
   } else if (s.ledger.length === 0) {
     body = (
-      <Text variant="bodySmall" style={{color: sellerColors.inkMuted, padding: sellerMetrics.margin, textAlign: 'center'}} testID="seller-earnings-empty">
+      <Text variant="bodySmall" style={[
+        styles.text1,
+        {color: sellerColors.inkMuted, padding: sellerMetrics.margin},
+      ]} testID="seller-earnings-empty">
         {t(`${E}.empty`)}
       </Text>
     );
@@ -104,8 +103,8 @@ export function SellerEarningsScreen({header, onBack, onWithdraw}: SellerEarning
     <FlatList
       data={ready ? s.ledger : []}
       keyExtractor={e => e.id}
-      style={{backgroundColor: sellerColors.bg, flex: 1}}
-      contentContainerStyle={{paddingBottom: 32}}
+      style={[styles.flatList1, {backgroundColor: sellerColors.bg}]}
+      contentContainerStyle={styles.flatList2}
       testID="seller-earnings"
       ListHeaderComponent={
         <>
@@ -114,7 +113,7 @@ export function SellerEarningsScreen({header, onBack, onWithdraw}: SellerEarning
           {body}
         </>
       }
-      onEndReached={() => void sellerEarnings.loadMore()}
+      onEndReached={() => { sellerEarnings.loadMore(); }}
       onEndReachedThreshold={0.5}
       initialNumToRender={10}
       maxToRenderPerBatch={10}
@@ -123,17 +122,11 @@ export function SellerEarningsScreen({header, onBack, onWithdraw}: SellerEarning
       renderItem={({item}) => (
         <View
           testID={`seller-ledger-${item.id}`}
-          style={{
-            alignItems: 'center',
-            borderBottomColor: sellerColors.border,
-            borderBottomWidth: 1,
-            flexDirection: 'row',
-            gap: 12,
-            minHeight: 64,
-            paddingHorizontal: sellerMetrics.margin,
-            paddingVertical: 12,
-          }}>
-          <View style={{flex: 1}}>
+          style={[
+            styles.view3,
+            {borderBottomColor: sellerColors.border, paddingHorizontal: sellerMetrics.margin},
+          ]}>
+          <View style={styles.view4}>
             <Text variant="bodySmallStrong" numberOfLines={1} style={{color: sellerColors.ink}}>
               {item.listingTitle ?? t(ledgerTypeKey(item.type))}
             </Text>
@@ -152,3 +145,20 @@ export function SellerEarningsScreen({header, onBack, onWithdraw}: SellerEarning
     />
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {gap: 16},
+  view2: {borderWidth: 1, gap: 8},
+  text1: {textAlign: 'center'},
+  flatList1: {flex: 1},
+  flatList2: {paddingBottom: 32},
+  view3: {
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    gap: 12,
+    minHeight: 64,
+    paddingVertical: 12,
+  },
+  view4: {flex: 1},
+});

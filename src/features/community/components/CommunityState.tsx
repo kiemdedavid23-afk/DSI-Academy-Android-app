@@ -1,7 +1,7 @@
 /** État vide ou erreur (site : .cmx-state) : carte alignée à gauche, titre, texte, action. */
 
 import React from 'react';
-import {View} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import {Text, useTheme} from '@shared/designsystem';
 import {CommunityButton} from './CommunityButton';
 
@@ -21,15 +21,10 @@ export function CommunityState({title, message, actionLabel, onAction, alert = f
     <View
       accessibilityRole={alert ? 'alert' : undefined}
       testID={testID}
-      style={{
-        alignItems: 'flex-start',
-        gap: spacing.sm,
-        padding: spacing.xl,
-        borderRadius: radii.lg,
-        borderWidth: 1,
-        borderColor: glass.border,
-        backgroundColor: glass.bg,
-      }}>
+      style={[
+        styles.view1,
+        {gap: spacing.sm, padding: spacing.xl, borderRadius: radii.lg, borderColor: glass.border, backgroundColor: glass.bg},
+      ]}>
       {title ? (
         <Text variant="cardTitle" accessibilityRole="header">
           {title}
@@ -46,3 +41,7 @@ export function CommunityState({title, message, actionLabel, onAction, alert = f
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {alignItems: 'flex-start', borderWidth: 1},
+});

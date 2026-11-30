@@ -7,7 +7,7 @@
  */
 
 import React, {useCallback, useEffect, useMemo, useState, useSyncExternalStore} from 'react';
-import {Pressable, ScrollView, View} from 'react-native';
+import {Pressable, ScrollView, View, StyleSheet} from 'react-native';
 import {
   Button,
   EmptyState,
@@ -62,19 +62,19 @@ export function CommerceExploreScreen({
   const sellers = useSyncExternalStore(sellersStore.subscribe, sellersStore.getState);
 
   useEffect(() => {
-    void stores.catalogue.load();
-    void stores.categories.load();
+    stores.catalogue.load();
+    stores.categories.load();
   }, [stores]);
 
   useEffect(() => {
     if (source === 'marketplace' && tab === 'sellers') {
-      void sellersStore.load();
+      sellersStore.load();
     }
   }, [source, tab, sellersStore]);
 
   // Recherche différée : un appel par pause de saisie, jamais à chaque lettre.
   useEffect(() => {
-    const id = setTimeout(() => void stores.catalogue.setQuery(text), SEARCH_DEBOUNCE_MS);
+    const id = setTimeout(() => { stores.catalogue.setQuery(text); }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(id);
   }, [stores, text]);
 
@@ -90,12 +90,12 @@ export function CommerceExploreScreen({
 
   const clearFilters = () => {
     setText('');
-    void stores.catalogue.setQuery('');
-    void stores.catalogue.setCategory(null);
+    stores.catalogue.setQuery('');
+    stores.catalogue.setCategory(null);
   };
 
   const pickCategory = (slug: string | null) => {
-    void stores.catalogue.setCategory(slug);
+    stores.catalogue.setCategory(slug);
     setTab('search');
   };
 
@@ -119,17 +119,10 @@ export function CommerceExploreScreen({
                 accessibilityRole="button"
                 accessibilityLabel={t('app.catalogue.filterCategory', {name})}
                 testID={`commerce-category-${c.slug}`}
-                style={{
-                  alignItems: 'center',
-                  backgroundColor: glass.bg,
-                  borderColor: glass.border,
-                  borderRadius: radii.lg,
-                  borderWidth: 1,
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  minHeight: touch.min,
-                  paddingHorizontal: spacing.lg,
-                }}>
+                style={[
+                  styles.pressable1,
+                  {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg, minHeight: touch.min, paddingHorizontal: spacing.lg},
+                ]}>
                 <Text variant="cardTitle">{name}</Text>
                 <Icon name="ChevronRightIcon" size={20} color={colors.textSecondary} />
               </Pressable>
@@ -145,7 +138,7 @@ export function CommerceExploreScreen({
         <ErrorState
           message={t(commerceErrorKey(sellers.errorKind))}
           retryLabel={t('common.retry')}
-          onRetry={() => void sellersStore.load({force: true})}
+          onRetry={() => { sellersStore.load({force: true}); }}
           testID="commerce-sellers-error"
         />
       );
@@ -167,21 +160,14 @@ export function CommerceExploreScreen({
               accessibilityRole="button"
               accessibilityLabel={s.storeName}
               testID={`seller-card-${s.memberId}`}
-              style={{
-                alignItems: 'center',
-                backgroundColor: glass.bg,
-                borderColor: glass.border,
-                borderRadius: radii.lg,
-                borderWidth: 1,
-                flexDirection: 'row',
-                gap: spacing.md,
-                minHeight: touch.min,
-                padding: spacing.md,
-              }}>
-              <View style={{width: 60}}>
+              style={[
+                styles.pressable2,
+                {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg, gap: spacing.md, minHeight: touch.min, padding: spacing.md},
+              ]}>
+              <View style={styles.view1}>
                 <ProductCover coverUrl={null} title={s.storeName} aspect={1} initialVariant="title" />
               </View>
-              <View style={{flex: 1, gap: 3}}>
+              <View style={styles.view2}>
                 <Text variant="cardTitle" numberOfLines={1}>
                   {s.storeName}
                 </Text>
@@ -210,7 +196,7 @@ export function CommerceExploreScreen({
       <ErrorState
         message={t(commerceErrorKey(cat.errorKind))}
         retryLabel={t('common.retry')}
-        onRetry={() => void stores.catalogue.load({force: true})}
+        onRetry={() => { stores.catalogue.load({force: true}); }}
         testID="commerce-error"
       />
     );
@@ -237,13 +223,7 @@ export function CommerceExploreScreen({
     body = (
       <View style={{gap: spacing.lg}}>
         <View
-          style={{
-            alignItems: 'center',
-            flexDirection: 'row',
-            gap: spacing.md,
-            justifyContent: 'space-between',
-            paddingHorizontal: spacing.xl,
-          }}>
+          style={[styles.view3, {gap: spacing.md, paddingHorizontal: spacing.xl}]}>
           <Text variant="bodySmallStrong" color="secondary" accessibilityRole="header" testID="commerce-count">
             {t('mp.explore.results', {count: sorted.length})}
           </Text>
@@ -256,7 +236,7 @@ export function CommerceExploreScreen({
 
   return (
     <ScrollView
-      style={{flex: 1, backgroundColor: colors.bgApp}}
+      style={[styles.scrollView1, {backgroundColor: colors.bgApp}]}
       contentContainerStyle={{gap: spacing.lg, paddingBottom: spacing.xxxl}}
       keyboardShouldPersistTaps="handled"
       testID={`screen-${source}-explore`}>
@@ -281,7 +261,7 @@ export function CommerceExploreScreen({
               source={source}
               categories={categories.items}
               selected={cat.category}
-              onSelect={slug => void stores.catalogue.setCategory(slug)}
+              onSelect={slug => { stores.catalogue.setCategory(slug); }}
             />
           ) : null}
         </>
@@ -290,3 +270,17 @@ export function CommerceExploreScreen({
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {
+    alignItems: 'center',
+    borderWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  pressable2: {alignItems: 'center', borderWidth: 1, flexDirection: 'row'},
+  view1: {width: 60},
+  view2: {flex: 1, gap: 3},
+  view3: {alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between'},
+  scrollView1: {flex: 1},
+});

@@ -1,7 +1,7 @@
 /** Sélecteur de section en pastilles (Découvrir · Explorer · Mes achats · Vendeur). */
 
 import React from 'react';
-import {Pressable, ScrollView} from 'react-native';
+import {Pressable, ScrollView, StyleSheet} from 'react-native';
 import {Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import type {CommerceSection} from '../logic/commerceSections';
@@ -21,7 +21,7 @@ export function CommerceSectionPills({sections, active, onChange}: CommerceSecti
       showsHorizontalScrollIndicator={false}
       accessibilityLabel={t('commerce.shell.sectionsLabel')}
       contentContainerStyle={{gap: spacing.sm, paddingHorizontal: spacing.xl}}
-      style={{flexGrow: 0}}>
+      style={styles.scrollView1}>
       {sections.map(id => {
         const on = id === active;
         return (
@@ -31,16 +31,11 @@ export function CommerceSectionPills({sections, active, onChange}: CommerceSecti
             accessibilityRole="button"
             accessibilityState={{selected: on}}
             testID={`commerce-section-${id}`}
-            style={{
-              alignItems: 'center',
-              backgroundColor: on ? colors.pillActiveBg : colors.bgSurface,
-              borderColor: on ? colors.goldBorder : 'transparent',
-              borderRadius: radii.pill,
-              borderWidth: 1,
-              height: 42,
-              justifyContent: 'center',
-              paddingHorizontal: 18,
-            }}>
+            style={[
+              styles.pressable2,
+              on ? {borderColor: colors.goldBorder} : styles.pressable1,
+              {backgroundColor: on ? colors.pillActiveBg : colors.bgSurface, borderRadius: radii.pill},
+            ]}>
             <Text variant="bodySmallStrong" color="primary">
               {t(`commerce.shell.sections.${id}`)}
             </Text>
@@ -50,3 +45,15 @@ export function CommerceSectionPills({sections, active, onChange}: CommerceSecti
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  scrollView1: {flexGrow: 0},
+  pressable1: {borderColor: 'transparent'},
+  pressable2: {
+    alignItems: 'center',
+    borderWidth: 1,
+    height: 42,
+    justifyContent: 'center',
+    paddingHorizontal: 18,
+  },
+});

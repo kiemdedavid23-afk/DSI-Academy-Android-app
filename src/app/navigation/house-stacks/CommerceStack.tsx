@@ -49,7 +49,7 @@ function openAccess(access: CommerceAccess, onWebview: (url: string) => void) {
   if (access.mode === 'webview') {
     onWebview(access.url);
   } else {
-    void Linking.openURL(access.url);
+    Linking.openURL(access.url);
   }
 }
 
@@ -206,7 +206,7 @@ export function CommerceStack({source}: {source: CommerceSource}) {
                 .getParent()
                 ?.navigate('MemberSpace', {screen: 'MemberWithdrawals'})
             }
-            onOpenUrl={url => void Linking.openURL(url)}
+            onOpenUrl={url => { Linking.openURL(url); }}
           />
         )}
       </Stack.Screen>

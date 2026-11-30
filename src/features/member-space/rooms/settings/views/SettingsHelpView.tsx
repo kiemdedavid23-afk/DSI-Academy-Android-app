@@ -59,7 +59,7 @@ export function SettingsHelpView({onBack}: {onBack: () => void}) {
               title={link.label}
               disabled={!link.href}
               onPress={() => {
-                if (link.href) void Linking.openURL(link.href);
+                if (link.href) Linking.openURL(link.href);
               }}
               chevron={!!link.href}
               right={!link.href ? <SettingsBadge text={t('common.comingSoon')} /> : undefined}
@@ -74,7 +74,7 @@ export function SettingsHelpView({onBack}: {onBack: () => void}) {
         <SettingsRow
           title={t('settings.checkUpdate', {defaultValue: 'Vérifier les mises à jour'})}
           desc={msg}
-          onPress={() => void updateCheckStore.check()}
+          onPress={() => { updateCheckStore.check(); }}
           disabled={checking}
           chevron
         />

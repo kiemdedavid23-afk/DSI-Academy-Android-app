@@ -8,7 +8,7 @@
  */
 
 import React, {useEffect, useState, useSyncExternalStore} from 'react';
-import {Pressable, ScrollView, View} from 'react-native';
+import {Pressable, ScrollView, View, StyleSheet} from 'react-native';
 import {ErrorState, LoadingState, Text, TextField, useSellerColors, sellerMetrics} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {SellerPillButton} from '../components/SellerPillButton';
@@ -52,7 +52,7 @@ export function SellerProductWizard({header, editId, onClose, registerBack}: Sel
   const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
-    void sellerProducts.loadCategories();
+    sellerProducts.loadCategories();
   }, []);
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export function SellerProductWizard({header, editId, onClose, registerBack}: Sel
     }
     let alive = true;
     setLoading(true);
-    void sellerProducts.fetchDetail(editId).then(res => {
+    sellerProducts.fetchDetail(editId).then(res => {
       if (!alive) {
         return;
       }
@@ -120,8 +120,8 @@ export function SellerProductWizard({header, editId, onClose, registerBack}: Sel
 
   const wrap = (children: React.ReactNode) => (
     <ScrollView
-      style={{flex: 1, backgroundColor: sellerColors.bg}}
-      contentContainerStyle={{paddingBottom: 32}}
+      style={[styles.scrollView1, {backgroundColor: sellerColors.bg}]}
+      contentContainerStyle={styles.scrollView2}
       keyboardShouldPersistTaps="handled"
       testID="seller-product-wizard">
       {header}
@@ -147,33 +147,24 @@ export function SellerProductWizard({header, editId, onClose, registerBack}: Sel
   const steps = [1, 2, 3] as const;
 
   return wrap(
-    <View style={{gap: 16, padding: sellerMetrics.margin}}>
-      <View style={{flexDirection: 'row', justifyContent: 'space-between'}} accessibilityLabel={t(`${P}.wizard.stepOf`, {step})}>
+    <View style={[styles.view1, {padding: sellerMetrics.margin}]}>
+      <View style={styles.view2} accessibilityLabel={t(`${P}.wizard.stepOf`, {step})}>
         {steps.map(n => (
           <View
             key={n}
-            style={{
-              alignItems: 'center',
-              backgroundColor: n === step ? sellerColors.accentDot : sellerColors.surfaceMuted,
-              borderRadius: 9999,
-              height: 44,
-              justifyContent: 'center',
-              width: 44,
-            }}>
+            style={[
+              styles.view3,
+              {backgroundColor: n === step ? sellerColors.accentDot : sellerColors.surfaceMuted},
+            ]}>
             <Text variant="bodySmallStrong" style={{color: n === step ? sellerColors.onAccent : sellerColors.inkMuted}}>
               {n < step ? '✓' : String(n)}
             </Text>
           </View>
         ))}
       </View>
-      <View style={{backgroundColor: sellerColors.surfaceMuted, borderRadius: 9999, height: 4}}>
+      <View style={[styles.view4, {backgroundColor: sellerColors.surfaceMuted}]}>
         <View
-          style={{
-            backgroundColor: sellerColors.accentDot,
-            borderRadius: 9999,
-            height: 4,
-            width: `${(step / 3) * 100}%`,
-          }}
+          style={[styles.view4, {backgroundColor: sellerColors.accentDot, width: `${(step / 3) * 100}%`}]}
         />
       </View>
 
@@ -242,7 +233,7 @@ export function SellerProductWizard({header, editId, onClose, registerBack}: Sel
               {t(`${P}.wizard.categoriesUnavailable`)}
             </Text>
           ) : (
-            <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 8}}>
+            <View style={styles.view5}>
               {categories.map(c => {
                 const on = draft.category === c.slug;
                 return (
@@ -251,15 +242,10 @@ export function SellerProductWizard({header, editId, onClose, registerBack}: Sel
                     onPress={() => patch({category: c.slug})}
                     accessibilityRole="radio"
                     accessibilityState={{selected: on}}
-                    style={{
-                      backgroundColor: on ? sellerColors.bg : sellerColors.surfaceMuted,
-                      borderColor: on ? sellerColors.accentDot : sellerColors.surfaceMuted,
-                      borderRadius: 9999,
-                      borderWidth: 2,
-                      justifyContent: 'center',
-                      minHeight: 44,
-                      paddingHorizontal: 16,
-                    }}>
+                    style={[
+                      styles.pressable1,
+                      {backgroundColor: on ? sellerColors.bg : sellerColors.surfaceMuted, borderColor: on ? sellerColors.accentDot : sellerColors.surfaceMuted},
+                    ]}>
                     <Text variant="bodySmall" style={{color: sellerColors.ink}}>
                       {c.label}
                     </Text>
@@ -287,15 +273,10 @@ export function SellerProductWizard({header, editId, onClose, registerBack}: Sel
                     onPress={() => patch({launch: k})}
                     accessibilityRole="radio"
                     accessibilityState={{selected: on}}
-                    style={{
-                      backgroundColor: on ? sellerColors.bg : sellerColors.surfaceMuted,
-                      borderColor: on ? sellerColors.accentDot : sellerColors.surfaceMuted,
-                      borderRadius: 16,
-                      borderWidth: 2,
-                      gap: 2,
-                      minHeight: 56,
-                      padding: 12,
-                    }}>
+                    style={[
+                      styles.pressable2,
+                      {backgroundColor: on ? sellerColors.bg : sellerColors.surfaceMuted, borderColor: on ? sellerColors.accentDot : sellerColors.surfaceMuted},
+                    ]}>
                     <Text variant="bodySmallStrong" style={{color: sellerColors.ink}}>
                       {t(`${P}.wizard.${k === 'draft' ? 'launchDraft' : 'launchPublish'}`)}
                     </Text>
@@ -316,17 +297,17 @@ export function SellerProductWizard({header, editId, onClose, registerBack}: Sel
         </Text>
       ) : null}
 
-      <View style={{alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'space-between'}}>
+      <View style={styles.view6}>
         <Pressable
           onPress={goBack}
           accessibilityRole="button"
-          style={{justifyContent: 'center', minHeight: 44, paddingHorizontal: 8}}>
+          style={styles.pressable3}>
           <Text variant="bodySmallStrong" style={{color: sellerColors.inkMuted}}>
             {'← '}
             {t(`${P}.wizard.back`)}
           </Text>
         </Pressable>
-        <View style={{flex: 1}}>
+        <View style={styles.view7}>
           <SellerPillButton
             tone="orange"
             loading={saving}
@@ -337,7 +318,7 @@ export function SellerProductWizard({header, editId, onClose, registerBack}: Sel
                 ? t(`${P}.wizard.save`)
                 : t(`${P}.wizard.launch`)
             }
-            onPress={() => void next()}
+            onPress={() => { next(); }}
             testID="seller-wizard-next"
           />
         </View>
@@ -345,3 +326,30 @@ export function SellerProductWizard({header, editId, onClose, registerBack}: Sel
     </View>,
   );
 }
+
+const styles = StyleSheet.create({
+  scrollView1: {flex: 1},
+  scrollView2: {paddingBottom: 32},
+  view1: {gap: 16},
+  view2: {flexDirection: 'row', justifyContent: 'space-between'},
+  view3: {
+    alignItems: 'center',
+    borderRadius: 9999,
+    height: 44,
+    justifyContent: 'center',
+    width: 44,
+  },
+  view4: {borderRadius: 9999, height: 4},
+  view5: {flexDirection: 'row', flexWrap: 'wrap', gap: 8},
+  pressable1: {
+    borderRadius: 9999,
+    borderWidth: 2,
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingHorizontal: 16,
+  },
+  pressable2: {borderRadius: 16, borderWidth: 2, gap: 2, minHeight: 56, padding: 12},
+  view6: {alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'space-between'},
+  pressable3: {justifyContent: 'center', minHeight: 44, paddingHorizontal: 8},
+  view7: {flex: 1},
+});

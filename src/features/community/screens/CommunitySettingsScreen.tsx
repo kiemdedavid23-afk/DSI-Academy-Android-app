@@ -5,7 +5,7 @@
  */
 
 import React, {useEffect, useState, useSyncExternalStore} from 'react';
-import {ActivityIndicator, ScrollView, Switch, View} from 'react-native';
+import {ActivityIndicator, ScrollView, Switch, View, StyleSheet} from 'react-native';
 import {
   PREFS_KEYS,
   PRIVACY_KEYS,
@@ -38,7 +38,7 @@ export function CommunitySettingsScreen({onOpenProfile, onOpenSubscription}: Pro
   const [message, setMessage] = useState<{key: string; error: boolean} | null>(null);
 
   useEffect(() => {
-    void settingsStore.load({force: true});
+    settingsStore.load({force: true});
   }, []);
   // Le brouillon part des valeurs lues ; une relecture ne l'écrase pas une fois modifié.
   useEffect(() => {
@@ -74,8 +74,8 @@ export function CommunitySettingsScreen({onOpenProfile, onOpenSubscription}: Pro
   const row = (label: string, value: boolean, onChange: (v: boolean) => void, testID: string) => (
     <View
       key={testID}
-      style={{flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xs}}>
-      <Text variant="bodyMedium" style={{flex: 1}}>
+      style={[styles.view1, {gap: spacing.md, paddingVertical: spacing.xs}]}>
+      <Text variant="bodyMedium" style={styles.text1}>
         {label}
       </Text>
       <Switch
@@ -91,14 +91,10 @@ export function CommunitySettingsScreen({onOpenProfile, onOpenSubscription}: Pro
 
   const card = (title: string, children: React.ReactNode) => (
     <View
-      style={{
-        padding: spacing.lg,
-        gap: spacing.xs,
-        borderRadius: radii.lg,
-        borderWidth: 1,
-        borderColor: glass.border,
-        backgroundColor: glass.bg,
-      }}>
+      style={[
+        styles.view2,
+        {padding: spacing.lg, gap: spacing.xs, borderRadius: radii.lg, borderColor: glass.border, backgroundColor: glass.bg},
+      ]}>
       <Text variant="cardTitle" accessibilityRole="header">
         {title}
       </Text>
@@ -115,13 +111,13 @@ export function CommunitySettingsScreen({onOpenProfile, onOpenSubscription}: Pro
             title={t('communityApp.errors.title')}
             message={t(state.error)}
             actionLabel={t('common.retry')}
-            onAction={() => void settingsStore.load({force: true})}
+            onAction={() => { settingsStore.load({force: true}); }}
             testID="community-settings-error"
           />
         );
       }
       return (
-        <View style={{padding: spacing.xl, alignItems: 'center'}} testID="community-settings-loading">
+        <View style={[styles.view3, {padding: spacing.xl}]} testID="community-settings-loading">
           <ActivityIndicator color={colors.bluePrimary} />
         </View>
       );
@@ -144,11 +140,11 @@ export function CommunitySettingsScreen({onOpenProfile, onOpenSubscription}: Pro
           ),
         )}
         <PushStatusCard />
-        <View style={{flexDirection: 'row'}}>
+        <View style={styles.view4}>
           <CommunityButton
             variant="primary"
             label={t('communityApp.settings.save')}
-            onPress={() => void save()}
+            onPress={() => { save(); }}
             disabled={saving}
             testID="community-settings-save"
           />
@@ -176,3 +172,11 @@ export function CommunitySettingsScreen({onOpenProfile, onOpenSubscription}: Pro
     </CommunityGate>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flexDirection: 'row', alignItems: 'center'},
+  text1: {flex: 1},
+  view2: {borderWidth: 1},
+  view3: {alignItems: 'center'},
+  view4: {flexDirection: 'row'},
+});

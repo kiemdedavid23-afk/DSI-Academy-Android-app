@@ -98,7 +98,7 @@ export function LoginScreen() {
     lastLoginIdentifier.set(idPropre);
     // La session est toujours conservée sur l'appareil (Keystore) ; elle ne
     // prend fin que si le serveur la refuse ou si elle expire.
-    void loginStore.submit(idPropre, motDePasse, true);
+    loginStore.submit(idPropre, motDePasse, true);
   };
 
   if (state.status === 'pendingPayment') {
@@ -211,7 +211,7 @@ export function LoginScreen() {
         <Text
           variant="caption"
           color="muted"
-          style={{textAlign: 'center', marginVertical: spacing.lg}}>
+          style={[styles.text1, {marginVertical: spacing.lg}]}>
           ·
         </Text>
 
@@ -224,7 +224,7 @@ export function LoginScreen() {
             onPress={() => navigation.navigate('RegisterBrowser', {mode: 'new'})}
             accessibilityRole="link"
             accessibilityLabel={t('connexion.createAccount')}
-            style={{minHeight: touch.min, justifyContent: 'center'}}>
+            style={[styles.pressable1, {minHeight: touch.min}]}>
             <Text variant="bodySmall" color="link">
               {t('connexion.createAccount')}
             </Text>
@@ -244,4 +244,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  text1: {textAlign: 'center'},
+  pressable1: {justifyContent: 'center'},
 });

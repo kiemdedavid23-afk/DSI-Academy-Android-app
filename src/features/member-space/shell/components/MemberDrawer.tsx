@@ -255,24 +255,16 @@ export function MemberDrawer({open, onClose, activeRoom, onNavigateRoom}: Props)
                 <Text
                   style={[
                     styles.headTitle,
-                    {
-                      color: isDarkMode
+                    styles.text1,
+                    {color: isDarkMode
                         ? colors.titleOnDark
-                        : colors.royalStart,
-                      fontFamily: 'Fraunces-Bold',
-                    },
+                        : colors.royalStart},
                   ]}
                   numberOfLines={1}>
                   DSI Academy
                 </Text>
                 <Text
-                  style={[
-                    styles.headSub,
-                    {
-                      color: colors.goldText,
-                      fontFamily: 'Fraunces-MediumItalic',
-                    },
-                  ]}
+                  style={[styles.headSub, styles.text2, {color: colors.goldText}]}
                   numberOfLines={1}>
                   {t('houses.welcome.memberSpace')}
                 </Text>
@@ -309,32 +301,17 @@ export function MemberDrawer({open, onClose, activeRoom, onNavigateRoom}: Props)
                   },
                 ]}>
                 <Text
-                  style={{
-                    color: colors.textOnPrimary,
-                    fontWeight: '700',
-                    fontSize: 14.4,
-                    fontFamily: 'Manrope-Bold',
-                  }}>
+                  style={[styles.text3, {color: colors.textOnPrimary}]}>
                   {initials(prenom, nom)}
                 </Text>
               </View>
               <View style={styles.userText}>
                 <Text
-                  style={{
-                    color: colors.goldText,
-                    fontFamily: 'Fraunces-MediumItalic',
-                    fontSize: 12.8,
-                    fontWeight: '500',
-                  }}>
+                  style={[styles.text4, {color: colors.goldText}]}>
                   {t('drawer.hello')}
                 </Text>
                 <Text
-                  style={{
-                    color: colors.textPrimary,
-                    fontFamily: 'Fraunces-Bold',
-                    fontSize: 15.7,
-                    fontWeight: '700',
-                  }}
+                  style={[styles.text5, {color: colors.textPrimary}]}
                   numberOfLines={1}>
                   {fullName}
                 </Text>
@@ -383,13 +360,7 @@ export function MemberDrawer({open, onClose, activeRoom, onNavigateRoom}: Props)
                       />
                     </View>
                     <Text
-                      style={[
-                        styles.label,
-                        {
-                          color: labelColor,
-                          fontWeight: active ? '700' : '500',
-                        },
-                      ]}
+                      style={[styles.label, active ? styles.text6 : styles.text7, {color: labelColor}]}
                       numberOfLines={1}>
                       {t(room.labelKey)}
                     </Text>
@@ -408,7 +379,7 @@ export function MemberDrawer({open, onClose, activeRoom, onNavigateRoom}: Props)
               {/* Déconnexion */}
               <Pressable
                 onPress={onLogout}
-                style={[styles.item, {marginTop: 4.8}]}
+                style={[styles.item, styles.pressable1]}
                 accessibilityRole="button"
                 accessibilityLabel={t('drawer.logout')}
                 testID="drawer-logout"
@@ -421,13 +392,7 @@ export function MemberDrawer({open, onClose, activeRoom, onNavigateRoom}: Props)
                   />
                 </View>
                 <Text
-                  style={[
-                    styles.label,
-                    {
-                      color: colors.logout,
-                      fontWeight: '500',
-                    },
-                  ]}>
+                  style={[styles.label, styles.text7, {color: colors.logout}]}>
                   {t('drawer.logout')}
                 </Text>
               </Pressable>
@@ -446,14 +411,13 @@ export function MemberDrawer({open, onClose, activeRoom, onNavigateRoom}: Props)
                         : {backgroundColor: colors.badgeExpiredOnDarkBg},
                     ]}>
                     <Text
-                      style={{
-                        color:
+                      style={[
+                        styles.text8,
+                        {color:
                           subViewState === 'active'
                             ? colors.badgeActiveOnDarkText
-                            : colors.badgeExpiredOnDarkText,
-                        fontSize: 10.6,
-                        fontWeight: '700',
-                      }}>
+                            : colors.badgeExpiredOnDarkText},
+                      ]}>
                       {subViewState === 'active'
                         ? t('drawer.badgeActive')
                         : t('drawer.badgeExpired')}
@@ -496,11 +460,7 @@ export function MemberDrawer({open, onClose, activeRoom, onNavigateRoom}: Props)
                   style={[styles.subBtn, {backgroundColor: colors.goldPrestige}]}
                   accessibilityRole="button">
                   <Text
-                    style={{
-                      color: colors.drawerSubBtnText,
-                      fontSize: 11.5,
-                      fontWeight: '700',
-                    }}>
+                    style={[styles.text9, {color: colors.drawerSubBtnText}]}>
                     {subViewState === 'none'
                       ? t('drawer.subscribe')
                       : subViewState === 'expired'
@@ -527,29 +487,16 @@ export function MemberDrawer({open, onClose, activeRoom, onNavigateRoom}: Props)
                       {backgroundColor: colors.bgSurfaceAlt},
                     ]}>
                     <Text
-                      style={{
-                        color: colors.textSecondary,
-                        fontSize: 12,
-                        fontWeight: '600',
-                      }}>
+                      style={[styles.text10, {color: colors.textSecondary}]}>
                       {s.label.slice(0, 2).toUpperCase()}
                     </Text>
                   </Pressable>
                 ) : (
                   <View
                     key={s.id}
-                    style={[
-                      styles.socialBtn,
-                      {
-                        backgroundColor: colors.bgSurfaceAlt,
-                        opacity: 0.45,
-                      },
-                    ]}>
+                    style={[styles.socialBtn, styles.view1, {backgroundColor: colors.bgSurfaceAlt}]}>
                     <Text
-                      style={{
-                        color: colors.textMuted,
-                        fontSize: 12,
-                      }}>
+                      style={[styles.text11, {color: colors.textMuted}]}>
                       {s.label.slice(0, 2).toUpperCase()}
                     </Text>
                   </View>
@@ -560,9 +507,7 @@ export function MemberDrawer({open, onClose, activeRoom, onNavigateRoom}: Props)
             {/* Interrupteur thème */}
             <View style={styles.themeRow}>
               <View
-                style={{
-                  opacity: isDarkMode ? 0.4 : 1,
-                }}>
+                style={isDarkMode ? styles.view2 : styles.view3}>
                 <Icon
                   name="SunIcon"
                   size={18}
@@ -597,7 +542,7 @@ export function MemberDrawer({open, onClose, activeRoom, onNavigateRoom}: Props)
                   ]}
                 />
               </Pressable>
-              <View style={{opacity: isDarkMode ? 1 : 0.4}}>
+              <View style={isDarkMode ? styles.view3 : styles.view2}>
                 <Icon
                   name="MoonIcon"
                   size={18}
@@ -804,4 +749,19 @@ const styles = StyleSheet.create({
     height: 18,
     borderRadius: 9,
   },
+  text1: {fontFamily: 'Fraunces-Bold'},
+  text2: {fontFamily: 'Fraunces-MediumItalic'},
+  text3: {fontWeight: '700', fontSize: 14.4, fontFamily: 'Manrope-Bold'},
+  text4: {fontFamily: 'Fraunces-MediumItalic', fontSize: 12.8, fontWeight: '500'},
+  text5: {fontFamily: 'Fraunces-Bold', fontSize: 15.7, fontWeight: '700'},
+  text6: {fontWeight: '700'},
+  text7: {fontWeight: '500'},
+  pressable1: {marginTop: 4.8},
+  text8: {fontSize: 10.6, fontWeight: '700'},
+  text9: {fontSize: 11.5, fontWeight: '700'},
+  text10: {fontSize: 12, fontWeight: '600'},
+  view1: {opacity: 0.45},
+  text11: {fontSize: 12},
+  view2: {opacity: 0.4},
+  view3: {opacity: 1},
 });

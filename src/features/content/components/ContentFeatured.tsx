@@ -44,43 +44,33 @@ export function ContentFeatured({item, eyebrow, ctaLabel, onPress}: ContentFeatu
       ]}>
       <Image source={bg} style={styles.fill} resizeMode="cover" blurRadius={BLUR} />
       <Scrim from={0.35} to={0.8} />
-      <View style={{flexDirection: 'row', alignItems: 'center', gap: 18.5, padding: spacing.xl}}>
-        <View style={{width: wide ? '46%' : '38%', maxWidth: wide ? 280 : 190}}>
+      <View style={[styles.view1, {padding: spacing.xl}]}>
+        <View style={[wide ? styles.view2 : styles.view3, wide ? styles.view4 : styles.view5]}>
           <ContentCover thumbnailUrl={item.thumbnailUrl} houseId={houseId} />
         </View>
-        <View style={{flex: 1, gap: spacing.sm, alignItems: 'flex-start'}}>
+        <View style={[styles.view6, {gap: spacing.sm}]}>
           <View
-            style={{
-              backgroundColor: withAlpha(colors.goldPrestige, 0.14),
-              borderColor: colors.goldBorder,
-              borderRadius: radii.sm,
-              borderWidth: 1,
-              paddingHorizontal: spacing.sm,
-              paddingVertical: spacing.xs,
-            }}>
-            <Text variant="overline" color="gold" style={{fontSize: 11, letterSpacing: 0.95, textTransform: 'uppercase'}}>
+            style={[
+              styles.view7,
+              {backgroundColor: withAlpha(colors.goldPrestige, 0.14), borderColor: colors.goldBorder, borderRadius: radii.sm, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs},
+            ]}>
+            <Text variant="overline" color="gold" style={styles.text1}>
               {eyebrow}
             </Text>
           </View>
-          <Text variant="heading" color="onDark" numberOfLines={3} style={{lineHeight: 26}}>
+          <Text variant="heading" color="onDark" numberOfLines={3} style={styles.text2}>
             {item.title}
           </Text>
           {author ? (
-            <Text variant="bodySmall" color="onDark" style={{opacity: 0.85}} numberOfLines={1}>
+            <Text variant="bodySmall" color="onDark" style={styles.text3} numberOfLines={1}>
               {author}
             </Text>
           ) : null}
           <View
-            style={{
-              alignItems: 'center',
-              backgroundColor: colors.goldPrestige,
-              borderRadius: radii.md,
-              flexDirection: 'row',
-              gap: spacing.sm,
-              marginTop: spacing.xs,
-              paddingHorizontal: 17.5,
-              paddingVertical: spacing.md,
-            }}>
+            style={[
+              styles.view8,
+              {backgroundColor: colors.goldPrestige, borderRadius: radii.md, gap: spacing.sm, marginTop: spacing.xs, paddingVertical: spacing.md},
+            ]}>
             <Text variant="button" style={{color: colors.bgDarkPremium}}>
               {ctaLabel}
             </Text>
@@ -95,4 +85,15 @@ export function ContentFeatured({item, eyebrow, ctaLabel, onPress}: ContentFeatu
 const styles = StyleSheet.create({
   box: {borderWidth: 1, overflow: 'hidden'},
   fill: {position: 'absolute', top: 0, left: 0, right: 0, bottom: 0},
+  view1: {flexDirection: 'row', alignItems: 'center', gap: 18.5},
+  view2: {width: '46%'},
+  view3: {width: '38%'},
+  view4: {maxWidth: 280},
+  view5: {maxWidth: 190},
+  view6: {flex: 1, alignItems: 'flex-start'},
+  view7: {borderWidth: 1},
+  text1: {fontSize: 11, letterSpacing: 0.95, textTransform: 'uppercase'},
+  text2: {lineHeight: 26},
+  text3: {opacity: 0.85},
+  view8: {alignItems: 'center', flexDirection: 'row', paddingHorizontal: 17.5},
 });

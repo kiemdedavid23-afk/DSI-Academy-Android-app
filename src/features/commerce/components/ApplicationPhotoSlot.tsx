@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import {Image, View} from 'react-native';
+import {Image, View, StyleSheet} from 'react-native';
 import {Button, Icon, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import type {ApplicationSlot} from '../logic/applicationDraft';
@@ -33,14 +33,10 @@ export function ApplicationPhotoSlot({
   return (
     <View
       testID={`apply-slot-${slotKey}`}
-      style={{
-        backgroundColor: colors.bgSurface,
-        borderColor: colors.borderLight,
-        borderRadius: radii.md,
-        borderWidth: 1,
-        gap: spacing.md,
-        padding: spacing.md,
-      }}>
+      style={[
+        styles.view1,
+        {backgroundColor: colors.bgSurface, borderColor: colors.borderLight, borderRadius: radii.md, gap: spacing.md, padding: spacing.md},
+      ]}>
       <View>
         <Text variant="subtitle">{t(`${L}.${slotKey}.label`)}</Text>
         <Text variant="bodySmall" color="secondary">
@@ -53,12 +49,12 @@ export function ApplicationPhotoSlot({
           source={{uri: slot.uri ?? undefined}}
           accessibilityIgnoresInvertColors
           resizeMode="cover"
-          style={{
-            alignSelf: 'center',
-            aspectRatio: slotKey === 'logo' ? 1 : 4 / 3,
-            borderRadius: radii.md,
-            width: slotKey === 'logo' ? 140 : '100%',
-          }}
+          style={[
+            styles.image4,
+            slotKey === 'logo' ? styles.image1 : {aspectRatio: 4 / 3},
+            slotKey === 'logo' ? styles.image2 : styles.image3,
+            {borderRadius: radii.md},
+          ]}
         />
       ) : null}
 
@@ -68,7 +64,7 @@ export function ApplicationPhotoSlot({
         </Text>
       ) : null}
       {done ? (
-        <View style={{alignItems: 'center', flexDirection: 'row', gap: spacing.xs}}>
+        <View style={[styles.view2, {gap: spacing.xs}]}>
           <Icon name="CheckIcon" size={18} color={colors.success} />
           <Text variant="bodySmall" color="success">
             {t(`${L}.done`)}
@@ -85,13 +81,13 @@ export function ApplicationPhotoSlot({
         </Text>
       ) : null}
 
-      <View style={{flexDirection: 'row', gap: spacing.sm}}>
+      <View style={[styles.view3, {gap: spacing.sm}]}>
         <Button
           variant="secondary"
           label={t(`${L}.camera`)}
           onPress={() => onPick('camera')}
           disabled={uploading}
-          style={{flex: 1}}
+          style={styles.button1}
           testID={`apply-slot-${slotKey}-camera`}
         />
         <Button
@@ -105,10 +101,21 @@ export function ApplicationPhotoSlot({
           )}
           onPress={() => onPick('gallery')}
           disabled={uploading}
-          style={{flex: 1}}
+          style={styles.button1}
           testID={`apply-slot-${slotKey}-gallery`}
         />
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {borderWidth: 1},
+  image1: {aspectRatio: 1},
+  image2: {width: 140},
+  image3: {width: '100%'},
+  image4: {alignSelf: 'center'},
+  view2: {alignItems: 'center', flexDirection: 'row'},
+  view3: {flexDirection: 'row'},
+  button1: {flex: 1},
+});

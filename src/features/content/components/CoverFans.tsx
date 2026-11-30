@@ -8,7 +8,7 @@
  */
 
 import React, {useCallback, useEffect, useMemo, useState, useSyncExternalStore} from 'react';
-import {Image, View} from 'react-native';
+import {Image, View, StyleSheet} from 'react-native';
 import {Icon, useTheme, withAlpha} from '@shared/designsystem';
 import {HOUSE_STORES} from '../store/houseStores';
 import {FAN_COVERS, type CoverItem} from '../store/coversStore';
@@ -44,7 +44,7 @@ function useHouseCovers(houseId: HouseId): CoverItem[] {
   const subscribe = useCallback((cb: () => void) => store.subscribe(() => cb()), [store]);
   const state = useSyncExternalStore(subscribe, () => store.getState());
   useEffect(() => {
-    void store.load();
+    store.load();
   }, [store]);
   return useMemo(() => state.data ?? [], [state.data]);
 }
@@ -61,7 +61,7 @@ function useWidth() {
 function usePrefetch(covers: CoverItem[]) {
   useEffect(() => {
     covers.slice(0, PREFETCH).forEach(c => {
-      void Image.prefetch(c.imageUrl).catch(() => undefined);
+      Image.prefetch(c.imageUrl).catch(() => undefined);
     });
   }, [covers]);
 }
@@ -83,40 +83,22 @@ function FanCanvas({height, cards, fallbackIcons}: CanvasProps) {
       onLayout={onLayout}
       accessible={false}
       importantForAccessibility="no-hide-descendants"
-      style={{alignSelf: 'stretch', height, overflow: 'hidden'}}
+      style={[styles.view1, {height}]}
       testID="cover-fans">
       {ready ? (
         cards.map(c => (
           <View
             key={c.key}
-            style={{
-              backgroundColor: colors.bgDarkPremium,
-              borderColor: withAlpha(colors.textOnDark, 0.25),
-              borderRadius: radii.sm,
-              borderWidth: 1,
-              height: c.h,
-              left: width / 2 - c.w / 2,
-              overflow: 'hidden',
-              position: 'absolute',
-              top: c.top,
-              transform: [{rotate: `${c.angle}deg`}],
-              transformOrigin: c.origin,
-              width: c.w,
-              zIndex: c.z,
-            }}>
-            <Image source={{uri: c.url}} style={{height: '100%', width: '100%'}} resizeMode="cover" />
+            style={[
+              styles.view2,
+              {backgroundColor: colors.bgDarkPremium, borderColor: withAlpha(colors.textOnDark, 0.25), borderRadius: radii.sm, height: c.h, left: width / 2 - c.w / 2, top: c.top, transform: [{rotate: `${c.angle}deg`}], transformOrigin: c.origin, width: c.w, zIndex: c.z},
+            ]}>
+            <Image source={{uri: c.url}} style={styles.image1} resizeMode="cover" />
           </View>
         ))
       ) : (
         <View
-          style={{
-            alignItems: 'center',
-            flex: 1,
-            flexDirection: 'row',
-            gap: 18,
-            justifyContent: 'center',
-            opacity: 0.5,
-          }}>
+          style={styles.view3}>
           {fallbackIcons.map(id => (
             <Icon key={id} name={HOUSE_VISUALS[id].icon} size={40} color={colors.textOnDark} />
           ))}
@@ -195,3 +177,17 @@ export function MixedCoverFans() {
 
   return <FanCanvas height={mixedHeight()} cards={cards} fallbackIcons={[...HOUSE_ORDER]} />;
 }
+
+const styles = StyleSheet.create({
+  view1: {alignSelf: 'stretch', overflow: 'hidden'},
+  view2: {borderWidth: 1, overflow: 'hidden', position: 'absolute'},
+  image1: {height: '100%', width: '100%'},
+  view3: {
+    alignItems: 'center',
+    flex: 1,
+    flexDirection: 'row',
+    gap: 18,
+    justifyContent: 'center',
+    opacity: 0.5,
+  },
+});

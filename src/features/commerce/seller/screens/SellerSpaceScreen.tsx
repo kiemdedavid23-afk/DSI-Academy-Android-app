@@ -6,7 +6,7 @@
  */
 
 import React, {useCallback, useEffect, useRef, useState, useSyncExternalStore} from 'react';
-import {BackHandler, StatusBar, View} from 'react-native';
+import {BackHandler, StatusBar, View, StyleSheet} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useSellerColors} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
@@ -62,8 +62,8 @@ export function SellerSpaceScreen({
   );
 
   useEffect(() => {
-    void sellerOverviewStore.load();
-    void memberProfileStore.load();
+    sellerOverviewStore.load();
+    memberProfileStore.load();
   }, []);
 
   const back = useCallback(() => {
@@ -129,10 +129,10 @@ export function SellerSpaceScreen({
   );
 
   return (
-    <View style={{flex: 1, backgroundColor: sellerColors.bg}} testID="screen-seller-space">
+    <View style={[styles.view1, {backgroundColor: sellerColors.bg}]} testID="screen-seller-space">
       <StatusBar barStyle="dark-content" />
       <View style={{backgroundColor: sellerColors.statusBar, height: insets.top}} />
-      <View style={{flex: 1}}>
+      <View style={styles.view1}>
         {tab === 'overview' ? (
           <SellerOverviewScreen
             header={header}
@@ -140,7 +140,7 @@ export function SellerSpaceScreen({
             status={overview.status}
             error={overview.error}
             firstName={firstName}
-            onRetry={() => void sellerOverviewStore.load({force: true})}
+            onRetry={() => { sellerOverviewStore.load({force: true}); }}
             onCreateProduct={() => {
               setTab('products');
               setWizard({editId: null});
@@ -202,3 +202,7 @@ export function SellerSpaceScreen({
   );
 }
 
+
+const styles = StyleSheet.create({
+  view1: {flex: 1},
+});

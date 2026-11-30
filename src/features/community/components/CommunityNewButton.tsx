@@ -1,7 +1,7 @@
 /** Bouton flottant « Nouvelle » (site : CommunityNewMenu.jsx) et sa feuille. Accueil et Discussions. */
 
 import React, {useState} from 'react';
-import {Pressable} from 'react-native';
+import {Pressable, StyleSheet} from 'react-native';
 import {Icon, Text, touch, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import type {CommunityTarget} from './CommunityHeader';
@@ -23,25 +23,10 @@ export function CommunityNewButton({onNavigate}: Props) {
         onPress={() => setOpen(true)}
         accessibilityRole="button"
         testID="community-new-button"
-        style={{
-          position: 'absolute',
-          right: spacing.lg,
-          bottom: spacing.lg,
-          minHeight: touch.min + spacing.xs,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: spacing.sm,
-          paddingHorizontal: spacing.xl,
-          borderRadius: radii.pill,
-          borderWidth: 1,
-          borderColor: colors.goldBorder,
-          backgroundColor: colors.bgDarkPremium,
-          shadowColor: glass.shadowColor,
-          shadowOpacity: 0.3,
-          shadowRadius: 12,
-          shadowOffset: {width: 0, height: 8},
-          elevation: 8,
-        }}>
+        style={[
+          styles.pressable1,
+          {right: spacing.lg, bottom: spacing.lg, minHeight: touch.min + spacing.xs, gap: spacing.sm, paddingHorizontal: spacing.xl, borderRadius: radii.pill, borderColor: colors.goldBorder, backgroundColor: colors.bgDarkPremium, shadowColor: glass.shadowColor, shadowOffset: {width: 0, height: 8}},
+        ]}>
         <Icon name="PlusIcon" size={20} color={colors.goldPrestige} />
         <Text variant="bodyStrong" color="gold">
           {t('communityApp.actions.new')}
@@ -61,3 +46,15 @@ export function CommunityNewButton({onNavigate}: Props) {
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {
+    position: 'absolute',
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+});

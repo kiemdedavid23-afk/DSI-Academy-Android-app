@@ -6,7 +6,7 @@
  */
 
 import React, {useState} from 'react';
-import {View} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import {Button, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {pickAndUploadAvatar, removeCommunityAvatarAction} from '@shared/store';
@@ -47,7 +47,7 @@ export function CommunityAvatarPicker({hasPhoto}: Props) {
 
   return (
     <View style={{gap: spacing.sm}} testID="community-avatar-picker">
-      <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm}}>
+      <View style={[styles.view1, {gap: spacing.sm}]}>
         <Button
           variant="secondary"
           label={
@@ -77,13 +77,13 @@ export function CommunityAvatarPicker({hasPhoto}: Props) {
           />
         ) : null}
       </View>
-      <Text style={{fontSize: 12, color: colors.textMuted}}>
+      <Text style={[styles.text1, {color: colors.textMuted}]}>
         {t('communityProfile.photo.hint')}
       </Text>
       {errorKey ? (
         <Text
           accessibilityRole="alert"
-          style={{fontSize: 13, color: colors.error}}
+          style={[styles.text2, {color: colors.error}]}
           testID="community-avatar-error">
           {t(errorKey)}
         </Text>
@@ -91,3 +91,9 @@ export function CommunityAvatarPicker({hasPhoto}: Props) {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flexDirection: 'row', flexWrap: 'wrap'},
+  text1: {fontSize: 12},
+  text2: {fontSize: 13},
+});

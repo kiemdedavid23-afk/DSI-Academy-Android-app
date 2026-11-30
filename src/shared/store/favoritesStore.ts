@@ -81,5 +81,5 @@ export const favoritesStore = {
 };
 
 sessionStore.onSessionCleared(() => {
-  void favoritesStore.clear();
+  favoritesStore.clear();
 });

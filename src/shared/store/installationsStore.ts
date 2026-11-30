@@ -207,7 +207,7 @@ export const installationsStore = {
     clearTimer();
     timer = setTimeout(() => {
       timer = null;
-      void runOnce();
+      runOnce();
     }, delay);
   },
 

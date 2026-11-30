@@ -4,7 +4,7 @@
  */
 
 import React, {useEffect, useSyncExternalStore} from 'react';
-import {FlatList, Image, View} from 'react-native';
+import {FlatList, Image, View, StyleSheet} from 'react-native';
 import {
   EmptyState,
   ErrorState,
@@ -41,7 +41,7 @@ export function MarketplaceSellerScreen({
   const state = useSyncExternalStore(store.subscribe, store.getState);
 
   useEffect(() => {
-    void store.open(memberId, seed ?? null);
+    store.open(memberId, seed ?? null);
     // `seed` n'est lu qu'à l'ouverture.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store, memberId]);
@@ -53,7 +53,7 @@ export function MarketplaceSellerScreen({
   if (mine && status === 'error') {
     const missing = state.errorKind === 'notFound';
     return (
-      <View style={{flex: 1, backgroundColor: colors.bgApp}}>
+      <View style={[styles.view1, {backgroundColor: colors.bgApp}]}>
         {missing ? (
           <EmptyState
             title={t('mp.sellerPage.emptyTitle')}
@@ -64,7 +64,7 @@ export function MarketplaceSellerScreen({
           <ErrorState
             message={t(commerceErrorKey(state.errorKind))}
             retryLabel={t('common.retry')}
-            onRetry={() => void store.open(memberId, null)}
+            onRetry={() => { store.open(memberId, null); }}
             testID="marketplace-seller-error"
           />
         )}
@@ -76,7 +76,7 @@ export function MarketplaceSellerScreen({
 
   return (
     <FlatList
-      style={{flex: 1, backgroundColor: colors.bgApp}}
+      style={[styles.flatList1, {backgroundColor: colors.bgApp}]}
       testID="screen-marketplace-seller"
       data={products}
       keyExtractor={p => p.id}
@@ -86,33 +86,23 @@ export function MarketplaceSellerScreen({
       ListHeaderComponent={
         <View style={{gap: spacing.lg, padding: spacing.xl}}>
           <View
-            style={{
-              backgroundColor: colors.bgDarkPremium,
-              borderColor: colors.goldBorder,
-              borderRadius: radii.lg,
-              borderWidth: 1,
-              overflow: 'hidden',
-            }}>
+            style={[
+              styles.view2,
+              {backgroundColor: colors.bgDarkPremium, borderColor: colors.goldBorder, borderRadius: radii.lg},
+            ]}>
             <Image
               source={artFor(seller?.storeName)}
               blurRadius={20}
               resizeMode="cover"
-              style={{position: 'absolute', top: 0, bottom: 0, left: 0, right: 0}}
+              style={styles.image1}
               accessible={false}
             />
             <View
-              style={{
-                position: 'absolute',
-                top: 0,
-                bottom: 0,
-                left: 0,
-                right: 0,
-                backgroundColor: withAlpha(colors.bgDarkPremium, 0.6),
-              }}
+              style={[styles.view3, {backgroundColor: withAlpha(colors.bgDarkPremium, 0.6)}]}
             />
             <View
-              style={{alignItems: 'center', flexDirection: 'row', gap: spacing.lg, padding: spacing.xl}}>
-              <View style={{width: 88}}>
+              style={[styles.view4, {gap: spacing.lg, padding: spacing.xl}]}>
+              <View style={styles.view5}>
                 <ProductCover
                   coverUrl={null}
                   title={seller?.storeName}
@@ -121,17 +111,13 @@ export function MarketplaceSellerScreen({
                   style={{borderRadius: radii.lg}}
                 />
               </View>
-              <View style={{alignItems: 'flex-start', flex: 1, gap: 6}}>
+              <View style={styles.view6}>
                 <View
-                  style={{
-                    backgroundColor: withAlpha(colors.goldPrestige, 0.14),
-                    borderColor: colors.goldBorder,
-                    borderRadius: radii.pill,
-                    borderWidth: 1,
-                    paddingHorizontal: 9,
-                    paddingVertical: 3,
-                  }}>
-                  <Text variant="micro" style={{color: colors.goldPrestige, textTransform: 'uppercase'}}>
+                  style={[
+                    styles.view7,
+                    {backgroundColor: withAlpha(colors.goldPrestige, 0.14), borderColor: colors.goldBorder, borderRadius: radii.pill},
+                  ]}>
+                  <Text variant="micro" style={[styles.text1, {color: colors.goldPrestige}]}>
                     {t('mp.sellerPage.eyebrow')}
                   </Text>
                 </View>
@@ -139,12 +125,15 @@ export function MarketplaceSellerScreen({
                   {seller?.storeName ?? ''}
                 </Text>
                 {seller?.bio ? (
-                  <Text variant="bodySmall" numberOfLines={3} style={{color: colors.textOnDark, opacity: 0.88}}>
+                  <Text variant="bodySmall" numberOfLines={3} style={[
+                    styles.text2,
+                    {color: colors.textOnDark},
+                  ]}>
                     {seller.bio}
                   </Text>
                 ) : null}
                 {seller && seller.rating !== null ? (
-                  <Text variant="caption" style={{color: colors.textOnDark, opacity: 0.88}}>
+                  <Text variant="caption" style={[styles.text2, {color: colors.textOnDark}]}>
                     {t('commerce.sellerRating', {value: seller.rating.toFixed(1)})}
                   </Text>
                 ) : null}
@@ -173,3 +162,17 @@ export function MarketplaceSellerScreen({
     />
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flex: 1},
+  flatList1: {flex: 1},
+  view2: {borderWidth: 1, overflow: 'hidden'},
+  image1: {position: 'absolute', top: 0, bottom: 0, left: 0, right: 0},
+  view3: {position: 'absolute', top: 0, bottom: 0, left: 0, right: 0},
+  view4: {alignItems: 'center', flexDirection: 'row'},
+  view5: {width: 88},
+  view6: {alignItems: 'flex-start', flex: 1, gap: 6},
+  view7: {borderWidth: 1, paddingHorizontal: 9, paddingVertical: 3},
+  text1: {textTransform: 'uppercase'},
+  text2: {opacity: 0.88},
+});

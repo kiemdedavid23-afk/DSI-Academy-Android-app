@@ -5,7 +5,7 @@
  */
 
 import React, {useEffect, useSyncExternalStore} from 'react';
-import {ActivityIndicator, RefreshControl, ScrollView, View} from 'react-native';
+import {ActivityIndicator, RefreshControl, ScrollView, View, StyleSheet} from 'react-native';
 import {MemberAvatar, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {initialsOf} from '@shared/community';
@@ -28,7 +28,7 @@ export function CommunityActivityScreen({onOpenProfile, onOpenSubscription}: Pro
   );
 
   useEffect(() => {
-    void activityStore.load({force: true});
+    activityStore.load({force: true});
   }, []);
 
   const renderBody = () => {
@@ -40,13 +40,13 @@ export function CommunityActivityScreen({onOpenProfile, onOpenSubscription}: Pro
             title={t('communityApp.errors.title')}
             message={t(state.error)}
             actionLabel={t('common.retry')}
-            onAction={() => void activityStore.load({force: true})}
+            onAction={() => { activityStore.load({force: true}); }}
             testID="community-activity-error"
           />
         );
       }
       return (
-        <View style={{padding: spacing.xl, alignItems: 'center'}} testID="community-activity-loading">
+        <View style={[styles.view1, {padding: spacing.xl}]} testID="community-activity-loading">
           <ActivityIndicator color={colors.bluePrimary} />
         </View>
       );
@@ -71,18 +71,12 @@ export function CommunityActivityScreen({onOpenProfile, onOpenSubscription}: Pro
             <View
               key={event.id}
               testID={`community-activity-${event.id}`}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: spacing.md,
-                padding: spacing.md,
-                borderRadius: radii.lg,
-                borderWidth: 1,
-                borderColor: glass.border,
-                backgroundColor: glass.bg,
-              }}>
+              style={[
+                styles.view2,
+                {gap: spacing.md, padding: spacing.md, borderRadius: radii.lg, borderColor: glass.border, backgroundColor: glass.bg},
+              ]}>
               <MemberAvatar initials={initialsOf(who)} size="sm" src={null} />
-              <View style={{flex: 1, gap: 2}}>
+              <View style={styles.view3}>
                 <Text variant="bodySmallStrong">
                   {t(
                     event.type === 'space.created'
@@ -109,7 +103,7 @@ export function CommunityActivityScreen({onOpenProfile, onOpenSubscription}: Pro
         refreshControl={
           <RefreshControl
             refreshing={state.status === 'loading' && state.data !== null}
-            onRefresh={() => void activityStore.load({force: true})}
+            onRefresh={() => { activityStore.load({force: true}); }}
           />
         }
         testID="screen-community-activity">
@@ -118,3 +112,9 @@ export function CommunityActivityScreen({onOpenProfile, onOpenSubscription}: Pro
     </CommunityGate>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {alignItems: 'center'},
+  view2: {flexDirection: 'row', alignItems: 'center', borderWidth: 1},
+  view3: {flex: 1, gap: 2},
+});

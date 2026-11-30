@@ -64,7 +64,7 @@ export async function cached<T extends {kind: string}>(
   if (!enabled) {
     return fetcher();
   }
-  void purgeExpiredOnce();
+  purgeExpiredOnce();
   const now = Date.now();
   let entry = memory.get(key) as Entry<T> | undefined;
   if (!entry) {
@@ -81,7 +81,7 @@ export async function cached<T extends {kind: string}>(
   if (result.kind !== 'failure') {
     const fresh: Entry<T> = {at: Date.now(), value: result};
     memory.set(key, fresh);
-    void storageSet(PREFIX + key, fresh);
+    storageSet(PREFIX + key, fresh);
     return result;
   }
   const errorKind = (result as unknown as {errorKind?: string}).errorKind;

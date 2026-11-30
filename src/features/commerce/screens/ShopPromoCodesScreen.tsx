@@ -5,7 +5,7 @@
  */
 
 import React, {useState, useSyncExternalStore} from 'react';
-import {ScrollView, View} from 'react-native';
+import {ScrollView, View, StyleSheet} from 'react-native';
 import {Button, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {CommerceSearchField} from '../components/CommerceSearchField';
@@ -33,7 +33,7 @@ export function ShopPromoCodesScreen({shellHeader, onOpenCart}: ShopPromoCodesSc
 
   return (
     <ScrollView
-      style={{flex: 1, backgroundColor: colors.bgApp}}
+      style={[styles.scrollView1, {backgroundColor: colors.bgApp}]}
       contentContainerStyle={{gap: spacing.lg, paddingBottom: spacing.xxxl}}
       keyboardShouldPersistTaps="handled"
       testID="screen-shop-codes">
@@ -48,7 +48,7 @@ export function ShopPromoCodesScreen({shellHeader, onOpenCart}: ShopPromoCodesSc
         accessibilityLabel={t('commerce.cart.promoLabel')}
         testID="codes-input"
       />
-      <View style={{flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.xl}}>
+      <View style={[styles.view1, {gap: spacing.sm, paddingHorizontal: spacing.xl}]}>
         <Button
           variant="secondary"
           label={t(
@@ -58,7 +58,7 @@ export function ShopPromoCodesScreen({shellHeader, onOpenCart}: ShopPromoCodesSc
           )}
           loading={cart.promoStatus === 'checking'}
           disabled={code.trim() === ''}
-          onPress={() => void shopCartStore.previewPromo(code)}
+          onPress={() => { shopCartStore.previewPromo(code); }}
           testID="codes-apply"
         />
         {cart.promo ? (
@@ -88,3 +88,8 @@ export function ShopPromoCodesScreen({shellHeader, onOpenCart}: ShopPromoCodesSc
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  scrollView1: {flex: 1},
+  view1: {flexDirection: 'row'},
+});

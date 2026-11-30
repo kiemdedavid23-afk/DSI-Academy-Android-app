@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import {Image, Pressable, View} from 'react-native';
+import {Image, Pressable, View, StyleSheet} from 'react-native';
 import Svg, {Circle} from 'react-native-svg';
 import {Icon, Text, useSellerColors, sellerMetrics} from '@shared/designsystem';
 
@@ -35,7 +35,7 @@ function Ring({percent}: {percent: number}) {
     <Svg
       width={RING}
       height={RING}
-      style={{position: 'absolute', left: 0, top: 0}}
+      style={styles.svg1}
       pointerEvents="none">
       <Circle
         cx={RING / 2}
@@ -85,17 +85,11 @@ export function SellerTopBar({
   return (
     <View
       testID="seller-topbar"
-      style={{
-        alignItems: 'center',
-        flexDirection: 'row',
-        gap: 8,
-        paddingHorizontal: sellerMetrics.margin,
-        paddingVertical: 8,
-      }}>
+      style={[styles.view1, {paddingHorizontal: sellerMetrics.margin}]}>
       <Image
         source={APP_LOGO}
         accessibilityIgnoresInvertColors
-        style={{borderRadius: 10, height: 36, width: 36}}
+        style={styles.image1}
       />
       <Pressable
         onPress={onSearch}
@@ -110,34 +104,22 @@ export function SellerTopBar({
         accessibilityRole="button"
         accessibilityLabel={labels.store}
         testID="seller-topbar-store"
-        style={{
-          alignItems: 'center',
-          backgroundColor: sellerColors.surfaceMuted,
-          borderRadius: size / 2,
-          flex: 1,
-          flexDirection: 'row',
-          gap: 8,
-          height: size,
-          paddingHorizontal: 6,
-        }}>
+        style={[
+          styles.pressable1,
+          {backgroundColor: sellerColors.surfaceMuted, borderRadius: size / 2, height: size},
+        ]}>
         <View style={{height: RING, width: RING}}>
           {completionPercent !== null ? <Ring percent={completionPercent} /> : null}
           <View
-            style={{
-              backgroundColor: sellerColors.coverSky,
-              borderRadius: (RING - 2 * STROKE - 2) / 2,
-              height: RING - 2 * STROKE - 2,
-              left: STROKE + 1,
-              overflow: 'hidden',
-              position: 'absolute',
-              top: STROKE + 1,
-              width: RING - 2 * STROKE - 2,
-            }}>
+            style={[
+              styles.view2,
+              {backgroundColor: sellerColors.coverSky, borderRadius: (RING - 2 * STROKE - 2) / 2, height: RING - 2 * STROKE - 2, left: STROKE + 1, top: STROKE + 1, width: RING - 2 * STROKE - 2},
+            ]}>
             {logoUrl ? (
               <Image
                 source={{uri: logoUrl}}
                 accessibilityIgnoresInvertColors
-                style={{height: '100%', width: '100%'}}
+                style={styles.image2}
               />
             ) : null}
           </View>
@@ -145,7 +127,7 @@ export function SellerTopBar({
         <Text
           variant="bodySmallStrong"
           numberOfLines={1}
-          style={{color: sellerColors.ink, flexShrink: 1}}>
+          style={[styles.text1, {color: sellerColors.ink}]}>
           {storeName}
         </Text>
         {completionPercent !== null ? (
@@ -176,3 +158,13 @@ export function SellerTopBar({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  svg1: {position: 'absolute', left: 0, top: 0},
+  view1: {alignItems: 'center', flexDirection: 'row', gap: 8, paddingVertical: 8},
+  image1: {borderRadius: 10, height: 36, width: 36},
+  pressable1: {alignItems: 'center', flex: 1, flexDirection: 'row', gap: 8, paddingHorizontal: 6},
+  view2: {overflow: 'hidden', position: 'absolute'},
+  image2: {height: '100%', width: '100%'},
+  text1: {flexShrink: 1},
+});

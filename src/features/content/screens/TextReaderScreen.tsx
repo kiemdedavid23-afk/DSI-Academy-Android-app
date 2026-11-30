@@ -4,7 +4,7 @@
  */
 
 import React, {useCallback, useEffect, useRef, useSyncExternalStore} from 'react';
-import {FlatList, View, type NativeScrollEvent, type NativeSyntheticEvent} from 'react-native';
+import {FlatList, View, type NativeScrollEvent, type NativeSyntheticEvent, StyleSheet} from 'react-native';
 import {readerErrorKey} from '@core/utils/readerFailure';
 import {
   Button,
@@ -45,14 +45,14 @@ export function TextReaderScreen({id, title}: TextReaderScreenProps) {
   const resumed = useRef(false);
 
   useEffect(() => {
-    void readerLookStore.load();
+    readerLookStore.load();
   }, []);
 
   useEffect(() => {
     resumed.current = false;
-    void textReaderStore.open(id, title);
+    textReaderStore.open(id, title);
     return () => {
-      void textReaderStore.close(id);
+      textReaderStore.close(id);
     };
   }, [id, title]);
 
@@ -101,7 +101,7 @@ export function TextReaderScreen({id, title}: TextReaderScreenProps) {
       <ErrorState
         message={t(readerErrorKey(st.errorKind))}
         retryLabel={st.retryable ? t('common.retry') : undefined}
-        onRetry={st.retryable ? () => void textReaderStore.open(id, title) : undefined}
+        onRetry={st.retryable ? () => { textReaderStore.open(id, title); } : undefined}
         testID="reader-error"
       />
     );
@@ -110,26 +110,17 @@ export function TextReaderScreen({id, title}: TextReaderScreenProps) {
   const size = Math.round((BASE_SIZE * look.fontPercent) / 100);
 
   return (
-    <View style={{flex: 1, backgroundColor: palette.background}} testID="screen-text-reader">
+    <View style={[styles.view1, {backgroundColor: palette.background}]} testID="screen-text-reader">
       <ReadingSettings />
 
       {st.resumePercent !== null ? (
         <View
           accessibilityRole="alert"
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: spacing.md,
-            marginHorizontal: spacing.xl,
-            marginBottom: spacing.sm,
-            padding: spacing.md,
-            borderRadius: radii.md,
-            backgroundColor: colors.goldLight,
-            borderWidth: 1,
-            borderColor: colors.goldBorder,
-          }}>
-          <Text variant="bodySmall" style={{flex: 1}}>
+          style={[
+            styles.view2,
+            {gap: spacing.md, marginHorizontal: spacing.xl, marginBottom: spacing.sm, padding: spacing.md, borderRadius: radii.md, backgroundColor: colors.goldLight, borderColor: colors.goldBorder},
+          ]}>
+          <Text variant="bodySmall" style={styles.text1}>
             {t('app.reader.resumed', {percent: st.resumePercent})}
           </Text>
           <Button
@@ -178,3 +169,14 @@ export function TextReaderScreen({id, title}: TextReaderScreenProps) {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flex: 1},
+  view2: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+  },
+  text1: {flex: 1},
+});

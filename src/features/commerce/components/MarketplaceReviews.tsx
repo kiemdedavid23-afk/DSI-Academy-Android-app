@@ -6,7 +6,7 @@
  */
 
 import React, {useEffect, useState, useSyncExternalStore} from 'react';
-import {Pressable, View} from 'react-native';
+import {Pressable, View, StyleSheet} from 'react-native';
 import {Button, Card, Text, TextField, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {commerceErrorKey} from '../logic/errorKey';
@@ -45,7 +45,7 @@ export function MarketplaceReviews({productId}: {productId: string}) {
   const [message, setMessage] = useState<{key: string; ok: boolean} | null>(null);
 
   useEffect(() => {
-    void store.load(productId);
+    store.load(productId);
   }, [store, productId]);
 
   const reviews = state.productId === productId ? state.reviews : [];
@@ -76,7 +76,7 @@ export function MarketplaceReviews({productId}: {productId: string}) {
           <Button
             variant="ghost"
             label={t('common.retry')}
-            onPress={() => void store.load(productId)}
+            onPress={() => { store.load(productId); }}
             testID="marketplace-reviews-retry"
           />
         </View>
@@ -92,7 +92,7 @@ export function MarketplaceReviews({productId}: {productId: string}) {
         <Card variant="glass" key={r.id} testID={`marketplace-review-${r.id}`}>
           <View style={{gap: spacing.xs}}>
             <View
-              style={{alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between'}}
+              style={styles.view1}
               accessibilityLabel={t('mp.pd.ratingAria', {value: r.rating})}>
               <RatingStars value={r.rating} />
               {r.createdAt !== null ? (
@@ -112,7 +112,7 @@ export function MarketplaceReviews({productId}: {productId: string}) {
         <Text variant="subtitle" accessibilityRole="header">
           {t('commerce.reviewForm.title')}
         </Text>
-        <View style={{flexDirection: 'row', gap: spacing.xs}}>
+        <View style={[styles.view2, {gap: spacing.xs}]}>
           {[1, 2, 3, 4, 5].map(n => (
             <Pressable
               key={n}
@@ -121,12 +121,7 @@ export function MarketplaceReviews({productId}: {productId: string}) {
               accessibilityState={{selected: rating === n}}
               accessibilityLabel={t('commerce.reviewForm.star', {value: n})}
               testID={`review-star-${n}`}
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-                minHeight: touch.min,
-                minWidth: touch.min,
-              }}>
+              style={[styles.pressable1, {minHeight: touch.min, minWidth: touch.min}]}>
               <StarMark size={28} filled={n <= rating} />
             </Pressable>
           ))}
@@ -140,7 +135,7 @@ export function MarketplaceReviews({productId}: {productId: string}) {
         />
         <Button
           label={t('commerce.reviewForm.send')}
-          onPress={() => void send()}
+          onPress={() => { send(); }}
           disabled={rating === 0}
           loading={state.submitting}
           testID="review-send"
@@ -158,3 +153,9 @@ export function MarketplaceReviews({productId}: {productId: string}) {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between'},
+  view2: {flexDirection: 'row'},
+  pressable1: {alignItems: 'center', justifyContent: 'center'},
+});

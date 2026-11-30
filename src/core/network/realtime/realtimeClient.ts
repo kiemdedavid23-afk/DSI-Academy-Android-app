@@ -195,7 +195,7 @@ export function createRealtimeClient(deps: RealtimeDeps): RealtimeClient {
     try {
       sock = createSocket(deps.getUrl(), {'X-Access-Proof': proof});
     } catch {
-      void handleClose(CLOSE_DEAD, myGen);
+      handleClose(CLOSE_DEAD, myGen);
       return;
     }
     socket = sock;
@@ -209,7 +209,7 @@ export function createRealtimeClient(deps: RealtimeDeps): RealtimeClient {
     };
     sock.onclose = ev => {
       if (myGen === gen) {
-        void handleClose(ev.code ?? 1006, myGen);
+        handleClose(ev.code ?? 1006, myGen);
       }
     };
     helloTimer = setTimeout(() => {
@@ -225,7 +225,7 @@ export function createRealtimeClient(deps: RealtimeDeps): RealtimeClient {
     const wasOpen = opened;
     clearConnectionTimers();
     closeSocketQuietly(code);
-    void handleClose(code, gen, wasOpen);
+    handleClose(code, gen, wasOpen);
   }
 
   // --- fermeture -----------------------------------------------------------
@@ -439,7 +439,7 @@ export function createRealtimeClient(deps: RealtimeDeps): RealtimeClient {
     const myGen = gen;
     renewTimer = setTimeout(() => {
       renewTimer = null;
-      void renewOnOpenConnection(myGen);
+      renewOnOpenConnection(myGen);
     }, delay);
   }
 

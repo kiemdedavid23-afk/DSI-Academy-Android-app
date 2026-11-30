@@ -54,12 +54,12 @@ let initialized = false;
 export function initI18n(language: AppLanguage = 'fr'): typeof i18n {
   if (initialized) {
     if (i18n.language !== language) {
-      void i18n.changeLanguage(language);
+      i18n.changeLanguage(language);
     }
     return i18n;
   }
 
-  void i18n.use(initReactI18next).init({
+  i18n.use(initReactI18next).init({
     resources,
     lng: language,
     fallbackLng: 'fr',

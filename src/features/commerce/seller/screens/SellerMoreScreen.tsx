@@ -8,7 +8,7 @@
  */
 
 import React from 'react';
-import {ScrollView, View} from 'react-native';
+import {ScrollView, View, StyleSheet} from 'react-native';
 import {Text, useSellerColors, sellerMetrics} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {SellerMenuIcon} from '../components/SellerMenuIcon';
@@ -58,26 +58,19 @@ export function SellerMoreScreen({
 
   return (
     <ScrollView
-      style={{flex: 1, backgroundColor: sellerColors.bg}}
-      contentContainerStyle={{paddingBottom: 32}}
+      style={[styles.scrollView1, {backgroundColor: sellerColors.bg}]}
+      contentContainerStyle={styles.scrollView2}
       testID="seller-more">
       {header}
-      <View style={{gap: 16, padding: sellerMetrics.margin}}>
-        <View style={{alignItems: 'center', flexDirection: 'row', gap: 16}}>
+      <View style={[styles.view1, {padding: sellerMetrics.margin}]}>
+        <View style={styles.view2}>
           <View
-            style={{
-              alignItems: 'center',
-              backgroundColor: sellerColors.surfaceMuted,
-              borderRadius: 9999,
-              height: 64,
-              justifyContent: 'center',
-              width: 64,
-            }}>
+            style={[styles.view3, {backgroundColor: sellerColors.surfaceMuted}]}>
             <Text variant="title" style={{color: sellerColors.accent}}>
               {initial}
             </Text>
           </View>
-          <View style={{flex: 1}}>
+          <View style={styles.view4}>
             {memberName ? (
               <Text variant="display" numberOfLines={2} accessibilityRole="header" style={{color: sellerColors.ink}} testID="seller-more-name">
                 {memberName}
@@ -126,3 +119,18 @@ export function SellerMoreScreen({
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  scrollView1: {flex: 1},
+  scrollView2: {paddingBottom: 32},
+  view1: {gap: 16},
+  view2: {alignItems: 'center', flexDirection: 'row', gap: 16},
+  view3: {
+    alignItems: 'center',
+    borderRadius: 9999,
+    height: 64,
+    justifyContent: 'center',
+    width: 64,
+  },
+  view4: {flex: 1},
+});

@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import {View} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import {Text, useTheme} from '@shared/designsystem';
 import {useChatTheme} from '../store/chatThemeStore';
 
@@ -24,19 +24,11 @@ export function CommunityBubble({mine, body, time, author, testID}: Props) {
   return (
     <View
       testID={testID}
-      style={{
-        alignSelf: mine ? 'flex-end' : 'flex-start',
-        maxWidth: '82%',
-        marginVertical: 2,
-        gap: 2,
-        paddingHorizontal: spacing.md,
-        paddingVertical: spacing.sm,
-        borderRadius: radius,
-        borderBottomRightRadius: mine ? tail : radius,
-        borderBottomLeftRadius: mine ? radius : tail,
-        backgroundColor: mine ? theme.out : theme.inBg,
-        elevation: 1,
-      }}>
+      style={[
+        styles.view3,
+        mine ? styles.view1 : styles.view2,
+        {paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius, borderBottomRightRadius: mine ? tail : radius, borderBottomLeftRadius: mine ? radius : tail, backgroundColor: mine ? theme.out : theme.inBg},
+      ]}>
       {!mine && author ? (
         <Text variant="captionStrong" style={{color: theme.accent}}>
           {author}
@@ -45,9 +37,16 @@ export function CommunityBubble({mine, body, time, author, testID}: Props) {
       <Text style={{color: text, fontSize: textSize, lineHeight: Math.round(textSize * 1.4)}}>
         {body}
       </Text>
-      <Text variant="micro" style={{alignSelf: 'flex-end', opacity: 0.7, color: text}}>
+      <Text variant="micro" style={[styles.text1, {color: text}]}>
         {time}
       </Text>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {alignSelf: 'flex-end'},
+  view2: {alignSelf: 'flex-start'},
+  view3: {maxWidth: '82%', marginVertical: 2, gap: 2, elevation: 1},
+  text1: {alignSelf: 'flex-end', opacity: 0.7},
+});

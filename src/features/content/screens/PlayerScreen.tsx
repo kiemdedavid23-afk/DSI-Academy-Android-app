@@ -122,7 +122,7 @@ function VideoGestures({enabled, onSingleTap}: {enabled: boolean; onSingleTap: (
   const zone = (side: 'left' | 'right') => (
     <Pressable
       accessible={false}
-      style={{flex: 1}}
+      style={styles.pressable1}
       delayLongPress={HOLD_MS}
       onPress={() => tap(side)}
       onLongPress={holdStart}
@@ -136,21 +136,16 @@ function VideoGestures({enabled, onSingleTap}: {enabled: boolean; onSingleTap: (
   }
 
   return (
-    <View style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, flexDirection: 'row'}}>
+    <View style={styles.view1}>
       {zone('left')}
       {zone('right')}
       {hint ? (
         <View
           pointerEvents="none"
-          style={{
-            position: 'absolute',
-            alignSelf: 'center',
-            top: '40%',
-            backgroundColor: withAlpha(colors.bgDarkPremium, 0.7),
-            borderRadius: radii.pill,
-            paddingHorizontal: spacing.lg,
-            paddingVertical: spacing.sm,
-          }}>
+          style={[
+            styles.view2,
+            {backgroundColor: withAlpha(colors.bgDarkPremium, 0.7), borderRadius: radii.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm},
+          ]}>
           <Text variant="bodyStrong" color="onDark">
             {hint}
           </Text>
@@ -176,7 +171,7 @@ export function PlayerScreen({id, title, thumbnailUrl, onBack}: PlayerScreenProp
     diag.log('0 écran du lecteur affiché');
     try {
       if (Platform.OS === 'android' && Number(Platform.Version) >= 33) {
-        void PermissionsAndroid.request('android.permission.POST_NOTIFICATIONS').catch(() => undefined);
+        PermissionsAndroid.request('android.permission.POST_NOTIFICATIONS').catch(() => undefined);
       }
     } catch {
       // La demande de notification ne doit jamais empêcher la lecture.
@@ -185,7 +180,7 @@ export function PlayerScreen({id, title, thumbnailUrl, onBack}: PlayerScreenProp
       diag.log(`exception à l'ouverture : ${String((e as {message?: string})?.message ?? e).slice(0, 90)}`);
     });
     return () => {
-      void playerStore.close(id);
+      playerStore.close(id);
     };
   }, [id, title, thumbnailUrl]);
 
@@ -224,7 +219,7 @@ export function PlayerScreen({id, title, thumbnailUrl, onBack}: PlayerScreenProp
       <ErrorState
         message={t(readerErrorKey(st.errorKind))}
         retryLabel={st.retryable ? t('common.retry') : undefined}
-        onRetry={st.retryable ? () => void playerStore.open(id, title, thumbnailUrl) : undefined}
+        onRetry={st.retryable ? () => { playerStore.open(id, title, thumbnailUrl); } : undefined}
         testID="player-error"
       />,
     );
@@ -232,8 +227,8 @@ export function PlayerScreen({id, title, thumbnailUrl, onBack}: PlayerScreenProp
 
   if (st.kind === 'youtube' && st.youtubeHtml) {
     return frame(
-      <View style={{flex: 1, backgroundColor: mediaStageColors.background}} testID="screen-youtube">
-        <View style={{width: '100%', aspectRatio: 16 / 9}}>
+      <View style={[styles.view3, {backgroundColor: mediaStageColors.background}]} testID="screen-youtube">
+        <View style={[styles.view4, {aspectRatio: 16 / 9}]}>
           <WebView
             source={{html: st.youtubeHtml, baseUrl: YOUTUBE_BASE_URL}}
             originWhitelist={YOUTUBE_ORIGIN_WHITELIST}
@@ -253,15 +248,15 @@ export function PlayerScreen({id, title, thumbnailUrl, onBack}: PlayerScreenProp
   // Fenêtre d'image dans l'image : la vidéo seule, sans commandes.
   if (st.kind === 'video' && st.pip) {
     return (
-      <View style={{flex: 1, backgroundColor: mediaStageColors.background}} testID="screen-video-pip">
-        <NativeVideo style={{flex: 1}} />
+      <View style={[styles.view3, {backgroundColor: mediaStageColors.background}]} testID="screen-video-pip">
+        <NativeVideo style={styles.nativeVideo1} />
       </View>
     );
   }
 
   if (st.kind === 'video') {
     return (
-      <View style={{flex: 1}}>
+      <View style={styles.view3}>
         <VideoStage
           title={st.title}
           fullscreen={st.fullscreen}
@@ -269,7 +264,7 @@ export function PlayerScreen({id, title, thumbnailUrl, onBack}: PlayerScreenProp
           positionMs={st.positionMs}
           durationMs={st.durationMs}
           speed={st.speed}
-          video={<NativeVideo style={{flex: 1}} />}
+          video={<NativeVideo style={styles.nativeVideo1} />}
           gestures={g => <VideoGestures enabled={g.enabled} onSingleTap={g.onSingleTap} />}
           onBack={onBack}
         />
@@ -279,7 +274,7 @@ export function PlayerScreen({id, title, thumbnailUrl, onBack}: PlayerScreenProp
   }
 
   return (
-    <View style={{flex: 1}}>
+    <View style={styles.view3}>
       <AudioStage
         title={st.title}
         thumbnailUrl={thumbnailUrl}
@@ -297,3 +292,12 @@ export function PlayerScreen({id, title, thumbnailUrl, onBack}: PlayerScreenProp
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {flex: 1},
+  view1: {position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, flexDirection: 'row'},
+  view2: {position: 'absolute', alignSelf: 'center', top: '40%'},
+  view3: {flex: 1},
+  view4: {width: '100%'},
+  nativeVideo1: {flex: 1},
+});

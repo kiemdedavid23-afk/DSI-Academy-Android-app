@@ -7,7 +7,7 @@
  */
 
 import React, {useEffect, useState, useSyncExternalStore} from 'react';
-import {FlatList, Pressable, Share, View} from 'react-native';
+import {FlatList, Pressable, Share, View, StyleSheet} from 'react-native';
 import {ErrorState, LoadingState, Text, useSellerColors, sellerMetrics} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import type {SellerOrderItem} from '../../store/sellerTypes';
@@ -38,7 +38,7 @@ export function SellerSalesScreen({header}: SellerSalesScreenProps) {
   const [exportFailed, setExportFailed] = useState(false);
 
   useEffect(() => {
-    void sellerOrders.load();
+    sellerOrders.load();
   }, []);
 
   const cur = t(`${O}.currency`);
@@ -94,19 +94,19 @@ export function SellerSalesScreen({header}: SellerSalesScreenProps) {
   const paidDelta = summary ? metricDelta(summary.paidOrders) : null;
 
   const top = (
-    <View style={{gap: 12, paddingHorizontal: sellerMetrics.margin, paddingBottom: 16}}>
+    <View style={[styles.view1, {paddingHorizontal: sellerMetrics.margin}]}>
       <Text variant="display" accessibilityRole="header" style={{color: sellerColors.ink}}>
         {t(`${S}.title`)}
       </Text>
       <Text variant="bodySmall" style={{color: sellerColors.inkMuted}}>
         {t(`${S}.subtitle.${s.period}`)}
       </Text>
-      <SellerSegmented options={periodOptions} value={s.period} onChange={p => void sellerOrders.setPeriod(p)} testID="seller-sales-period" />
+      <SellerSegmented options={periodOptions} value={s.period} onChange={p => { sellerOrders.setPeriod(p); }} testID="seller-sales-period" />
       <SellerPillButton
         label={t(`${S}.export`)}
         loading={s.exporting}
         disabled={s.status !== 'success'}
-        onPress={() => void doExport()}
+        onPress={() => { doExport(); }}
         testID="seller-sales-export"
       />
       {exportFailed ? (
@@ -116,7 +116,7 @@ export function SellerSalesScreen({header}: SellerSalesScreenProps) {
       ) : null}
       {summary && revenueDelta && paidDelta ? (
         <>
-          <View style={{flexDirection: 'row'}}>
+          <View style={styles.view2}>
             <SellerStatCard
               testID="seller-sales-revenue"
               label={t(`${S}.revenue`)}
@@ -126,7 +126,7 @@ export function SellerSalesScreen({header}: SellerSalesScreenProps) {
               compareText={revenueDelta.kind === 'none' ? undefined : t(`${O}.compare`)}
             />
           </View>
-          <View style={{flexDirection: 'row'}}>
+          <View style={styles.view2}>
             <SellerStatCard
               testID="seller-sales-paid"
               label={t(`${S}.paidOrders`)}
@@ -138,7 +138,7 @@ export function SellerSalesScreen({header}: SellerSalesScreenProps) {
           </View>
         </>
       ) : null}
-      <SellerSegmented options={filterOptions} value={s.filter} onChange={f => void sellerOrders.setFilter(f)} testID="seller-sales-filter" />
+      <SellerSegmented options={filterOptions} value={s.filter} onChange={f => { sellerOrders.setFilter(f); }} testID="seller-sales-filter" />
     </View>
   );
 
@@ -148,7 +148,7 @@ export function SellerSalesScreen({header}: SellerSalesScreenProps) {
       <ErrorState
         message={t(ordersErrorKey(s.error))}
         retryLabel={t('common.retry')}
-        onRetry={() => void sellerOrders.load()}
+        onRetry={() => { sellerOrders.load(); }}
         testID="seller-sales-error"
       />
     );
@@ -156,7 +156,10 @@ export function SellerSalesScreen({header}: SellerSalesScreenProps) {
     body = <LoadingState accessibilityLabel={t('content.loading')} testID="seller-sales-loading" />;
   } else if (s.items.length === 0) {
     body = (
-      <Text variant="bodySmall" style={{color: sellerColors.inkMuted, padding: sellerMetrics.margin, textAlign: 'center'}} testID="seller-sales-empty">
+      <Text variant="bodySmall" style={[
+        styles.text1,
+        {color: sellerColors.inkMuted, padding: sellerMetrics.margin},
+      ]} testID="seller-sales-empty">
         {t(`${S}.empty`)}
       </Text>
     );
@@ -180,8 +183,8 @@ export function SellerSalesScreen({header}: SellerSalesScreenProps) {
       <FlatList
         data={s.items}
         keyExtractor={o => o.id}
-        style={{backgroundColor: sellerColors.bg, flex: 1}}
-        contentContainerStyle={{paddingBottom: 32}}
+        style={[styles.flatList1, {backgroundColor: sellerColors.bg}]}
+        contentContainerStyle={styles.flatList2}
         testID="seller-sales"
         ListHeaderComponent={
           <>
@@ -190,7 +193,7 @@ export function SellerSalesScreen({header}: SellerSalesScreenProps) {
             {body}
           </>
         }
-        onEndReached={() => void sellerOrders.loadMore()}
+        onEndReached={() => { sellerOrders.loadMore(); }}
         onEndReachedThreshold={0.5}
         initialNumToRender={10}
         maxToRenderPerBatch={10}
@@ -201,17 +204,11 @@ export function SellerSalesScreen({header}: SellerSalesScreenProps) {
             onPress={() => setOpen(item)}
             accessibilityRole="button"
             testID={`seller-sale-${item.id}`}
-            style={{
-              alignItems: 'center',
-              borderBottomColor: sellerColors.border,
-              borderBottomWidth: 1,
-              flexDirection: 'row',
-              gap: 12,
-              minHeight: 64,
-              paddingHorizontal: sellerMetrics.margin,
-              paddingVertical: 12,
-            }}>
-            <View style={{flex: 1}}>
+            style={[
+              styles.pressable1,
+              {borderBottomColor: sellerColors.border, paddingHorizontal: sellerMetrics.margin},
+            ]}>
+            <View style={styles.view3}>
               <Text variant="bodySmallStrong" numberOfLines={1} style={{color: sellerColors.ink}}>
                 {item.listingTitle ?? t(`${O}.productFallback`)}
               </Text>
@@ -221,22 +218,20 @@ export function SellerSalesScreen({header}: SellerSalesScreenProps) {
                   .join(' · ')}
               </Text>
             </View>
-            <View style={{alignItems: 'flex-end', gap: 4}}>
+            <View style={styles.view4}>
               <Text variant="bodySmallStrong" style={{color: sellerColors.ink}}>
                 {amount(item.netSellerDsi)}
               </Text>
               <View
-                style={{
-                  backgroundColor:
+                style={[
+                  styles.view5,
+                  {backgroundColor:
                     item.status === 'paid'
                       ? sellerColors.positiveBadgeBg
                       : item.status === 'failed'
                       ? sellerColors.negativeBg
-                      : sellerColors.surfaceMuted,
-                  borderRadius: 9999,
-                  paddingHorizontal: 10,
-                  paddingVertical: 2,
-                }}>
+                      : sellerColors.surfaceMuted},
+                ]}>
                 <Text
                   variant="caption"
                   style={{
@@ -264,3 +259,22 @@ export function SellerSalesScreen({header}: SellerSalesScreenProps) {
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {gap: 12, paddingBottom: 16},
+  view2: {flexDirection: 'row'},
+  text1: {textAlign: 'center'},
+  flatList1: {flex: 1},
+  flatList2: {paddingBottom: 32},
+  pressable1: {
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    gap: 12,
+    minHeight: 64,
+    paddingVertical: 12,
+  },
+  view3: {flex: 1},
+  view4: {alignItems: 'flex-end', gap: 4},
+  view5: {borderRadius: 9999, paddingHorizontal: 10, paddingVertical: 2},
+});

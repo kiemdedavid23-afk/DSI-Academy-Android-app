@@ -4,7 +4,7 @@
  */
 
 import React, {useEffect, useRef, useState, useSyncExternalStore} from 'react';
-import {ActivityIndicator, Alert, RefreshControl, ScrollView, View} from 'react-native';
+import {ActivityIndicator, Alert, RefreshControl, ScrollView, View, StyleSheet} from 'react-native';
 import {useTranslation} from '@shared/i18n';
 import {Text, useTheme} from '@shared/designsystem';
 import {communityErrorKey} from '@shared/community';
@@ -54,7 +54,7 @@ export function CommunityContactsScreen({
 
   useEffect(() => {
     mounted.current = true;
-    void contactsStore.load({force: true});
+    contactsStore.load({force: true});
     return () => {
       mounted.current = false;
     };
@@ -104,7 +104,7 @@ export function CommunityContactsScreen({
       {
         text: t('communityApp.contacts.confirm'),
         style: 'destructive',
-        onPress: () => void run(`rm-${userId}`, () => removeContactAction(userId)),
+        onPress: () => { run(`rm-${userId}`, () => removeContactAction(userId)); },
       },
     ]);
   };
@@ -122,13 +122,13 @@ export function CommunityContactsScreen({
             title={t('communityApp.errors.title')}
             message={t(communityErrorKey(state.error))}
             actionLabel={t('common.retry')}
-            onAction={() => void contactsStore.load({force: true})}
+            onAction={() => { contactsStore.load({force: true}); }}
             testID="community-contacts-error"
           />
         );
       }
       return (
-        <View style={{padding: spacing.xl, alignItems: 'center'}} testID="community-contacts-loading">
+        <View style={[styles.view1, {padding: spacing.xl}]} testID="community-contacts-loading">
           <ActivityIndicator color={colors.bluePrimary} />
         </View>
       );
@@ -143,7 +143,7 @@ export function CommunityContactsScreen({
     const busy = busyKey !== null;
     return (
       <View style={{gap: spacing.lg}}>
-        <View style={{flexDirection: 'row'}}>
+        <View style={styles.view2}>
           <CommunityButton
             icon="SearchIcon"
             label={t('communityApp.contacts.find')}
@@ -242,7 +242,7 @@ export function CommunityContactsScreen({
                     <CommunityButton
                       variant="primary"
                       label={t('communityApp.contacts.write')}
-                      onPress={() => void write(c.peer.userId, c.peer.displayName)}
+                      onPress={() => { write(c.peer.userId, c.peer.displayName); }}
                       disabled={busy}
                       testID={`community-contact-write-${c.peer.userId}`}
                     />
@@ -284,3 +284,8 @@ export function CommunityContactsScreen({
     </CommunityGate>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {alignItems: 'center'},
+  view2: {flexDirection: 'row'},
+});

@@ -5,7 +5,7 @@
  */
 
 import React, {useEffect, useState, useSyncExternalStore} from 'react';
-import {ScrollView, View} from 'react-native';
+import {ScrollView, View, StyleSheet} from 'react-native';
 import {
   Button,
   EmptyState,
@@ -52,13 +52,13 @@ export function ShopCartScreen({
 
   // Le panier est toujours relu à l'ouverture (jamais servi du cache).
   useEffect(() => {
-    void shopCartStore.load({force: true});
+    shopCartStore.load({force: true});
   }, []);
 
   const linesKey = cart.lines.map(l => l.productId).join('|');
   useEffect(() => {
     if (cart.status === 'success') {
-      void shopCartStore.hydrate(stores.catalogue.getState().items);
+      shopCartStore.hydrate(stores.catalogue.getState().items);
     }
   }, [cart.status, linesKey, stores]);
 
@@ -68,7 +68,7 @@ export function ShopCartScreen({
     if (paidCart) {
       shopCartStore.clearPromo();
       setCode('');
-      void shopCartStore.load({force: true});
+      shopCartStore.load({force: true});
     }
   }, [paidCart]);
 
@@ -86,7 +86,7 @@ export function ShopCartScreen({
         <ErrorState
           message={t(commerceErrorKey(cart.errorKind))}
           retryLabel={t('common.retry')}
-          onRetry={() => void shopCartStore.load({force: true})}
+          onRetry={() => { shopCartStore.load({force: true}); }}
           testID="cart-error"
         />
       );
@@ -140,7 +140,7 @@ export function ShopCartScreen({
   return (
     <>
       <ScrollView
-        style={{flex: 1, backgroundColor: colors.bgApp}}
+        style={[styles.scrollView1, {backgroundColor: colors.bgApp}]}
         contentContainerStyle={{
           gap: spacing.lg,
           padding: spacing.xl,
@@ -162,9 +162,9 @@ export function ShopCartScreen({
             loading={!byId.has(line.productId) && !resolved}
             busy={busy}
             removing={cart.busyId === line.productId}
-            onMinus={() => void write(() => shopCartStore.setQty(line.productId, line.qty - 1))}
-            onPlus={() => void write(() => shopCartStore.setQty(line.productId, line.qty + 1))}
-            onRemove={() => void write(() => shopCartStore.remove(line.productId))}
+            onMinus={() => { write(() => shopCartStore.setQty(line.productId, line.qty - 1)); }}
+            onPlus={() => { write(() => shopCartStore.setQty(line.productId, line.qty + 1)); }}
+            onRemove={() => { write(() => shopCartStore.remove(line.productId)); }}
             onDetails={onOpenProduct}
           />
         ))}
@@ -178,7 +178,7 @@ export function ShopCartScreen({
               variant="ghost"
               label={t('common.retry')}
               onPress={() =>
-                void shopCartStore.hydrate(stores.catalogue.getState().items)
+                { shopCartStore.hydrate(stores.catalogue.getState().items); }
               }
               testID="cart-products-retry"
             />
@@ -195,7 +195,7 @@ export function ShopCartScreen({
             helper={promoMessage}
             testID="cart-promo-input"
           />
-          <View style={{flexDirection: 'row', gap: spacing.sm}}>
+          <View style={[styles.view1, {gap: spacing.sm}]}>
             <Button
               variant="secondary"
               label={t(
@@ -205,7 +205,7 @@ export function ShopCartScreen({
               )}
               loading={cart.promoStatus === 'checking'}
               disabled={code.trim() === ''}
-              onPress={() => void apply()}
+              onPress={() => { apply(); }}
               testID="cart-promo-apply"
             />
             {cart.promo ? (
@@ -223,14 +223,10 @@ export function ShopCartScreen({
         </View>
 
         <View
-          style={{
-            backgroundColor: colors.bgSurface,
-            borderColor: colors.goldBorder,
-            borderRadius: radii.md,
-            borderWidth: 1,
-            gap: spacing.xs,
-            padding: spacing.lg,
-          }}
+          style={[
+            styles.view2,
+            {backgroundColor: colors.bgSurface, borderColor: colors.goldBorder, borderRadius: radii.md, gap: spacing.xs, padding: spacing.lg},
+          ]}
           testID="cart-totals">
           <Text variant="body">
             {t('commerce.cart.subtotal', {
@@ -267,3 +263,9 @@ export function ShopCartScreen({
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  scrollView1: {flex: 1},
+  view1: {flexDirection: 'row'},
+  view2: {borderWidth: 1},
+});

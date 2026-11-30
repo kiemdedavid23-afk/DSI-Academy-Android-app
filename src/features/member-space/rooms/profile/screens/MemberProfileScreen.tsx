@@ -42,33 +42,23 @@ function CopyRow({
   const copied = copiedKey === label;
   return (
     <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingVertical: 12,
-        borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: colors.borderLight,
-        gap: 8,
-      }}>
-      <View style={{flex: 1}}>
-        <Text style={{fontSize: 12, color: colors.textMuted}}>{label}</Text>
-        <Text style={{fontSize: 15.2, fontWeight: '600', color: colors.textPrimary}}>
+      style={[
+        styles.view1,
+        {borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderLight},
+      ]}>
+      <View style={styles.view2}>
+        <Text style={[styles.text1, {color: colors.textMuted}]}>{label}</Text>
+        <Text style={[styles.text2, {color: colors.textPrimary}]}>
           {value}
         </Text>
       </View>
       <Pressable
         onPress={() => onCopy(label, value)}
         accessibilityLabel={`${copied ? t('profile.copied') : t('profile.copy')} : ${label}`}
-        style={{
-          width: 38,
-          height: 38,
-          borderRadius: radii.md,
-          borderWidth: 1,
-          borderColor: colors.borderLight,
-          backgroundColor: colors.bgSurfaceAlt,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}>
+        style={[
+          styles.pressable1,
+          {borderRadius: radii.md, borderColor: colors.borderLight, backgroundColor: colors.bgSurfaceAlt},
+        ]}>
         <Icon
           name={copied ? 'CheckIcon' : 'CopyIcon'}
           size={18}
@@ -102,9 +92,9 @@ export function MemberProfileScreen() {
   const [copyError, setCopyError] = useState(false);
 
   useEffect(() => {
-    void memberProfileStore.load();
-    void memberSubscriptionStore.load();
-    void referralStore.load();
+    memberProfileStore.load();
+    memberSubscriptionStore.load();
+    referralStore.load();
   }, []);
 
   const onCopy = async (key: string, v: string) => {
@@ -121,9 +111,9 @@ export function MemberProfileScreen() {
 
   if (profile.status === 'loading' && !profile.data) {
     return (
-      <View style={[styles.center, {padding: 24}]} testID="profile-skeleton">
+      <View style={[styles.center, styles.view3]} testID="profile-skeleton">
         <ActivityIndicator color={colors.bluePrimary} />
-        <Text style={{marginTop: 12, color: colors.textSecondary}}>
+        <Text style={[styles.text3, {color: colors.textSecondary}]}>
           {t('profile.loading')}
         </Text>
       </View>
@@ -132,14 +122,14 @@ export function MemberProfileScreen() {
 
   if (profile.status === 'error' && !profile.data) {
     return (
-      <View style={[styles.center, {padding: 24}]} testID="profile-error">
-        <Text style={{color: colors.error, fontWeight: '700'}}>
+      <View style={[styles.center, styles.view3]} testID="profile-error">
+        <Text style={[styles.text4, {color: colors.error}]}>
           {t('profile.errorTitle')}
         </Text>
         <Pressable
-          onPress={() => void memberProfileStore.load({force: true})}
-          style={[styles.btn, {backgroundColor: colors.bluePrimary, marginTop: 12}]}>
-          <Text style={{color: colors.textOnPrimary, fontWeight: '600'}}>{t('common.retry')}</Text>
+          onPress={() => { memberProfileStore.load({force: true}); }}
+          style={[styles.btn, styles.pressable2, {backgroundColor: colors.bluePrimary}]}>
+          <Text style={[styles.text5, {color: colors.textOnPrimary}]}>{t('common.retry')}</Text>
         </Pressable>
       </View>
     );
@@ -171,15 +161,15 @@ export function MemberProfileScreen() {
 
   return (
     <ScrollView
-      style={{flex: 1, backgroundColor: 'transparent'}}
-      contentContainerStyle={{padding: 16, paddingBottom: 32, gap: 20}}
+      style={styles.scrollView1}
+      contentContainerStyle={styles.scrollView2}
       refreshControl={
         <RefreshControl
           refreshing={profile.status === 'loading'}
           onRefresh={() => {
-            void memberProfileStore.load({force: true});
-            void memberSubscriptionStore.load({force: true});
-            void referralStore.load();
+            memberProfileStore.load({force: true});
+            memberSubscriptionStore.load({force: true});
+            referralStore.load();
           }}
         />
       }
@@ -192,69 +182,45 @@ export function MemberProfileScreen() {
 
       {/* Héros */}
       <View
-        style={{
-          backgroundColor: colors.bgDarkPremium,
-          borderColor: colors.goldBorder,
-          borderWidth: 1,
-          borderRadius: radii.lg,
-          paddingVertical: 20,
-          paddingHorizontal: 24,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 17.6,
-          shadowColor: elevation.shadowColor,
-          elevation: elevation.card,
-        }}>
+        style={[
+          styles.view4,
+          {backgroundColor: colors.bgDarkPremium, borderColor: colors.goldBorder, borderRadius: radii.lg, shadowColor: elevation.shadowColor, elevation: elevation.card},
+        ]}>
         <MemberAvatar initials={initials} size="lg" />
-        <View style={{flex: 1, gap: 9.6}}>
+        <View style={styles.view5}>
           <Text
-            style={{
-              fontFamily: 'Fraunces-SemiBold',
-              fontSize: 25.6,
-              color: colors.textOnDark,
-              lineHeight: 29.4,
-            }}>
+            style={[styles.text6, {color: colors.textOnDark}]}>
             {`${p.prenom} ${p.nom}`.trim() || t('profile.memberDefault')}
           </Text>
-          <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 8}}>
+          <View style={styles.view6}>
             <View
-              style={{
-                paddingVertical: 5,
-                paddingHorizontal: 12,
-                borderRadius: 999,
-                backgroundColor:
+              style={[
+                styles.view7,
+                {backgroundColor:
                   p.statut === 'active'
                     ? colors.statusActiveOnDarkBg
-                    : colors.statusInactiveOnDarkBg,
-                borderWidth: 1,
-                borderColor:
+                    : colors.statusInactiveOnDarkBg, borderColor:
                   p.statut === 'active'
                     ? colors.statusActiveOnDarkBorder
-                    : colors.statusInactiveOnDarkBorder,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 6,
-              }}>
+                    : colors.statusInactiveOnDarkBorder},
+              ]}>
               <View
-                style={{
-                  width: 7,
-                  height: 7,
-                  borderRadius: 4,
-                  backgroundColor:
+                style={[
+                  styles.view8,
+                  {backgroundColor:
                     p.statut === 'active'
                       ? colors.statusActiveOnDarkText
-                      : colors.textOnDark,
-                }}
+                      : colors.textOnDark},
+                ]}
               />
               <Text
-                style={{
-                  color:
+                style={[
+                  styles.text7,
+                  {color:
                     p.statut === 'active'
                       ? colors.statusActiveOnDarkText
-                      : colors.textOnDark,
-                  fontSize: 12.8,
-                  fontWeight: '600',
-                }}>
+                      : colors.textOnDark},
+                ]}>
                 {statusLabel}
               </Text>
             </View>
@@ -281,29 +247,18 @@ export function MemberProfileScreen() {
       <View
         style={[
           styles.card,
-          {
-            backgroundColor: glass.bg,
-            borderColor: colors.goldBorder,
-            borderRadius: radii.lg,
-            minHeight: 80,
-            padding: 16,
-            overflow: 'hidden',
-          },
+          styles.view9,
+          {backgroundColor: glass.bg, borderColor: colors.goldBorder, borderRadius: radii.lg},
         ]}>
         <View
           pointerEvents="none"
           style={[StyleSheet.absoluteFill, {backgroundColor: colors.goldHalo12}]}
         />
-        <Text style={{fontSize: 12, fontWeight: '500', color: colors.textMuted}}>
+        <Text style={[styles.text8, {color: colors.textMuted}]}>
           {t('profile.level')}
         </Text>
         <Text
-          style={{
-            fontFamily: 'Fraunces-SemiBold',
-            fontSize: 17.6,
-            color: colors.textPrimary,
-            marginTop: 4,
-          }}>
+          style={[styles.text9, {color: colors.textPrimary}]}>
           {levelLabel}
         </Text>
       </View>
@@ -312,21 +267,14 @@ export function MemberProfileScreen() {
       <View
         style={[
           styles.card,
-          {
-            backgroundColor: glass.bg,
-            borderColor: glass.border,
-            borderRadius: radii.lg,
-            paddingHorizontal: 24,
-            paddingVertical: 20,
-            gap: 8,
-            opacity: 0.55,
-          },
+          styles.view10,
+          {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg},
         ]}
         testID="profile-community-soon">
-        <Text style={{fontWeight: '700', color: colors.textPrimary}}>
+        <Text style={[styles.text4, {color: colors.textPrimary}]}>
           {t('communityProfile.title')}
         </Text>
-        <Text style={{fontSize: 13.6, color: colors.textSecondary}}>
+        <Text style={[styles.text10, {color: colors.textSecondary}]}>
           {t('common.comingSoon')}
         </Text>
       </View>
@@ -335,18 +283,19 @@ export function MemberProfileScreen() {
       <View
         style={[
           styles.card,
-          {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg, paddingHorizontal: 24, paddingVertical: 20},
+          styles.view11,
+          {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg},
         ]}>
-        <Text style={{fontWeight: '700', marginBottom: 8, color: colors.textPrimary}}>
+        <Text style={[styles.text11, {color: colors.textPrimary}]}>
           {t('profile.personalTitle')}
         </Text>
         <CopyRow copiedKey={copied} label={t('profile.lastName')} value={p.nom || np} onCopy={onCopy} />
         <CopyRow copiedKey={copied} label={t('profile.firstName')} value={p.prenom || np} onCopy={onCopy} />
         <CopyRow copiedKey={copied} label={t('profile.email')} value={p.email || np} onCopy={onCopy} />
         <CopyRow copiedKey={copied} label={t('profile.whatsapp')} value={p.whatsapp || np} onCopy={onCopy} />
-        <View style={{paddingVertical: 12}}>
-          <Text style={{fontSize: 12, color: colors.textMuted}}>{t('profile.country')}</Text>
-          <Text style={{fontSize: 15.2, fontWeight: '600', color: colors.textPrimary}}>
+        <View style={styles.view12}>
+          <Text style={[styles.text1, {color: colors.textMuted}]}>{t('profile.country')}</Text>
+          <Text style={[styles.text2, {color: colors.textPrimary}]}>
             {pays}
           </Text>
         </View>
@@ -356,9 +305,10 @@ export function MemberProfileScreen() {
       <View
         style={[
           styles.card,
-          {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg, paddingHorizontal: 24, paddingVertical: 20},
+          styles.view11,
+          {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg},
         ]}>
-        <Text style={{fontWeight: '700', marginBottom: 8, color: colors.textPrimary}}>
+        <Text style={[styles.text11, {color: colors.textPrimary}]}>
           {t('profile.dsiTitle')}
         </Text>
         <CopyRow copiedKey={copied} label={t('profile.dsiId')} value={p.identifiantDsi} onCopy={onCopy} />
@@ -371,12 +321,12 @@ export function MemberProfileScreen() {
       </View>
 
       {copyError ? (
-        <Text style={{color: colors.dangerText, fontSize: 13.1}}>{t('profile.copyError')}</Text>
+        <Text style={[styles.text12, {color: colors.dangerText}]}>{t('profile.copyError')}</Text>
       ) : null}
 
       {/* Raccourcis */}
-      <View style={{gap: 8}}>
-        <Text style={{fontWeight: '700', color: colors.textPrimary}}>
+      <View style={styles.view13}>
+        <Text style={[styles.text4, {color: colors.textPrimary}]}>
           {t('profile.shortcutsTitle')}
         </Text>
         {(
@@ -389,19 +339,12 @@ export function MemberProfileScreen() {
           <Pressable
             key={item.screen}
             onPress={() => navigation.navigate(item.screen)}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 12,
-              paddingVertical: 12,
-              paddingHorizontal: 14.4,
-              borderRadius: radii.md,
-              backgroundColor: colors.bgSurfaceAlt,
-              borderWidth: 1,
-              borderColor: colors.borderLight,
-            }}>
+            style={[
+              styles.pressable3,
+              {borderRadius: radii.md, backgroundColor: colors.bgSurfaceAlt, borderColor: colors.borderLight},
+            ]}>
             <Icon name={item.icon} size={20} color={colors.textSecondary} />
-            <Text style={{flex: 1, fontSize: 14.4, fontWeight: '600', color: colors.textPrimary}}>
+            <Text style={[styles.text13, {color: colors.textPrimary}]}>
               {item.label}
             </Text>
             <Icon name="ArrowRightIcon" size={18} color={colors.textMuted} />
@@ -416,4 +359,63 @@ const styles = StyleSheet.create({
   center: {flex: 1, alignItems: 'center', justifyContent: 'center'},
   card: {borderWidth: 1, padding: 16},
   btn: {paddingVertical: 10, paddingHorizontal: 20, borderRadius: 8},
+  view1: {flexDirection: 'row', alignItems: 'center', paddingVertical: 12, gap: 8},
+  view2: {flex: 1},
+  text1: {fontSize: 12},
+  text2: {fontSize: 15.2, fontWeight: '600'},
+  pressable1: {
+    width: 38,
+    height: 38,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  view3: {padding: 24},
+  text3: {marginTop: 12},
+  text4: {fontWeight: '700'},
+  pressable2: {marginTop: 12},
+  text5: {fontWeight: '600'},
+  scrollView1: {flex: 1, backgroundColor: 'transparent'},
+  scrollView2: {padding: 16, paddingBottom: 32, gap: 20},
+  view4: {
+    borderWidth: 1,
+    paddingVertical: 20,
+    paddingHorizontal: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 17.6,
+  },
+  view5: {flex: 1, gap: 9.6},
+  text6: {fontFamily: 'Fraunces-SemiBold', fontSize: 25.6, lineHeight: 29.4},
+  view6: {flexDirection: 'row', flexWrap: 'wrap', gap: 8},
+  view7: {
+    paddingVertical: 5,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  view8: {width: 7, height: 7, borderRadius: 4},
+  text7: {fontSize: 12.8, fontWeight: '600'},
+  view9: {minHeight: 80, padding: 16, overflow: 'hidden'},
+  text8: {fontSize: 12, fontWeight: '500'},
+  text9: {fontFamily: 'Fraunces-SemiBold', fontSize: 17.6, marginTop: 4},
+  view10: {paddingHorizontal: 24, paddingVertical: 20, gap: 8, opacity: 0.55},
+  text10: {fontSize: 13.6},
+  view11: {paddingHorizontal: 24, paddingVertical: 20},
+  text11: {fontWeight: '700', marginBottom: 8},
+  view12: {paddingVertical: 12},
+  text12: {fontSize: 13.1},
+  view13: {gap: 8},
+  pressable3: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14.4,
+    borderWidth: 1,
+  },
+  text13: {flex: 1, fontSize: 14.4, fontWeight: '600'},
 });

@@ -56,5 +56,5 @@ export const bookmarksStore = {
 };
 
 sessionStore.onSessionCleared(() => {
-  void bookmarksStore.clear();
+  bookmarksStore.clear();
 });

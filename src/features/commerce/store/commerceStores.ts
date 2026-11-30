@@ -345,8 +345,8 @@ function createStores(source: CommerceSource) {
     // Un achat payé rafraîchit « Mes achats » et le solde.
     purchase: createPurchaseStore(source, {
       onPaid: () => {
-        void orders.load({force: true});
-        void commerceBalanceStore.load({force: true});
+        orders.load({force: true});
+        commerceBalanceStore.load({force: true});
       },
     }),
   };

@@ -325,7 +325,7 @@ export function createPlayerStore() {
     resumePercent = saved !== null && saved > 3 && saved < 97 ? saved : null;
     const ok = await start(mine, 0);
     if (ok && store.getState().kind !== 'youtube' && mine === generation) {
-      poll = setInterval(() => void tick(mine), POLL_MS);
+      poll = setInterval(() => { tick(mine); }, POLL_MS);
     }
   }
 

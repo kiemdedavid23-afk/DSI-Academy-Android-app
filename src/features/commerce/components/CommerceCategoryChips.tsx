@@ -1,7 +1,7 @@
 /** Rangée de catégories (« Toutes » + catégories du Worker, avec le libellé du site). */
 
 import React from 'react';
-import {Pressable, ScrollView} from 'react-native';
+import {Pressable, ScrollView, StyleSheet} from 'react-native';
 import {Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {categoryKeys} from '../logic/errorKey';
@@ -38,15 +38,10 @@ export function CommerceCategoryChips({
           slug === null ? label : t('app.catalogue.filterCategory', {name: label})
         }
         testID={`commerce-chip-${slug ?? 'all'}`}
-        style={{
-          minHeight: touch.min,
-          justifyContent: 'center',
-          paddingHorizontal: spacing.lg,
-          borderRadius: radii.pill,
-          borderWidth: 1,
-          borderColor: active ? colors.goldBorder : colors.borderLight,
-          backgroundColor: active ? colors.goldLight : colors.bgSurface,
-        }}>
+        style={[
+          styles.pressable1,
+          {minHeight: touch.min, paddingHorizontal: spacing.lg, borderRadius: radii.pill, borderColor: active ? colors.goldBorder : colors.borderLight, backgroundColor: active ? colors.goldLight : colors.bgSurface},
+        ]}>
         <Text variant="bodySmallStrong" color="primary">
           {label}
         </Text>
@@ -58,7 +53,7 @@ export function CommerceCategoryChips({
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{gap: 7, paddingHorizontal: spacing.xl}}>
+      contentContainerStyle={[styles.scrollView1, {paddingHorizontal: spacing.xl}]}>
       {showAll ? chip(null, t('app.catalogue.allCategories')) : null}
       {categories.map(c =>
         chip(c.slug, t(categoryKeys(source, c.slug), {defaultValue: c.slug})),
@@ -66,3 +61,8 @@ export function CommerceCategoryChips({
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {justifyContent: 'center', borderWidth: 1},
+  scrollView1: {gap: 7},
+});

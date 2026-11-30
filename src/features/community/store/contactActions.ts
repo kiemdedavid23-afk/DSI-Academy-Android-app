@@ -29,7 +29,7 @@ const OUTCOME_KEY: Record<RequestOutcome, string> = {
 };
 
 function done(infoKey: string | null = null): ContactActionResult {
-  void contactsStore.load({force: true});
+  contactsStore.load({force: true});
   return {ok: true, infoKey};
 }
 

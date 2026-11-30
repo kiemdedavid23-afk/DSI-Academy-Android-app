@@ -34,16 +34,8 @@ function RoundButton({
       testID={testID}
       style={[
         styles.round,
-        {
-          backgroundColor: colors.bgSurface,
-          borderColor: colors.borderLight,
-          borderWidth: StyleSheet.hairlineWidth,
-          elevation: elevation.small,
-          shadowColor: elevation.shadowColor,
-          shadowOpacity: 0.12,
-          shadowRadius: 4,
-          shadowOffset: {width: 0, height: 1},
-        },
+        styles.pressable1,
+        {backgroundColor: colors.bgSurface, borderColor: colors.borderLight, borderWidth: StyleSheet.hairlineWidth, elevation: elevation.small, shadowColor: elevation.shadowColor, shadowOffset: {width: 0, height: 1}},
       ]}>
       <Icon name={icon} size={22} color={colors.textPrimary} />
     </Pressable>
@@ -71,7 +63,7 @@ export function SettingsScaffold({
   const insets = useSafeAreaInsets();
   return (
     <View
-      style={{flex: 1, backgroundColor: colors.bgApp, paddingTop: insets.top}}
+      style={[styles.view1, {backgroundColor: colors.bgApp, paddingTop: insets.top}]}
       testID={testID}>
       <View style={styles.topBar}>
         <RoundButton icon="ChevronLeftIcon" onPress={onBack} label={backLabel} testID="settings-back" />
@@ -154,7 +146,7 @@ export function SettingsRow({
       disabled={disabled || !onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       testID={testID}
-      style={[styles.row, {opacity: disabled ? 0.55 : 1}]}>
+      style={[styles.row, disabled ? styles.pressable2 : styles.pressable3]}>
       {icon ? <Icon name={icon} size={24} color={tint} /> : null}
       <View style={styles.rowTexts}>
         <Text style={[styles.rowTitle, {color: tint}]}>{title}</Text>
@@ -189,7 +181,7 @@ export function SettingsBadge({text}: {text: string}) {
         styles.badge,
         {backgroundColor: colors.bgSurfaceAlt, borderColor: colors.borderLight},
       ]}>
-      <Text style={{fontSize: 12.5, fontWeight: '600', color: colors.textSecondary}}>
+      <Text style={[styles.text1, {color: colors.textSecondary}]}>
         {text}
       </Text>
     </View>
@@ -241,4 +233,9 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
   },
+  pressable1: {shadowOpacity: 0.12, shadowRadius: 4},
+  view1: {flex: 1},
+  pressable2: {opacity: 0.55},
+  pressable3: {opacity: 1},
+  text1: {fontSize: 12.5, fontWeight: '600'},
 });

@@ -1,7 +1,7 @@
 /** Carte horizontale d'une commande : vignette, titre, date, prix, statut, actions. */
 
 import React from 'react';
-import {View} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import {Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {formatDsiAmount} from '../logic/format';
@@ -26,20 +26,15 @@ export function PurchaseRow({order, children}: PurchaseRowProps) {
   return (
     <View
       testID={`order-${order.id}`}
-      style={{
-        backgroundColor: colors.bgSurface,
-        borderColor: colors.borderLight,
-        borderRadius: radii.md,
-        borderWidth: 1,
-        gap: spacing.sm,
-        marginHorizontal: spacing.xl,
-        padding: spacing.md,
-      }}>
-      <View style={{flexDirection: 'row', gap: spacing.md}}>
+      style={[
+        styles.view1,
+        {backgroundColor: colors.bgSurface, borderColor: colors.borderLight, borderRadius: radii.md, gap: spacing.sm, marginHorizontal: spacing.xl, padding: spacing.md},
+      ]}>
+      <View style={[styles.view2, {gap: spacing.md}]}>
         <View style={{width: THUMB}}>
           <ProductCover coverUrl={null} title={name} aspect={1} initialVariant="title" />
         </View>
-        <View style={{flex: 1, gap: spacing.xs}}>
+        <View style={[styles.view3, {gap: spacing.xs}]}>
           <Text variant="cardTitle" numberOfLines={2}>
             {more > 0 ? `${name} +${more}` : name}
           </Text>
@@ -58,3 +53,9 @@ export function PurchaseRow({order, children}: PurchaseRowProps) {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {borderWidth: 1},
+  view2: {flexDirection: 'row'},
+  view3: {flex: 1},
+});

@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import {Pressable, View} from 'react-native';
+import {Pressable, View, StyleSheet} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Text, useSellerColors, sellerMetrics} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
@@ -31,14 +31,10 @@ export function SellerTabBar({active, onChange}: SellerTabBarProps) {
     <View
       accessibilityRole="tablist"
       testID="seller-tabbar"
-      style={{
-        backgroundColor: sellerColors.bg,
-        borderTopColor: sellerColors.border,
-        borderTopWidth: 1,
-        flexDirection: 'row',
-        height: sellerMetrics.tabBarHeight + insets.bottom,
-        paddingBottom: insets.bottom,
-      }}>
+      style={[
+        styles.view1,
+        {backgroundColor: sellerColors.bg, borderTopColor: sellerColors.border, height: sellerMetrics.tabBarHeight + insets.bottom, paddingBottom: insets.bottom},
+      ]}>
       {SELLER_TABS.map(id => {
         const focused = id === active;
         const color = focused ? sellerColors.accent : sellerColors.tabInactive;
@@ -51,14 +47,9 @@ export function SellerTabBar({active, onChange}: SellerTabBarProps) {
             accessibilityState={{selected: focused}}
             accessibilityLabel={label}
             testID={`seller-tab-${id}`}
-            style={{alignItems: 'center', flex: 1, gap: 2, justifyContent: 'center'}}>
+            style={styles.pressable1}>
             <View
-              style={{
-                backgroundColor: focused ? sellerColors.accentDot : 'transparent',
-                borderRadius: 3,
-                height: 6,
-                width: 6,
-              }}
+              style={[styles.view3, focused ? {backgroundColor: sellerColors.accentDot} : styles.view2]}
             />
             <SellerTabIcon id={id} color={color} />
             <Text
@@ -73,3 +64,10 @@ export function SellerTabBar({active, onChange}: SellerTabBarProps) {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {borderTopWidth: 1, flexDirection: 'row'},
+  pressable1: {alignItems: 'center', flex: 1, gap: 2, justifyContent: 'center'},
+  view2: {backgroundColor: 'transparent'},
+  view3: {borderRadius: 3, height: 6, width: 6},
+});

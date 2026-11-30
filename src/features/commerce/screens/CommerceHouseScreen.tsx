@@ -6,7 +6,7 @@
  */
 
 import React, {useEffect, useMemo, useState, useSyncExternalStore} from 'react';
-import {Pressable, ScrollView, View} from 'react-native';
+import {Pressable, ScrollView, View, StyleSheet} from 'react-native';
 import {EmptyState, Icon, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {CommerceHero} from '../components/CommerceHero';
@@ -72,7 +72,7 @@ export function CommerceHouseScreen({
 
   useEffect(() => {
     if (source === 'shop') {
-      void shopCartStore.load();
+      shopCartStore.load();
     }
   }, [source]);
 
@@ -101,16 +101,7 @@ export function CommerceHouseScreen({
       onPress={onPress}
       accessibilityRole="button"
       testID={id}
-      style={{
-        alignItems: 'center',
-        borderColor: colors.goldBorder,
-        borderRadius: radii.pill,
-        borderWidth: 1,
-        flexDirection: 'row',
-        gap: spacing.sm,
-        minHeight: 40,
-        paddingHorizontal: 14,
-      }}>
+      style={[styles.pressable1, {borderColor: colors.goldBorder, borderRadius: radii.pill, gap: spacing.sm}]}>
       <Icon name={icon} size={18} color={colors.textPrimary} />
       <Text variant="bodySmall">{label}</Text>
     </Pressable>
@@ -128,7 +119,7 @@ export function CommerceHouseScreen({
         }}
       />
       {source === 'shop' && onOpenCart ? (
-        <View style={{flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.xl}}>
+        <View style={[styles.view1, {gap: spacing.sm, paddingHorizontal: spacing.xl}]}>
           {action(cartCount > 0 ? `${t('commerce.cart.title')} (${cartCount})` : t('commerce.cart.title'), 'StoreIcon', onOpenCart, 'shop-open-cart')}
         </View>
       ) : null}
@@ -168,7 +159,7 @@ export function CommerceHouseScreen({
     if (tab === 'codes') {
       return (
         <ScrollView
-          style={{flex: 1, backgroundColor: colors.bgApp}}
+          style={[styles.scrollView1, {backgroundColor: colors.bgApp}]}
           contentContainerStyle={{paddingBottom: spacing.xxxl}}
           testID={`screen-${source}-codes`}>
           {shellHeader}
@@ -226,3 +217,15 @@ export function CommerceHouseScreen({
     />
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {
+    alignItems: 'center',
+    borderWidth: 1,
+    flexDirection: 'row',
+    minHeight: 40,
+    paddingHorizontal: 14,
+  },
+  view1: {flexDirection: 'row'},
+  scrollView1: {flex: 1},
+});

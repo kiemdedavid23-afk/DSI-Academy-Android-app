@@ -4,7 +4,7 @@
  */
 
 import React, {useEffect, useState, useSyncExternalStore} from 'react';
-import {FlatList, View} from 'react-native';
+import {FlatList, View, StyleSheet} from 'react-native';
 import {
   Button,
   EmptyState,
@@ -42,7 +42,7 @@ export function CommerceFavoritesScreen({
   const favs = useSyncExternalStore(stores.favorites.subscribe, stores.favorites.getState);
 
   useEffect(() => {
-    void stores.favorites.load(stores.catalogue.getState().items);
+    stores.favorites.load(stores.catalogue.getState().items);
   }, [stores]);
 
   const remove = async (product: CommerceProduct) => {
@@ -55,7 +55,7 @@ export function CommerceFavoritesScreen({
 
   if ((favs.status === 'loading' || favs.status === 'idle') && favs.items.length === 0) {
     return (
-      <View style={{flex: 1, backgroundColor: colors.bgApp}}>
+      <View style={[styles.view1, {backgroundColor: colors.bgApp}]}>
         {shellHeader}
         <LoadingState accessibilityLabel={t('content.loading')} />
       </View>
@@ -63,12 +63,12 @@ export function CommerceFavoritesScreen({
   }
   if (favs.status === 'error' && favs.items.length === 0) {
     return (
-      <View style={{flex: 1, backgroundColor: colors.bgApp}}>
+      <View style={[styles.view1, {backgroundColor: colors.bgApp}]}>
         {shellHeader}
         <ErrorState
           message={t(commerceErrorKey(favs.errorKind))}
           retryLabel={t('common.retry')}
-          onRetry={() => void stores.favorites.load(stores.catalogue.getState().items)}
+          onRetry={() => { stores.favorites.load(stores.catalogue.getState().items); }}
           testID="commerce-favorites-error"
         />
       </View>
@@ -77,17 +77,16 @@ export function CommerceFavoritesScreen({
 
   return (
     <FlatList
-      style={{flex: 1, backgroundColor: colors.bgApp}}
+      style={[styles.flatList1, {backgroundColor: colors.bgApp}]}
       testID={`screen-${source}-favorites`}
       data={favs.items}
       keyExtractor={p => p.id}
       numColumns={COLUMNS}
       columnWrapperStyle={{gap: spacing.md, paddingHorizontal: spacing.xl}}
-      contentContainerStyle={{
-        gap: spacing.lg,
-        paddingBottom: spacing.xxxl,
-        paddingTop: shellHeader ? 0 : spacing.lg,
-      }}
+      contentContainerStyle={[
+        shellHeader ? styles.flatList2 : {paddingTop: spacing.lg},
+        {gap: spacing.lg, paddingBottom: spacing.xxxl},
+      ]}
       ListHeaderComponent={
         shellHeader || removeError ? (
           <View style={{gap: spacing.md}}>
@@ -123,7 +122,7 @@ export function CommerceFavoritesScreen({
             <Button
               variant="ghost"
               label={t('mp.favs.remove')}
-              onPress={() => void remove(item)}
+              onPress={() => { remove(item); }}
               testID={`favorite-remove-${item.id}`}
             />
           }
@@ -132,3 +131,9 @@ export function CommerceFavoritesScreen({
     />
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flex: 1},
+  flatList1: {flex: 1},
+  flatList2: {paddingTop: 0},
+});

@@ -203,7 +203,7 @@ export const chatStore = {
         },
       ]),
     });
-    void chatStore.poll(id);
+    chatStore.poll(id);
     return {ok: true};
   },
 

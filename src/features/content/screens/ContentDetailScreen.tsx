@@ -79,12 +79,12 @@ export function ContentDetailScreen({id, onRead, onOpenParts, onOpenModule, onOp
 
   useEffect(() => {
     let alive = true;
-    void favoritesStore.has(String(id)).then(v => {
+    favoritesStore.has(String(id)).then(v => {
       if (alive) {
         setFavorite(v);
       }
     });
-    void selectionsStore.has(String(id)).then(v => {
+    selectionsStore.has(String(id)).then(v => {
       if (alive) {
         setSelected(v);
       }
@@ -97,13 +97,13 @@ export function ContentDetailScreen({id, onRead, onOpenParts, onOpenModule, onOp
   }, [id]);
 
   useEffect(() => {
-    void contentDetailStore.load(id);
+    contentDetailStore.load(id);
   }, [id]);
 
   const loaded = st.id === id && st.status === 'success' ? st.item : null;
   useEffect(() => {
     if (loaded) {
-      void contentSimilarStore.load(loaded);
+      contentSimilarStore.load(loaded);
     }
   }, [loaded]);
 
@@ -115,7 +115,7 @@ export function ContentDetailScreen({id, onRead, onOpenParts, onOpenModule, onOp
       <ErrorState
         message={t(contentErrorKey(st.errorKind))}
         retryLabel={t('common.retry')}
-        onRetry={() => void contentDetailStore.load(id, {force: true})}
+        onRetry={() => { contentDetailStore.load(id, {force: true}); }}
         testID="detail-error"
       />
     );
@@ -182,16 +182,10 @@ export function ContentDetailScreen({id, onRead, onOpenParts, onOpenModule, onOp
       accessibilityLabel={label}
       accessibilityState={{selected: active}}
       testID={testID}
-      style={{
-        alignItems: 'center',
-        backgroundColor: active ? withAlpha(colors.goldPrestige, 0.3) : dark,
-        borderColor: active ? colors.goldPrestige : withAlpha(colors.textOnDark, 0.3),
-        borderRadius: radii.round,
-        borderWidth: 1,
-        height: ROUND,
-        justifyContent: 'center',
-        width: ROUND,
-      }}>
+      style={[
+        styles.pressable1,
+        {backgroundColor: active ? withAlpha(colors.goldPrestige, 0.3) : dark, borderColor: active ? colors.goldPrestige : withAlpha(colors.textOnDark, 0.3), borderRadius: radii.round, height: ROUND, width: ROUND},
+      ]}>
       <Icon name={icon} size={22} color={colors.textOnDark} />
     </Pressable>
   );
@@ -207,21 +201,14 @@ export function ContentDetailScreen({id, onRead, onOpenParts, onOpenModule, onOp
 
   return (
     <ScrollView
-      style={{flex: 1, backgroundColor: colors.bgApp}}
-      contentContainerStyle={{gap: spacing.xxl, paddingBottom: spacing.xxxl, paddingTop: 28.5}}
+      style={[styles.scrollView1, {backgroundColor: colors.bgApp}]}
+      contentContainerStyle={[styles.scrollView2, {gap: spacing.xxl, paddingBottom: spacing.xxxl}]}
       testID="screen-content-detail">
       <View
         style={[
           styles.hero,
-          {
-            backgroundColor: colors.houseBannerBg,
-            borderColor: colors.goldBorder,
-            borderRadius: radii.lg,
-            minHeight: HERO_MIN[visual.kind],
-            paddingBottom: 48,
-            paddingHorizontal: spacing.xl,
-            paddingTop: 17,
-          },
+          styles.view1,
+          {backgroundColor: colors.houseBannerBg, borderColor: colors.goldBorder, borderRadius: radii.lg, minHeight: HERO_MIN[visual.kind], paddingHorizontal: spacing.xl},
         ]}>
         <Image
           source={heroImage}
@@ -231,21 +218,17 @@ export function ContentDetailScreen({id, onRead, onOpenParts, onOpenModule, onOp
           accessible={false}
         />
         <Scrim from={0.2} to={0.92} />
-        <View style={{alignItems: 'flex-start'}}>
+        <View style={styles.view2}>
           {onBack ? (
             <Pressable
               onPress={onBack}
               accessibilityRole="button"
               accessibilityLabel={t('common.back')}
               testID="detail-back"
-              style={{
-                alignItems: 'center',
-                backgroundColor: withAlpha(colors.bgDarkPremium, 0.8),
-                borderRadius: radii.pill,
-                height: 33,
-                justifyContent: 'center',
-                paddingHorizontal: 13.5,
-              }}>
+              style={[
+                styles.pressable2,
+                {backgroundColor: withAlpha(colors.bgDarkPremium, 0.8), borderRadius: radii.pill},
+              ]}>
               <Text variant="bodySmallStrong" color="onDark">
                 {t('common.back')}
               </Text>
@@ -255,34 +238,24 @@ export function ContentDetailScreen({id, onRead, onOpenParts, onOpenModule, onOp
         <ContentCover
           thumbnailUrl={item.thumbnailUrl}
           houseId={houseId}
-          style={{
-            alignSelf: 'center',
-            borderColor: colors.goldBorder,
-            marginVertical: 16,
-            width: visual.kind === 'book' ? '50%' : '86%',
-          }}
+          style={[
+            styles.contentCover3,
+            visual.kind === 'book' ? styles.contentCover1 : styles.contentCover2,
+            {borderColor: colors.goldBorder},
+          ]}
         />
-        <View style={{alignItems: 'center', gap: 14}}>
+        <View style={styles.view3}>
           {chips.length > 0 ? (
             <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                gap: spacing.sm,
-                justifyContent: 'center',
-              }}>
+              style={[styles.view4, {gap: spacing.sm}]}>
               {chips.map(chip => (
                 <View
                   key={chip}
-                  style={{
-                    backgroundColor: withAlpha(colors.goldPrestige, 0.16),
-                    borderColor: colors.goldBorder,
-                    borderRadius: radii.pill,
-                    borderWidth: 1,
-                    paddingHorizontal: 11,
-                    paddingVertical: 3,
-                  }}>
-                  <Text variant="bodySmallStrong" color="onDark" style={{fontSize: 13}}>
+                  style={[
+                    styles.view5,
+                    {backgroundColor: withAlpha(colors.goldPrestige, 0.16), borderColor: colors.goldBorder, borderRadius: radii.pill},
+                  ]}>
+                  <Text variant="bodySmallStrong" color="onDark" style={styles.text1}>
                     {chip}
                   </Text>
                 </View>
@@ -293,26 +266,19 @@ export function ContentDetailScreen({id, onRead, onOpenParts, onOpenModule, onOp
             variant="title"
             color="onDark"
             accessibilityRole="header"
-            style={{textAlign: 'center'}}>
+            style={styles.text2}>
             {item.title}
           </Text>
           {author ? (
             <Text
               variant="bodyMedium"
               color="onDark"
-              style={{opacity: 0.88, textAlign: 'center'}}>
+              style={styles.text3}>
               {author}
             </Text>
           ) : null}
           <View
-            style={{
-              alignItems: 'center',
-              alignSelf: 'stretch',
-              flexDirection: 'row',
-              gap: 10,
-              justifyContent: 'center',
-              marginTop: 7,
-            }}>
+            style={styles.view6}>
             <Pressable
               onPress={() =>
                 opensParts && onOpenParts
@@ -322,18 +288,10 @@ export function ContentDetailScreen({id, onRead, onOpenParts, onOpenModule, onOp
               accessibilityRole="button"
               accessibilityLabel={primaryLabel}
               testID="detail-open"
-              style={{
-                alignItems: 'center',
-                backgroundColor: colors.goldPrestige,
-                borderRadius: radii.md,
-                flexDirection: 'row',
-                gap: spacing.sm,
-                flex: 1,
-                justifyContent: 'center',
-                minHeight: 51.5,
-                minWidth: 0,
-                paddingHorizontal: spacing.md,
-              }}>
+              style={[
+                styles.pressable3,
+                {backgroundColor: colors.goldPrestige, borderRadius: radii.md, gap: spacing.sm, paddingHorizontal: spacing.md},
+              ]}>
               <Icon name={PRIMARY_ICON[item.type]} size={20} color={colors.bgDarkPremium} />
               <Text variant="bodyStrong" style={{color: colors.bgDarkPremium}}>
                 {primaryLabel}
@@ -343,14 +301,14 @@ export function ContentDetailScreen({id, onRead, onOpenParts, onOpenModule, onOp
               favorite,
               'BookmarkIcon',
               favorite ? t('content.detail.removeFav') : t('content.detail.addFav'),
-              () => void favoritesStore.toggle(entry).then(setFavorite),
+              () => { favoritesStore.toggle(entry).then(setFavorite); },
               'detail-favorite',
             )}
             {roundButton(
               selected,
               selected ? 'CheckIcon' : 'PlusIcon',
               selected ? t('content.detail.removeSel') : t('content.detail.addSel'),
-              () => void selectionsStore.toggle(entry).then(setSelected),
+              () => { selectionsStore.toggle(entry).then(setSelected); },
               'detail-select',
             )}
             {roundButton(
@@ -358,7 +316,7 @@ export function ContentDetailScreen({id, onRead, onOpenParts, onOpenModule, onOp
               'ShareIcon',
               t('content.detail.share'),
               () => {
-                void Share.share({title: item.title, message: item.title}).catch(() => undefined);
+                Share.share({title: item.title, message: item.title}).catch(() => undefined);
               },
               'detail-share',
             )}
@@ -373,7 +331,7 @@ export function ContentDetailScreen({id, onRead, onOpenParts, onOpenModule, onOp
           <Text
             variant="bodyMedium"
             color="secondary"
-            style={{lineHeight: 24}}
+            style={styles.text4}
             numberOfLines={expanded || !longText ? undefined : 4}>
             {description}
           </Text>
@@ -382,8 +340,8 @@ export function ContentDetailScreen({id, onRead, onOpenParts, onOpenModule, onOp
               onPress={() => setExpanded(v => !v)}
               accessibilityRole="button"
               testID="detail-more"
-              style={{alignSelf: 'flex-start'}}>
-              <Text variant="bodySmallStrong" color="secondary" style={{textDecorationLine: 'underline'}}>
+              style={styles.pressable4}>
+              <Text variant="bodySmallStrong" color="secondary" style={styles.text5}>
                 {expanded ? t('content.detail.readLess') : t('content.detail.readMore')}
               </Text>
             </Pressable>
@@ -414,4 +372,38 @@ export function ContentDetailScreen({id, onRead, onOpenParts, onOpenModule, onOp
 const styles = StyleSheet.create({
   fill: {position: 'absolute', top: 0, left: 0, right: 0, bottom: 0},
   hero: {borderWidth: 1, justifyContent: 'space-between', overflow: 'hidden'},
+  pressable1: {alignItems: 'center', borderWidth: 1, justifyContent: 'center'},
+  scrollView1: {flex: 1},
+  scrollView2: {paddingTop: 28.5},
+  view1: {paddingBottom: 48, paddingTop: 17},
+  view2: {alignItems: 'flex-start'},
+  pressable2: {alignItems: 'center', height: 33, justifyContent: 'center', paddingHorizontal: 13.5},
+  contentCover1: {width: '50%'},
+  contentCover2: {width: '86%'},
+  contentCover3: {alignSelf: 'center', marginVertical: 16},
+  view3: {alignItems: 'center', gap: 14},
+  view4: {flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center'},
+  view5: {borderWidth: 1, paddingHorizontal: 11, paddingVertical: 3},
+  text1: {fontSize: 13},
+  text2: {textAlign: 'center'},
+  text3: {opacity: 0.88, textAlign: 'center'},
+  view6: {
+    alignItems: 'center',
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    gap: 10,
+    justifyContent: 'center',
+    marginTop: 7,
+  },
+  pressable3: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: 51.5,
+    minWidth: 0,
+  },
+  text4: {lineHeight: 24},
+  pressable4: {alignSelf: 'flex-start'},
+  text5: {textDecorationLine: 'underline'},
 });

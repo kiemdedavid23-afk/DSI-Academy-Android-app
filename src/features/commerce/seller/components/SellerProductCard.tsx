@@ -1,7 +1,7 @@
 /** Carte produit de la liste (capture Produits) : couverture colorée, menu ⋮, badge et prix. */
 
 import React from 'react';
-import {Image, Pressable, View} from 'react-native';
+import {Image, Pressable, View, StyleSheet} from 'react-native';
 import {Text, useSellerColors} from '@shared/designsystem';
 
 export type SellerProductCardProps = {
@@ -48,39 +48,28 @@ export function SellerProductCard({
       ? sellerColors.negativeText
       : sellerColors.inkMuted;
   return (
-    <View testID={testID} style={{flex: 1, gap: 8, opacity: busy ? 0.5 : 1}}>
+    <View testID={testID} style={[styles.view3, busy ? styles.view1 : styles.view2]}>
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={title}
-        style={{
-          aspectRatio: 1,
-          backgroundColor: tone === 'peach' ? sellerColors.coverPeach : sellerColors.coverSky,
-          borderRadius: 24,
-          overflow: 'hidden',
-          padding: 16,
-        }}>
+        style={[
+          styles.pressable1,
+          {backgroundColor: tone === 'peach' ? sellerColors.coverPeach : sellerColors.coverSky},
+        ]}>
         {coverUrl ? (
           <Image
             source={{uri: coverUrl}}
             resizeMode="cover"
-            style={{height: '100%', position: 'absolute', width: '100%'}}
+            style={styles.image1}
             accessibilityIgnoresInvertColors
           />
         ) : (
           <>
             <View
-              style={{
-                backgroundColor: sellerColors.accentDot,
-                borderRadius: 9999,
-                bottom: -40,
-                height: 110,
-                position: 'absolute',
-                right: -30,
-                width: 110,
-              }}
+              style={[styles.view4, {backgroundColor: sellerColors.accentDot, bottom: -40, right: -30}]}
             />
-            <Text variant="caption" style={{color: sellerColors.inkMuted, textTransform: 'uppercase'}}>
+            <Text variant="caption" style={[styles.text1, {color: sellerColors.inkMuted}]}>
               {categoryLabel}
             </Text>
             <Text variant="title" numberOfLines={3} style={{color: sellerColors.ink}}>
@@ -94,17 +83,7 @@ export function SellerProductCard({
         accessibilityRole="button"
         accessibilityLabel={menuLabel}
         hitSlop={4}
-        style={{
-          alignItems: 'center',
-          backgroundColor: sellerColors.bg,
-          borderRadius: 9999,
-          height: 44,
-          justifyContent: 'center',
-          position: 'absolute',
-          right: 8,
-          top: 8,
-          width: 44,
-        }}>
+        style={[styles.pressable2, {backgroundColor: sellerColors.bg}]}>
         <Text variant="title" style={{color: sellerColors.ink}}>
           ⋮
         </Text>
@@ -112,8 +91,8 @@ export function SellerProductCard({
       <Text variant="bodySmallStrong" numberOfLines={2} style={{color: sellerColors.ink}}>
         {title}
       </Text>
-      <View style={{alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8}}>
-        <View style={{backgroundColor: badgeBg, borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 4}}>
+      <View style={styles.view5}>
+        <View style={[styles.view6, {backgroundColor: badgeBg}]}>
           <Text variant="caption" style={{color: badgeInk}}>
             {statusLabel}
           </Text>
@@ -125,3 +104,25 @@ export function SellerProductCard({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {opacity: 0.5},
+  view2: {opacity: 1},
+  view3: {flex: 1, gap: 8},
+  pressable1: {aspectRatio: 1, borderRadius: 24, overflow: 'hidden', padding: 16},
+  image1: {height: '100%', position: 'absolute', width: '100%'},
+  view4: {borderRadius: 9999, height: 110, position: 'absolute', width: 110},
+  text1: {textTransform: 'uppercase'},
+  pressable2: {
+    alignItems: 'center',
+    borderRadius: 9999,
+    height: 44,
+    justifyContent: 'center',
+    position: 'absolute',
+    right: 8,
+    top: 8,
+    width: 44,
+  },
+  view5: {alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8},
+  view6: {borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 4},
+});

@@ -205,21 +205,11 @@ export function InAppBanner({
         />
         <View style={styles.textCol}>
           <Text
-            style={{
-              fontWeight: '700',
-              fontSize: 14,
-              color: colors.textPrimary,
-              fontFamily: 'Manrope-Bold',
-            }}>
+            style={[styles.text1, {color: colors.textPrimary}]}>
             {banner.title}
           </Text>
           <Text
-            style={{
-              fontSize: 13,
-              color: colors.textSecondary,
-              marginTop: 2,
-              lineHeight: 17,
-            }}
+            style={[styles.text2, {color: colors.textSecondary}]}
             numberOfLines={4}>
             {banner.message}
           </Text>
@@ -277,4 +267,6 @@ const styles = StyleSheet.create({
   closePlaceholder: {
     width: 12,
   },
+  text1: {fontWeight: '700', fontSize: 14, fontFamily: 'Manrope-Bold'},
+  text2: {fontSize: 13, marginTop: 2, lineHeight: 17},
 });

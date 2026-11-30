@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import {Pressable, ScrollView, View} from 'react-native';
+import {Pressable, ScrollView, View, StyleSheet} from 'react-native';
 import {Icon, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {preferencesStore} from '@shared/preferences';
@@ -49,7 +49,7 @@ export function CommunityChatThemeScreen() {
             value={textSize}
             min={TEXT_SIZE_MIN}
             max={TEXT_SIZE_MAX}
-            onChange={v => void chatThemeStore.set({textSize: v})}
+            onChange={v => { chatThemeStore.set({textSize: v}); }}
             accessibilityLabel={t('communityApp.chatTheme.textSize')}
             testID="community-chattheme-textsize"
           />
@@ -66,7 +66,7 @@ export function CommunityChatThemeScreen() {
         <View style={{padding: spacing.lg}}>
           <CommunityButton
             label={t('communityApp.chatTheme.reset')}
-            onPress={() => void chatThemeStore.reset()}
+            onPress={() => { chatThemeStore.reset(); }}
             testID="community-chattheme-reset"
           />
         </View>
@@ -87,24 +87,19 @@ export function CommunityChatThemeScreen() {
               return (
                 <Pressable
                   key={th.id}
-                  onPress={() => void chatThemeStore.set({themeId: th.id})}
+                  onPress={() => { chatThemeStore.set({themeId: th.id}); }}
                   accessibilityRole="radio"
                   accessibilityState={{checked: on}}
                   accessibilityLabel={t(`communityApp.chatTheme.themes.${th.id}`)}
                   testID={`community-chattheme-${th.id}`}
-                  style={{
-                    padding: 3,
-                    borderRadius: 18,
-                    borderWidth: 2,
-                    borderColor: on ? colors.goldPrestige : 'transparent',
-                  }}>
+                  style={[styles.pressable2, on ? {borderColor: colors.goldPrestige} : styles.pressable1]}>
                   <ChatBackground
                     theme={th}
-                    style={{width: 92, height: 128, borderRadius: 14, padding: 10, justifyContent: 'center', gap: 8}}>
-                    <View style={{height: 20, width: '78%', alignSelf: 'flex-end', borderRadius: 10, backgroundColor: th.out}} />
-                    <View style={{height: 20, width: '70%', borderRadius: 10, backgroundColor: th.inBg}} />
+                    style={styles.chatBackground1}>
+                    <View style={[styles.view1, {backgroundColor: th.out}]} />
+                    <View style={[styles.view2, {backgroundColor: th.inBg}]} />
                   </ChatBackground>
-                  <Text variant="micro" color={on ? 'primary' : 'secondary'} style={{textAlign: 'center', paddingTop: 4}}>
+                  <Text variant="micro" color={on ? 'primary' : 'secondary'} style={styles.text1}>
                     {t(`communityApp.chatTheme.themes.${th.id}`)}
                   </Text>
                 </Pressable>
@@ -113,21 +108,16 @@ export function CommunityChatThemeScreen() {
           </ScrollView>
         </View>
         <Pressable
-          onPress={() => void preferencesStore.setTheme(isDark ? 'light' : 'dark')}
+          onPress={() => { preferencesStore.setTheme(isDark ? 'light' : 'dark'); }}
           accessibilityRole="switch"
           accessibilityState={{checked: isDark}}
           testID="community-chattheme-night"
-          style={{
-            minHeight: 56,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: spacing.lg,
-            paddingHorizontal: spacing.lg,
-            borderTopWidth: 1,
-            borderTopColor: colors.borderLight,
-          }}>
+          style={[
+            styles.pressable3,
+            {gap: spacing.lg, paddingHorizontal: spacing.lg, borderTopColor: colors.borderLight},
+          ]}>
           <Icon name={isDark ? 'SunIcon' : 'MoonIcon'} size={22} color={colors.goldPrestige} />
-          <Text variant="bodyMedium" style={{flex: 1}}>
+          <Text variant="bodyMedium" style={styles.text2}>
             {isDark ? t('communityApp.chatTheme.dayMode') : t('communityApp.chatTheme.nightMode')}
           </Text>
         </Pressable>
@@ -142,7 +132,7 @@ export function CommunityChatThemeScreen() {
             value={radius}
             min={RADIUS_MIN}
             max={RADIUS_MAX}
-            onChange={v => void chatThemeStore.set({radius: v})}
+            onChange={v => { chatThemeStore.set({radius: v}); }}
             accessibilityLabel={t('communityApp.chatTheme.corners')}
             testID="community-chattheme-radius"
           />
@@ -151,3 +141,21 @@ export function CommunityChatThemeScreen() {
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  pressable1: {borderColor: 'transparent'},
+  pressable2: {padding: 3, borderRadius: 18, borderWidth: 2},
+  chatBackground1: {
+    width: 92,
+    height: 128,
+    borderRadius: 14,
+    padding: 10,
+    justifyContent: 'center',
+    gap: 8,
+  },
+  view1: {height: 20, width: '78%', alignSelf: 'flex-end', borderRadius: 10},
+  view2: {height: 20, width: '70%', borderRadius: 10},
+  text1: {textAlign: 'center', paddingTop: 4},
+  pressable3: {minHeight: 56, flexDirection: 'row', alignItems: 'center', borderTopWidth: 1},
+  text2: {flex: 1},
+});

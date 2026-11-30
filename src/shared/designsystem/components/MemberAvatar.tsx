@@ -38,16 +38,10 @@ export function MemberAvatar({
 
   return (
     <View
-      style={{
-        width: box,
-        height: box,
-        borderRadius: box / 2,
-        overflow: 'hidden',
-        borderWidth: 2,
-        borderColor: colors.memberCardAvatarBorder,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}>
+      style={[
+        styles.view1,
+        {width: box, height: box, borderRadius: box / 2, borderColor: colors.memberCardAvatarBorder},
+      ]}>
       <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
         <Defs>
           <LinearGradient id="avGrad" x1="0" y1="0" x2="1" y2="1">
@@ -68,10 +62,15 @@ export function MemberAvatar({
           }}
         />
       ) : (
-        <Text style={{color: '#0F172A', fontSize: font, fontWeight: '800'}}>
+        <Text style={[styles.text1, {fontSize: font}]}>
           {initials}
         </Text>
       )}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {overflow: 'hidden', borderWidth: 2, alignItems: 'center', justifyContent: 'center'},
+  text1: {color: '#0F172A', fontWeight: '800'},
+});

@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import {View, useWindowDimensions} from 'react-native';
+import {View, useWindowDimensions, StyleSheet} from 'react-native';
 import {useTheme} from '@shared/designsystem';
 import type {HouseId} from '@shared/houses/houseVisuals';
 import type {CategoryNode} from '@core/utils/contentDisplay';
@@ -24,13 +24,7 @@ export function CategoryGrid({categories, houseId, columns, onSelect}: CategoryG
   const cell = Math.floor((inner - spacing.md * (columns - 1)) / columns);
   return (
     <View
-      style={{
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: spacing.lg,
-        columnGap: spacing.md,
-        paddingHorizontal: spacing.xl,
-      }}
+      style={[styles.view1, {gap: spacing.lg, columnGap: spacing.md, paddingHorizontal: spacing.xl}]}
       testID="category-grid">
       {categories.map(c => (
         <CategoryCard key={c.id} category={c} houseId={houseId} width={cell} onPress={onSelect} />
@@ -38,3 +32,7 @@ export function CategoryGrid({categories, houseId, columns, onSelect}: CategoryG
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flexDirection: 'row', flexWrap: 'wrap'},
+});

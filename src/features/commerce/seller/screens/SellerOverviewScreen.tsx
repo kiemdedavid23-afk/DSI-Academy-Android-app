@@ -8,7 +8,7 @@
  */
 
 import React, {useEffect, useRef, useState} from 'react';
-import {RefreshControl, ScrollView, View} from 'react-native';
+import {RefreshControl, ScrollView, View, StyleSheet} from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import type {SellerOverview} from '../../store/sellerTypes';
 import {
@@ -73,8 +73,8 @@ export function SellerOverviewScreen({
 
   const scroll = (children: React.ReactNode, refreshing = false) => (
     <ScrollView
-      style={{flex: 1, backgroundColor: sellerColors.bg}}
-      contentContainerStyle={{paddingBottom: 32}}
+      style={[styles.scrollView1, {backgroundColor: sellerColors.bg}]}
+      contentContainerStyle={styles.scrollView2}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -147,12 +147,10 @@ export function SellerOverviewScreen({
       {blocked ? (
         <View
           testID="seller-suspension"
-          style={{
-            backgroundColor: sellerColors.negativeBg,
-            borderRadius: sellerMetrics.cardRadius,
-            gap: 4,
-            padding: sellerMetrics.cardPadding,
-          }}>
+          style={[
+            styles.view1,
+            {backgroundColor: sellerColors.negativeBg, borderRadius: sellerMetrics.cardRadius, padding: sellerMetrics.cardPadding},
+          ]}>
           <Text variant="bodySmallStrong" style={{color: sellerColors.negativeText}}>
             {t(seller.status === 'REVOKED' ? `${O}.revokedTitle` : `${O}.suspendedTitle`)}
           </Text>
@@ -164,7 +162,7 @@ export function SellerOverviewScreen({
         </View>
       ) : null}
 
-      <View style={{gap: 4, paddingTop: 4}}>
+      <View style={styles.view2}>
         <Text variant="title" accessibilityRole="header" style={{color: sellerColors.ink}}>
           {firstName ? t(`${O}.greeting`, {name: firstName}) : t(`${O}.greetingNoName`)}
         </Text>
@@ -214,7 +212,7 @@ export function SellerOverviewScreen({
         onWithdraw={onWithdraw}
       />
 
-      <View style={{flexDirection: 'row', gap: sellerMetrics.gap}}>
+      <View style={[styles.view3, {gap: sellerMetrics.gap}]}>
         <SellerStatCard
           testID="seller-stat-sales"
           label={t(`${O}.salesPeriod`)}
@@ -278,3 +276,11 @@ export function SellerOverviewScreen({
     status === 'loading',
   );
 }
+
+const styles = StyleSheet.create({
+  scrollView1: {flex: 1},
+  scrollView2: {paddingBottom: 32},
+  view1: {gap: 4},
+  view2: {gap: 4, paddingTop: 4},
+  view3: {flexDirection: 'row'},
+});

@@ -4,7 +4,7 @@
  */
 
 import React, {useState} from 'react';
-import {Modal, Pressable, View} from 'react-native';
+import {Modal, Pressable, View, StyleSheet} from 'react-native';
 import {Icon, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {SORT_KEYS, type SortKey} from '../logic/explore';
@@ -22,7 +22,7 @@ export function SortMenu({value, onChange}: SortMenuProps) {
 
   return (
     <>
-      <View style={{alignItems: 'center', flexDirection: 'row', gap: spacing.sm}}>
+      <View style={[styles.view1, {gap: spacing.sm}]}>
         <Text variant="bodySmall" color="secondary">
           {t('mp.explore.sortLabel')}
         </Text>
@@ -31,16 +31,10 @@ export function SortMenu({value, onChange}: SortMenuProps) {
           accessibilityRole="button"
           accessibilityLabel={`${t('mp.explore.sortLabel')} ${label(value)}`}
           testID="commerce-sort"
-          style={{
-            alignItems: 'center',
-            backgroundColor: colors.bgSurface,
-            borderRadius: radii.md,
-            flexDirection: 'row',
-            gap: spacing.md,
-            justifyContent: 'space-between',
-            minHeight: 44,
-            paddingHorizontal: spacing.md,
-          }}>
+          style={[
+            styles.pressable1,
+            {backgroundColor: colors.bgSurface, borderRadius: radii.md, gap: spacing.md, paddingHorizontal: spacing.md},
+          ]}>
           <Text variant="bodySmall">{label(value)}</Text>
           <Icon name="ChevronDownIcon" size={18} color={colors.textSecondary} />
         </Pressable>
@@ -49,18 +43,9 @@ export function SortMenu({value, onChange}: SortMenuProps) {
         <Pressable
           onPress={() => setOpen(false)}
           accessibilityLabel={t('common.close')}
-          style={{
-            backgroundColor: colors.overlay,
-            flex: 1,
-            justifyContent: 'center',
-            paddingHorizontal: spacing.xl,
-          }}>
+          style={[styles.pressable2, {backgroundColor: colors.overlay, paddingHorizontal: spacing.xl}]}>
           <View
-            style={{
-              backgroundColor: colors.bgSurface,
-              borderRadius: radii.lg,
-              overflow: 'hidden',
-            }}>
+            style={[styles.view2, {backgroundColor: colors.bgSurface, borderRadius: radii.lg}]}>
             {SORT_KEYS.map((key, i) => {
               const on = key === value;
               return (
@@ -73,36 +58,19 @@ export function SortMenu({value, onChange}: SortMenuProps) {
                   accessibilityRole="radio"
                   accessibilityState={{checked: on}}
                   testID={`commerce-sort-${key}`}
-                  style={{
-                    alignItems: 'center',
-                    borderTopColor: colors.borderLight,
-                    borderTopWidth: i === 0 ? 0 : 1,
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    minHeight: 56,
-                    paddingHorizontal: spacing.lg,
-                  }}>
+                  style={[
+                    styles.pressable5,
+                    i === 0 ? styles.pressable3 : styles.pressable4,
+                    {borderTopColor: colors.borderLight, paddingHorizontal: spacing.lg},
+                  ]}>
                   <Text variant="bodyStrong" color="primary">
                     {label(key)}
                   </Text>
                   <View
-                    style={{
-                      alignItems: 'center',
-                      borderColor: on ? colors.blueActive : colors.textSecondary,
-                      borderRadius: 11,
-                      borderWidth: 2,
-                      height: 22,
-                      justifyContent: 'center',
-                      width: 22,
-                    }}>
+                    style={[styles.view3, {borderColor: on ? colors.blueActive : colors.textSecondary}]}>
                     {on ? (
                       <View
-                        style={{
-                          backgroundColor: colors.blueActive,
-                          borderRadius: 5,
-                          height: 10,
-                          width: 10,
-                        }}
+                        style={[styles.view4, {backgroundColor: colors.blueActive}]}
                       />
                     ) : null}
                   </View>
@@ -115,3 +83,32 @@ export function SortMenu({value, onChange}: SortMenuProps) {
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {alignItems: 'center', flexDirection: 'row'},
+  pressable1: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    minHeight: 44,
+  },
+  pressable2: {flex: 1, justifyContent: 'center'},
+  view2: {overflow: 'hidden'},
+  pressable3: {borderTopWidth: 0},
+  pressable4: {borderTopWidth: 1},
+  pressable5: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    minHeight: 56,
+  },
+  view3: {
+    alignItems: 'center',
+    borderRadius: 11,
+    borderWidth: 2,
+    height: 22,
+    justifyContent: 'center',
+    width: 22,
+  },
+  view4: {borderRadius: 5, height: 10, width: 10},
+});

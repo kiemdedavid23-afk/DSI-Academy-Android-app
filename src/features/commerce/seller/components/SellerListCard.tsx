@@ -1,7 +1,7 @@
 /** Carte blanche à contour : titre de section et lignes (commandes, produits). */
 
 import React from 'react';
-import {View} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import {Text, useSellerColors, sellerMetrics} from '@shared/designsystem';
 
 export type SellerListCardProps = {
@@ -15,14 +15,10 @@ export function SellerListCard({title, children, testID}: SellerListCardProps) {
   return (
     <View
       testID={testID}
-      style={{
-        backgroundColor: sellerColors.bg,
-        borderColor: sellerColors.border,
-        borderRadius: sellerMetrics.cardRadius,
-        borderWidth: 1,
-        gap: 12,
-        padding: sellerMetrics.cardPadding,
-      }}>
+      style={[
+        styles.view1,
+        {backgroundColor: sellerColors.bg, borderColor: sellerColors.border, borderRadius: sellerMetrics.cardRadius, padding: sellerMetrics.cardPadding},
+      ]}>
       <Text variant="subtitle" accessibilityRole="header" style={{color: sellerColors.ink}}>
         {title}
       </Text>
@@ -44,8 +40,8 @@ export function SellerRow({title, subtitle, trailing, testID}: SellerRowProps) {
   return (
     <View
       testID={testID}
-      style={{alignItems: 'center', flexDirection: 'row', gap: 12}}>
-      <View style={{flex: 1}}>
+      style={styles.view2}>
+      <View style={styles.view3}>
         <Text variant="bodySmallStrong" numberOfLines={1} style={{color: sellerColors.ink}}>
           {title}
         </Text>
@@ -61,3 +57,9 @@ export function SellerRow({title, subtitle, trailing, testID}: SellerRowProps) {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {borderWidth: 1, gap: 12},
+  view2: {alignItems: 'center', flexDirection: 'row', gap: 12},
+  view3: {flex: 1},
+});

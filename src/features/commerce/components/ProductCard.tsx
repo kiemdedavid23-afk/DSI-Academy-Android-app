@@ -61,14 +61,8 @@ export function ProductCard({product, onPress, footer, rank}: ProductCardProps) 
             <View
               style={[
                 styles.chip,
-                {
-                  backgroundColor: withAlpha(colors.bgDarkPremium, 0.72),
-                  borderColor: withAlpha(colors.textOnDark, 0.2),
-                  borderRadius: radii.pill,
-                  bottom: spacing.sm,
-                  left: spacing.sm,
-                  maxWidth: '88%',
-                },
+                styles.view1,
+                {backgroundColor: withAlpha(colors.bgDarkPremium, 0.72), borderColor: withAlpha(colors.textOnDark, 0.2), borderRadius: radii.pill, bottom: spacing.sm, left: spacing.sm},
               ]}>
               <Text variant="micro" numberOfLines={1} style={{color: colors.textOnDark}}>
                 {category}
@@ -76,7 +70,7 @@ export function ProductCard({product, onPress, footer, rank}: ProductCardProps) 
             </View>
           ) : null}
         </ProductCover>
-        <View style={{gap: 3, paddingTop: spacing.sm}}>
+        <View style={[styles.view2, {paddingTop: spacing.sm}]}>
           <Text variant="cardTitle" numberOfLines={2}>
             {product.title}
           </Text>
@@ -124,4 +118,6 @@ const styles = StyleSheet.create({
   },
   foot: {alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between'},
   rating: {alignItems: 'center', flexDirection: 'row', gap: 4},
+  view1: {maxWidth: '88%'},
+  view2: {gap: 3},
 });

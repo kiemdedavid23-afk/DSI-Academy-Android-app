@@ -6,7 +6,7 @@
  */
 
 import React, {useCallback, useEffect, useSyncExternalStore} from 'react';
-import {Alert, BackHandler, Pressable, ScrollView, View} from 'react-native';
+import {Alert, BackHandler, Pressable, ScrollView, View, StyleSheet} from 'react-native';
 import {Button, Icon, Text, TextField, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {ApplicationPhotoSlot} from '../components/ApplicationPhotoSlot';
@@ -96,41 +96,32 @@ export function SellerApplyScreen({
   };
 
   return (
-    <View style={{flex: 1, backgroundColor: colors.bgApp}} testID="screen-seller-apply">
+    <View style={[styles.view1, {backgroundColor: colors.bgApp}]} testID="screen-seller-apply">
       <View
-        style={{
-          alignItems: 'center',
-          flexDirection: 'row',
-          gap: spacing.md,
-          paddingHorizontal: spacing.xl,
-          paddingTop: spacing.lg,
-        }}>
+        style={[styles.view2, {gap: spacing.md, paddingHorizontal: spacing.xl, paddingTop: spacing.lg}]}>
         <Pressable
           onPress={confirmLeave}
           accessibilityRole="button"
           accessibilityLabel={t(`${A}.w.close`)}
           testID="apply-close"
-          style={{alignItems: 'center', height: 44, justifyContent: 'center', width: 44}}>
+          style={styles.pressable1}>
           <Icon name="CloseIcon" size={22} color={colors.textPrimary} />
         </Pressable>
-        <Text variant="bodySmallStrong" color="secondary" style={{flex: 1}}>
+        <Text variant="bodySmallStrong" color="secondary" style={styles.text1}>
           {t(`${A}.w.stepOf`, {current: step, total: APPLY_STEPS})}
         </Text>
       </View>
       <View
         accessibilityRole="progressbar"
-        style={{
-          backgroundColor: colors.borderLight,
-          height: 4,
-          marginHorizontal: spacing.xl,
-          marginTop: spacing.sm,
-        }}>
+        style={[
+          styles.view3,
+          {backgroundColor: colors.borderLight, marginHorizontal: spacing.xl, marginTop: spacing.sm},
+        ]}>
         <View
-          style={{
-            backgroundColor: colors.goldPrestige,
-            height: 4,
-            width: `${(step / APPLY_STEPS) * 100}%`,
-          }}
+          style={[
+            styles.view3,
+            {backgroundColor: colors.goldPrestige, width: `${(step / APPLY_STEPS) * 100}%`},
+          ]}
         />
       </View>
 
@@ -194,7 +185,7 @@ export function SellerApplyScreen({
           <ApplicationPhotoSlot
             slotKey="logo"
             slot={slots.logo}
-            onPick={src => void store.pickAndUpload('logo', src)}
+            onPick={src => { store.pickAndUpload('logo', src); }}
           />
         ) : null}
 
@@ -206,12 +197,12 @@ export function SellerApplyScreen({
             <ApplicationPhotoSlot
               slotKey="id_front"
               slot={slots.id_front}
-              onPick={src => void store.pickAndUpload('id_front', src)}
+              onPick={src => { store.pickAndUpload('id_front', src); }}
             />
             <ApplicationPhotoSlot
               slotKey="id_back"
               slot={slots.id_back}
-              onPick={src => void store.pickAndUpload('id_back', src)}
+              onPick={src => { store.pickAndUpload('id_back', src); }}
             />
           </View>
         ) : null}
@@ -220,7 +211,7 @@ export function SellerApplyScreen({
           <ApplicationPhotoSlot
             slotKey="id_selfie"
             slot={slots.id_selfie}
-            onPick={src => void store.pickAndUpload('id_selfie', src)}
+            onPick={src => { store.pickAndUpload('id_selfie', src); }}
           />
         ) : null}
 
@@ -261,19 +252,13 @@ export function SellerApplyScreen({
       </ScrollView>
 
       <View
-        style={{
-          borderColor: colors.borderLight,
-          borderTopWidth: 1,
-          flexDirection: 'row',
-          gap: spacing.md,
-          padding: spacing.lg,
-        }}>
+        style={[styles.view4, {borderColor: colors.borderLight, gap: spacing.md, padding: spacing.lg}]}>
         <Button
           variant="secondary"
           label={t(`${A}.nav.back`)}
           onPress={back}
           disabled={state.submitStatus === 'sending'}
-          style={{flex: 1}}
+          style={styles.button1}
           testID="apply-back"
         />
         <Button
@@ -286,13 +271,24 @@ export function SellerApplyScreen({
                 )
               : t(`${A}.nav.continue`)
           }
-          onPress={() => void next()}
+          onPress={() => { next(); }}
           disabled={!valid || busy || (step === APPLY_STEPS && !complete)}
           loading={state.submitStatus === 'sending'}
-          style={{flex: 2}}
+          style={styles.button2}
           testID="apply-next"
         />
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flex: 1},
+  view2: {alignItems: 'center', flexDirection: 'row'},
+  pressable1: {alignItems: 'center', height: 44, justifyContent: 'center', width: 44},
+  text1: {flex: 1},
+  view3: {height: 4},
+  view4: {borderTopWidth: 1, flexDirection: 'row'},
+  button1: {flex: 1},
+  button2: {flex: 2},
+});

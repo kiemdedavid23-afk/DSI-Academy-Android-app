@@ -1,5 +1,5 @@
 import React, {useSyncExternalStore} from 'react';
-import {View, Pressable} from 'react-native';
+import {View, Pressable, StyleSheet} from 'react-native';
 import {Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {preferencesStore} from '@shared/preferences';
@@ -21,7 +21,7 @@ export function SettingsPreferencesView({onBack}: {onBack: () => void}) {
 
   const setLang = (language: 'fr' | 'en') => {
     preferencesStore.set({language});
-    void i18n.changeLanguage(language);
+    i18n.changeLanguage(language);
   };
   const setTheme = (theme: ThemePreference) => preferencesStore.set({theme});
   const toggleMotion = () =>
@@ -37,14 +37,7 @@ export function SettingsPreferencesView({onBack}: {onBack: () => void}) {
     onChange: (id: string) => void;
   }) => (
     <View
-      style={{
-        flexDirection: 'row',
-        gap: 4,
-        padding: 4,
-        borderRadius: radii.md + 4,
-        backgroundColor: colors.bgSurfaceAlt,
-        margin: 14,
-      }}>
+      style={[styles.view1, {borderRadius: radii.md + 4, backgroundColor: colors.bgSurfaceAlt}]}>
       {options.map(o => {
         const active = o.id === value;
         return (
@@ -53,22 +46,19 @@ export function SettingsPreferencesView({onBack}: {onBack: () => void}) {
             onPress={() => onChange(o.id)}
             accessibilityRole="button"
             accessibilityState={{selected: active}}
-            style={{
-              flex: 1,
-              minHeight: 44,
-              justifyContent: 'center',
-              borderRadius: radii.md,
-              backgroundColor: active ? colors.bgSurface : 'transparent',
-              borderWidth: active ? 1 : 0,
-              borderColor: active ? colors.goldBorder : 'transparent',
-              alignItems: 'center',
-            }}>
+            style={[
+              styles.pressable5,
+              active ? {backgroundColor: colors.bgSurface} : styles.pressable1,
+              active ? styles.pressable2 : styles.pressable3,
+              active ? {borderColor: colors.goldBorder} : styles.pressable4,
+              {borderRadius: radii.md},
+            ]}>
             <Text
-              style={{
-                fontSize: 15,
-                fontWeight: active ? '700' : '500',
-                color: active ? colors.textPrimary : colors.textSecondary,
-              }}>
+              style={[
+                styles.text3,
+                active ? styles.text1 : styles.text2,
+                {color: active ? colors.textPrimary : colors.textSecondary},
+              ]}>
               {o.label}
             </Text>
           </Pressable>
@@ -114,22 +104,16 @@ export function SettingsPreferencesView({onBack}: {onBack: () => void}) {
           onPress={toggleMotion}
           right={
             <View
-              style={{
-                width: 50,
-                height: 30,
-                borderRadius: 15,
-                backgroundColor: prefs.reduceMotion ? colors.bluePrimary : colors.borderLight,
-                justifyContent: 'center',
-                paddingHorizontal: 3,
-              }}>
+              style={[
+                styles.view2,
+                {backgroundColor: prefs.reduceMotion ? colors.bluePrimary : colors.borderLight},
+              ]}>
               <View
-                style={{
-                  width: 24,
-                  height: 24,
-                  borderRadius: 12,
-                  backgroundColor: colors.switchKnob,
-                  alignSelf: prefs.reduceMotion ? 'flex-end' : 'flex-start',
-                }}
+                style={[
+                  styles.view5,
+                  prefs.reduceMotion ? styles.view3 : styles.view4,
+                  {backgroundColor: colors.switchKnob},
+                ]}
               />
             </View>
           }
@@ -138,3 +122,19 @@ export function SettingsPreferencesView({onBack}: {onBack: () => void}) {
     </SettingsScaffold>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flexDirection: 'row', gap: 4, padding: 4, margin: 14},
+  pressable1: {backgroundColor: 'transparent'},
+  pressable2: {borderWidth: 1},
+  pressable3: {borderWidth: 0},
+  pressable4: {borderColor: 'transparent'},
+  pressable5: {flex: 1, minHeight: 44, justifyContent: 'center', alignItems: 'center'},
+  text1: {fontWeight: '700'},
+  text2: {fontWeight: '500'},
+  text3: {fontSize: 15},
+  view2: {width: 50, height: 30, borderRadius: 15, justifyContent: 'center', paddingHorizontal: 3},
+  view3: {alignSelf: 'flex-end'},
+  view4: {alignSelf: 'flex-start'},
+  view5: {width: 24, height: 24, borderRadius: 12},
+});

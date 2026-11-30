@@ -135,7 +135,7 @@ export function createTextReaderStore() {
       if (timer) {
         clearTimeout(timer);
       }
-      timer = setTimeout(() => void persist(), SAVE_DELAY_MS);
+      timer = setTimeout(() => { persist(); }, SAVE_DELAY_MS);
     },
     dismissResume: () => store.setState({resumePercent: null}),
     setScaleIndex: (i: number) => {
@@ -143,7 +143,7 @@ export function createTextReaderStore() {
         return;
       }
       store.setState({scaleIndex: i});
-      void storageSet(PREFS_KEY, i);
+      storageSet(PREFS_KEY, i);
     },
     /** Quitter le lecteur : enregistre tout de suite, annule la lecture en cours. */
     close: async (expectedId?: number) => {

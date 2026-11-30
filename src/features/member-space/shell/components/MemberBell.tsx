@@ -53,10 +53,7 @@ export function MemberBell({onPress}: Props) {
             },
           ]}>
           <Text
-            style={[
-              styles.badgeText,
-              {color: colors.bgDarkPremium, fontFamily: 'Manrope-Bold'},
-            ]}>
+            style={[styles.badgeText, styles.text1, {color: colors.bgDarkPremium}]}>
             {unread > 9 ? '9+' : String(unread)}
           </Text>
         </View>
@@ -88,4 +85,5 @@ const styles = StyleSheet.create({
     lineHeight: 14,
     textAlign: 'center',
   },
+  text1: {fontFamily: 'Manrope-Bold'},
 });

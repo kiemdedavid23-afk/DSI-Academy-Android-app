@@ -3,6 +3,7 @@
 import React from 'react';
 import Svg, {Defs, LinearGradient, Rect, Stop} from 'react-native-svg';
 import {useSellerColors} from '@shared/designsystem';
+import {StyleSheet} from 'react-native';
 
 let counter = 0;
 
@@ -14,7 +15,7 @@ export function SellerGradientFill() {
     <Svg
       width="100%"
       height="100%"
-      style={{position: 'absolute', left: 0, top: 0, right: 0, bottom: 0}}
+      style={styles.svg1}
       pointerEvents="none">
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
@@ -26,3 +27,7 @@ export function SellerGradientFill() {
     </Svg>
   );
 }
+
+const styles = StyleSheet.create({
+  svg1: {position: 'absolute', left: 0, top: 0, right: 0, bottom: 0},
+});

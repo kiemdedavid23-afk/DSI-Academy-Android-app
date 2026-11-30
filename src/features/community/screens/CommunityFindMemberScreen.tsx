@@ -5,7 +5,7 @@
  */
 
 import React, {useEffect, useRef, useState, useSyncExternalStore} from 'react';
-import {ActivityIndicator, ScrollView, View} from 'react-native';
+import {ActivityIndicator, ScrollView, View, StyleSheet} from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
@@ -52,7 +52,7 @@ export function CommunityFindMemberScreen({
     };
   }, []);
 
-  const submit = () => void memberDirectory.search(query);
+  const submit = () => { memberDirectory.search(query); };
 
   const copyOwn = () => {
     const value = own?.publicPseudonym || `@${own?.pseudonym ?? ''}`;
@@ -78,7 +78,7 @@ export function CommunityFindMemberScreen({
           {t('communityApp.find.hint')}
         </Text>
 
-        <View style={{flexDirection: 'row', gap: spacing.sm, alignItems: 'center'}}>
+        <View style={[styles.view1, {gap: spacing.sm}]}>
           <CommunitySearch
             value={query}
             onChangeText={setQuery}
@@ -128,14 +128,10 @@ export function CommunityFindMemberScreen({
 
         {own ? (
           <View
-            style={{
-              gap: spacing.sm,
-              padding: spacing.lg,
-              borderRadius: radii.lg,
-              borderWidth: 1,
-              borderColor: glass.border,
-              backgroundColor: glass.bg,
-            }}>
+            style={[
+              styles.view2,
+              {gap: spacing.sm, padding: spacing.lg, borderRadius: radii.lg, borderColor: glass.border, backgroundColor: glass.bg},
+            ]}>
             <Text variant="bodySmallStrong" accessibilityRole="header">
               {t('communityApp.find.ownTitle')}
             </Text>
@@ -145,7 +141,7 @@ export function CommunityFindMemberScreen({
             <Text variant="bodySmall" color="secondary">
               {t('communityApp.find.ownText')}
             </Text>
-            <View style={{flexDirection: 'row'}}>
+            <View style={styles.view3}>
               <CommunityButton
                 icon={copied ? 'CheckIcon' : 'CopyIcon'}
                 label={copied ? t('communityApp.find.copied') : t('communityApp.find.copy')}
@@ -159,3 +155,9 @@ export function CommunityFindMemberScreen({
     </CommunityGate>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flexDirection: 'row', alignItems: 'center'},
+  view2: {borderWidth: 1},
+  view3: {flexDirection: 'row'},
+});

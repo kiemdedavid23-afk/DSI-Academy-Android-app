@@ -1,7 +1,7 @@
 /** Courbe simple en react-native-svg (D9) : aucune bibliothèque de graphiques. */
 
 import React, {useState} from 'react';
-import {View, type LayoutChangeEvent} from 'react-native';
+import {View, type LayoutChangeEvent, StyleSheet} from 'react-native';
 import Svg, {Polygon, Polyline} from 'react-native-svg';
 import {Text, useSellerColors} from '@shared/designsystem';
 import {areaAttr, chartPoints, pointsAttr} from '../logic/sellerAnalytics';
@@ -28,7 +28,7 @@ export function SellerLineChart({
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.floor(e.nativeEvent.layout.width));
   const points = chartPoints(values, width, HEIGHT);
   return (
-    <View testID={testID} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} style={{gap: 4}}>
+    <View testID={testID} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} style={styles.view1}>
       <View onLayout={onLayout} style={{height: HEIGHT}}>
         {width > 0 && points.length > 0 ? (
           <Svg width={width} height={HEIGHT}>
@@ -44,7 +44,7 @@ export function SellerLineChart({
           </Svg>
         ) : null}
       </View>
-      <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+      <View style={styles.view2}>
         <Text variant="caption" style={{color: sellerColors.inkMuted}}>
           {firstLabel}
         </Text>
@@ -55,3 +55,8 @@ export function SellerLineChart({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {gap: 4},
+  view2: {flexDirection: 'row', justifyContent: 'space-between'},
+});

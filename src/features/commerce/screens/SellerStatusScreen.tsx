@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import {ScrollView, View} from 'react-native';
+import {ScrollView, View, StyleSheet} from 'react-native';
 import type {SellerApplication} from '../store/sellerTypes';
 import {Button, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
@@ -66,7 +66,7 @@ export function SellerStatusScreen({
 
   return (
     <ScrollView
-      style={{flex: 1, backgroundColor: colors.bgApp}}
+      style={[styles.scrollView1, {backgroundColor: colors.bgApp}]}
       contentContainerStyle={{gap: spacing.lg, paddingBottom: spacing.xxxl}}
       testID={`screen-seller-status-${key}`}>
       {shellHeader}
@@ -85,14 +85,10 @@ export function SellerStatusScreen({
               {t(`${A}.pending.body`)}
             </Text>
             <View
-              style={{
-                backgroundColor: colors.bgSurface,
-                borderColor: colors.borderLight,
-                borderRadius: radii.md,
-                borderWidth: 1,
-                gap: spacing.xs,
-                padding: spacing.md,
-              }}>
+              style={[
+                styles.view1,
+                {backgroundColor: colors.bgSurface, borderColor: colors.borderLight, borderRadius: radii.md, gap: spacing.xs, padding: spacing.md},
+              ]}>
               {application.storeName ? (
                 <Text variant="body">
                   {t(`${A}.pending.shop`)} : {application.storeName}
@@ -188,3 +184,8 @@ export function SellerStatusScreen({
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  scrollView1: {flex: 1},
+  view1: {borderWidth: 1},
+});

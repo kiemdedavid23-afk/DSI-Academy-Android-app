@@ -9,7 +9,7 @@ export function useUnreadByChat(): Record<string, number> {
     () => communityNotificationsStore.getState(),
   );
   useEffect(() => {
-    void communityNotificationsStore.load();
+    communityNotificationsStore.load();
   }, []);
   return useMemo(() => {
     const counts: Record<string, number> = {};

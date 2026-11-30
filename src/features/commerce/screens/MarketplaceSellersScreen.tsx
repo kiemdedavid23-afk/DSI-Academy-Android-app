@@ -4,7 +4,7 @@
  */
 
 import React, {useEffect, useSyncExternalStore} from 'react';
-import {FlatList, Pressable, View} from 'react-native';
+import {FlatList, Pressable, View, StyleSheet} from 'react-native';
 import {
   EmptyState,
   ErrorState,
@@ -30,7 +30,7 @@ export function MarketplaceSellersScreen({onOpenSeller}: MarketplaceSellersScree
   const state = useSyncExternalStore(store.subscribe, store.getState);
 
   useEffect(() => {
-    void store.load();
+    store.load();
   }, [store]);
 
   let empty: React.ReactNode = null;
@@ -42,7 +42,7 @@ export function MarketplaceSellersScreen({onOpenSeller}: MarketplaceSellersScree
         <ErrorState
           message={t(commerceErrorKey(state.errorKind))}
           retryLabel={t('common.retry')}
-          onRetry={() => void store.load({force: true})}
+          onRetry={() => { store.load({force: true}); }}
           testID="marketplace-sellers-error"
         />
       );
@@ -59,7 +59,7 @@ export function MarketplaceSellersScreen({onOpenSeller}: MarketplaceSellersScree
 
   return (
     <FlatList
-      style={{flex: 1, backgroundColor: colors.bgApp}}
+      style={[styles.flatList1, {backgroundColor: colors.bgApp}]}
       testID="screen-marketplace-sellers"
       data={state.sellers}
       keyExtractor={s => s.memberId}
@@ -83,21 +83,14 @@ export function MarketplaceSellersScreen({onOpenSeller}: MarketplaceSellersScree
           accessibilityRole="button"
           accessibilityLabel={item.storeName}
           testID={`seller-card-${item.memberId}`}
-          style={{
-            alignItems: 'center',
-            backgroundColor: glass.bg,
-            borderColor: glass.border,
-            borderRadius: radii.lg,
-            borderWidth: 1,
-            flexDirection: 'row',
-            gap: spacing.md,
-            minHeight: touch.min,
-            padding: spacing.md,
-          }}>
-          <View style={{width: 60}}>
+          style={[
+            styles.pressable1,
+            {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg, gap: spacing.md, minHeight: touch.min, padding: spacing.md},
+          ]}>
+          <View style={styles.view1}>
             <ProductCover coverUrl={null} title={item.storeName} aspect={1} initialVariant="title" />
           </View>
-          <View style={{flex: 1, gap: 3}}>
+          <View style={styles.view2}>
             <Text variant="cardTitle" numberOfLines={1}>
               {item.storeName}
             </Text>
@@ -119,3 +112,10 @@ export function MarketplaceSellersScreen({onOpenSeller}: MarketplaceSellersScree
     />
   );
 }
+
+const styles = StyleSheet.create({
+  flatList1: {flex: 1},
+  pressable1: {alignItems: 'center', borderWidth: 1, flexDirection: 'row'},
+  view1: {width: 60},
+  view2: {flex: 1, gap: 3},
+});

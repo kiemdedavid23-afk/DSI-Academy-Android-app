@@ -6,7 +6,7 @@
  */
 
 import React, {useEffect, useMemo, useState, useSyncExternalStore} from 'react';
-import {Pressable, View} from 'react-native';
+import {Pressable, View, StyleSheet} from 'react-native';
 import {Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {DONE_PERCENT, modulesOf, previewItems, type ProgramModule} from '../logic/formationTree';
@@ -33,7 +33,7 @@ export function PartsSection({id, title, house, onOpenModule}: Props) {
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
-    void formationStore.load(id, title, house);
+    formationStore.load(id, title, house);
   }, [id, title, house]);
 
   const ready = st.id === id && st.status === 'success';
@@ -48,14 +48,7 @@ export function PartsSection({id, title, house, onOpenModule}: Props) {
 
   return (
     <View
-      style={{
-        backgroundColor: colors.bgSurface,
-        borderRadius: radii.lg,
-        gap: 11,
-        paddingBottom: 21.5,
-        paddingHorizontal: 25,
-        paddingTop: 23,
-      }}
+      style={[styles.view1, {backgroundColor: colors.bgSurface, borderRadius: radii.lg}]}
       testID="detail-parts">
       <Text variant="subtitle" accessibilityRole="header">
         {t('content.detail.partsTitle', {count: total})}
@@ -88,20 +81,14 @@ export function PartsSection({id, title, house, onOpenModule}: Props) {
             accessibilityRole="button"
             accessibilityLabel={item.title}
             testID={`detail-part-${item.contentId}`}
-            style={{
-              alignItems: 'center',
-              borderColor: colors.borderLight,
-              borderRadius: radii.md,
-              borderWidth: 1,
-              flexDirection: 'row',
-              gap: spacing.md,
-              marginLeft: indent,
-              padding: spacing.md,
-            }}>
-            <Text variant="bodySmallStrong" color="muted" style={{minWidth: 22}}>
+            style={[
+              styles.pressable1,
+              {borderColor: colors.borderLight, borderRadius: radii.md, gap: spacing.md, marginLeft: indent, padding: spacing.md},
+            ]}>
+            <Text variant="bodySmallStrong" color="muted" style={styles.text1}>
               {n}
             </Text>
-            <View style={{flex: 1, gap: 2}}>
+            <View style={styles.view2}>
               <Text variant="bodySmallStrong" numberOfLines={2}>
                 {item.title}
               </Text>
@@ -119,8 +106,8 @@ export function PartsSection({id, title, house, onOpenModule}: Props) {
           onPress={() => setExpanded(v => !v)}
           accessibilityRole="button"
           testID="detail-parts-more"
-          style={{alignSelf: 'flex-start'}}>
-          <Text variant="bodySmallStrong" color="secondary" style={{textDecorationLine: 'underline'}}>
+          style={styles.pressable2}>
+          <Text variant="bodySmallStrong" color="secondary" style={styles.text2}>
             {expanded ? t('content.detail.readLess') : t('content.detail.partsMore', {count: total})}
           </Text>
         </Pressable>
@@ -128,3 +115,12 @@ export function PartsSection({id, title, house, onOpenModule}: Props) {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {gap: 11, paddingBottom: 21.5, paddingHorizontal: 25, paddingTop: 23},
+  pressable1: {alignItems: 'center', borderWidth: 1, flexDirection: 'row'},
+  text1: {minWidth: 22},
+  view2: {flex: 1, gap: 2},
+  pressable2: {alignSelf: 'flex-start'},
+  text2: {textDecorationLine: 'underline'},
+});

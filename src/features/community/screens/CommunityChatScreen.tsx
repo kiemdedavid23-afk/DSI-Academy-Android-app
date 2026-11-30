@@ -12,6 +12,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   View,
+  StyleSheet,
 } from 'react-native';
 import type {ChatMessage} from '../store/communityTypes';
 import {Text, useTheme} from '@shared/designsystem';
@@ -60,15 +61,15 @@ export function CommunityChatScreen({
   const [text, setText] = useState('');
 
   useEffect(() => {
-    void chatStore.open(conversationId);
+    chatStore.open(conversationId);
   }, [conversationId]);
   // Messages en direct ; la discussion affichée est rattrapée à chaque (ré)ouverture.
   useCommunityRealtime({chatId: conversationId});
-  useForegroundFallbackRefresh(() => void chatStore.poll(conversationId), chat?.status === 'ready');
+  useForegroundFallbackRefresh(() => { chatStore.poll(conversationId); }, chat?.status === 'ready');
   // Les notifications de cette discussion passent en « lues » à l'ouverture.
   useEffect(() => {
     if (chat?.status === 'ready') {
-      void markConversationRead(conversationId);
+      markConversationRead(conversationId);
     }
   }, [chat?.status, conversationId]);
 
@@ -95,7 +96,7 @@ export function CommunityChatScreen({
   const renderBody = () => {
     if (!chat || chat.status === 'loading') {
       return (
-        <View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}} testID="community-chat-loading">
+        <View style={styles.view1} testID="community-chat-loading">
           <ActivityIndicator color={colors.bluePrimary} />
         </View>
       );
@@ -116,7 +117,7 @@ export function CommunityChatScreen({
           title={t('communityApp.errors.title')}
           message={t(chat.errorKey ?? 'communityApp.errors.generic')}
           actionLabel={t('common.retry')}
-          onAction={() => void chatStore.open(conversationId)}
+          onAction={() => { chatStore.open(conversationId); }}
           testID="community-chat-error"
         />
       );
@@ -124,31 +125,34 @@ export function CommunityChatScreen({
     return (
       <>
         {data.length === 0 ? (
-          <ChatBackground theme={theme} style={{flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl}}>
-            <Text variant="bodySmall" testID="community-chat-empty" style={{color: colors.onPhotoText, textAlign: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: 16, backgroundColor: colors.onPhotoScrim, overflow: 'hidden'}}>
+          <ChatBackground theme={theme} style={[styles.chatBackground1, {padding: spacing.xl}]}>
+            <Text variant="bodySmall" testID="community-chat-empty" style={[
+              styles.text1,
+              {color: colors.onPhotoText, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: colors.onPhotoScrim},
+            ]}>
               {t('communityApp.chat.empty')}
             </Text>
           </ChatBackground>
         ) : (
-          <ChatBackground theme={theme} style={{flex: 1}}>
+          <ChatBackground theme={theme} style={styles.chatBackground2}>
           <FlatList
-            style={{flex: 1}}
+            style={styles.flatList1}
             inverted
             data={data}
             keyExtractor={m => m.id}
             renderItem={renderBubble}
             contentContainerStyle={{padding: spacing.md}}
             onEndReachedThreshold={0.3}
-            onEndReached={() => void chatStore.loadOlder(conversationId)}
+            onEndReached={() => { chatStore.loadOlder(conversationId); }}
             ListFooterComponent={
               chat.hasMore ? (
-                <View style={{alignItems: 'center', padding: spacing.sm}}>
+                <View style={[styles.view2, {padding: spacing.sm}]}>
                   {chat.loadingOlder ? (
                     <ActivityIndicator color={colors.bluePrimary} />
                   ) : (
                     <CommunityButton
                       label={t('communityApp.chat.older')}
-                      onPress={() => void chatStore.loadOlder(conversationId)}
+                      onPress={() => { chatStore.loadOlder(conversationId); }}
                     />
                   )}
                 </View>
@@ -171,7 +175,7 @@ export function CommunityChatScreen({
         <CommunityComposer
           value={text}
           onChangeText={setText}
-          onSend={() => void send()}
+          onSend={() => { send(); }}
           placeholder={t('communityApp.chat.placeholder')}
           maxLength={MAX_LENGTH}
           sending={chat.sending}
@@ -184,7 +188,7 @@ export function CommunityChatScreen({
   return (
     <CommunityGate onOpenProfile={onOpenProfile} onOpenSubscription={onOpenSubscription}>
       <KeyboardAvoidingView
-        style={{flex: 1}}
+        style={styles.keyboardAvoidingView1}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         testID="screen-community-chat">
         {renderBody()}
@@ -192,3 +196,13 @@ export function CommunityChatScreen({
     </CommunityGate>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flex: 1, alignItems: 'center', justifyContent: 'center'},
+  chatBackground1: {flex: 1, alignItems: 'center', justifyContent: 'center'},
+  text1: {textAlign: 'center', borderRadius: 16, overflow: 'hidden'},
+  chatBackground2: {flex: 1},
+  flatList1: {flex: 1},
+  view2: {alignItems: 'center'},
+  keyboardAvoidingView1: {flex: 1},
+});

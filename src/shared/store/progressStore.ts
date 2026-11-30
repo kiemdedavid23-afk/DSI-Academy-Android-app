@@ -53,5 +53,5 @@ export const progressStore = {
 };
 
 sessionStore.onSessionCleared(() => {
-  void progressStore.clear();
+  progressStore.clear();
 });

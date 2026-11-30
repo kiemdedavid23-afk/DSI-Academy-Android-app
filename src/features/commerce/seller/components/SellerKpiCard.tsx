@@ -1,7 +1,7 @@
 /** Carte d'indicateur des Analyses : icône, badge de variation, libellé, valeur, comparaison. */
 
 import React from 'react';
-import {View} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import Svg, {Path} from 'react-native-svg';
 import {Text, useSellerColors, sellerMetrics} from '@shared/designsystem';
 
@@ -50,25 +50,13 @@ export function SellerKpiCard({
   return (
     <View
       testID={testID}
-      style={{
-        backgroundColor: sellerColors.bg,
-        borderColor: sellerColors.border,
-        borderRadius: sellerMetrics.cardRadius,
-        borderWidth: 1,
-        flex: 1,
-        gap: 8,
-        padding: sellerMetrics.cardPadding,
-      }}>
-      <View style={{alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between'}}>
+      style={[
+        styles.view1,
+        {backgroundColor: sellerColors.bg, borderColor: sellerColors.border, borderRadius: sellerMetrics.cardRadius, padding: sellerMetrics.cardPadding},
+      ]}>
+      <View style={styles.view2}>
         <View
-          style={{
-            alignItems: 'center',
-            backgroundColor: sellerColors.surfaceMuted,
-            borderRadius: 16,
-            height: 44,
-            justifyContent: 'center',
-            width: 44,
-          }}>
+          style={[styles.view3, {backgroundColor: sellerColors.surfaceMuted}]}>
           <Svg width={22} height={22} viewBox="0 0 24 24" accessibilityElementsHidden>
             <Path
               d={PATHS[kind]}
@@ -81,7 +69,7 @@ export function SellerKpiCard({
           </Svg>
         </View>
         {badge ? (
-          <View style={{backgroundColor: badgeBg, borderRadius: 9999, paddingHorizontal: 10, paddingVertical: 4}}>
+          <View style={[styles.view4, {backgroundColor: badgeBg}]}>
             <Text variant="caption" style={{color: badgeInk}}>
               {badge}
             </Text>
@@ -102,3 +90,10 @@ export function SellerKpiCard({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {borderWidth: 1, flex: 1, gap: 8},
+  view2: {alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between'},
+  view3: {alignItems: 'center', borderRadius: 16, height: 44, justifyContent: 'center', width: 44},
+  view4: {borderRadius: 9999, paddingHorizontal: 10, paddingVertical: 4},
+});

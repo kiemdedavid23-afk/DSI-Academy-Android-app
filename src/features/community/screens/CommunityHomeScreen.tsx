@@ -5,7 +5,7 @@
  */
 
 import React, {useEffect, useMemo, useSyncExternalStore} from 'react';
-import {ActivityIndicator, ImageBackground, Pressable, ScrollView, View} from 'react-native';
+import {ActivityIndicator, ImageBackground, Pressable, ScrollView, View, StyleSheet} from 'react-native';
 import type {ConversationSummary} from '../store/communityTypes';
 import {Scrim, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
@@ -61,8 +61,8 @@ export function CommunityHomeScreen({
   const unreadByChat = useUnreadByChat();
 
   useEffect(() => {
-    void conversationsStore.load();
-    void spacesStore.load();
+    conversationsStore.load();
+    spacesStore.load();
   }, []);
   useCommunityRealtime();
   useForegroundFallbackRefresh(refreshHome);
@@ -83,7 +83,7 @@ export function CommunityHomeScreen({
   );
 
   const sectionHead = (title: string, onSeeAll: () => void, testID: string) => (
-    <View style={{flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between'}}>
+    <View style={styles.view1}>
       <Text variant="subtitle" accessibilityRole="header">
         {title}
       </Text>
@@ -108,13 +108,13 @@ export function CommunityHomeScreen({
             title={t('communityApp.errors.title')}
             message={t(communityErrorKey(chats.error))}
             actionLabel={t('common.retry')}
-            onAction={() => void conversationsStore.load({force: true})}
+            onAction={() => { conversationsStore.load({force: true}); }}
             testID="community-home-error"
           />
         );
       }
       return (
-        <View style={{padding: spacing.xl, alignItems: 'center'}} testID="community-home-loading">
+        <View style={[styles.view2, {padding: spacing.xl}]} testID="community-home-loading">
           <ActivityIndicator color={colors.bluePrimary} />
         </View>
       );
@@ -147,7 +147,7 @@ export function CommunityHomeScreen({
 
   return (
     <CommunityGate onOpenProfile={onOpenProfile} onOpenSubscription={onOpenSubscription}>
-      <View style={{flex: 1}}>
+      <View style={styles.view3}>
         <ScrollView
           contentContainerStyle={{padding: spacing.lg, paddingBottom: spacing.xxxl * 3, gap: spacing.lg}}
           testID="screen-community-home">
@@ -170,22 +170,15 @@ export function CommunityHomeScreen({
                     testID={`community-home-space-${space.id}`}>
                     <ImageBackground
                       source={spaceImageFor(space.id)}
-                      style={{
-                        width: CARD_SIZE,
-                        height: CARD_SIZE,
-                        justifyContent: 'flex-end',
-                        padding: spacing.md,
-                        overflow: 'hidden',
-                        borderRadius: radii.lg,
-                        borderWidth: 1,
-                        borderColor: colors.goldBorder,
-                        backgroundColor: colors.bgDarkPremium,
-                      }}>
+                      style={[
+                        styles.imageBackground1,
+                        {width: CARD_SIZE, height: CARD_SIZE, padding: spacing.md, borderRadius: radii.lg, borderColor: colors.goldBorder, backgroundColor: colors.bgDarkPremium},
+                      ]}>
                       <Scrim from={0.1} to={0.88} />
                       <Text variant="cardTitle" color="onDark" numberOfLines={2}>
                         {space.name}
                       </Text>
-                      <Text variant="caption" color="onDark" style={{opacity: 0.85}}>
+                      <Text variant="caption" color="onDark" style={styles.text1}>
                         {t(
                           space.memberCount === 1
                             ? 'communityApp.home.memberOne'
@@ -211,3 +204,11 @@ export function CommunityHomeScreen({
     </CommunityGate>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between'},
+  view2: {alignItems: 'center'},
+  view3: {flex: 1},
+  imageBackground1: {justifyContent: 'flex-end', overflow: 'hidden', borderWidth: 1},
+  text1: {opacity: 0.85},
+});

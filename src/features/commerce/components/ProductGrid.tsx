@@ -1,7 +1,7 @@
 /** Grille de cartes en rangées de deux (non virtualisée : à poser dans un ScrollView). */
 
 import React from 'react';
-import {View} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import {useTheme} from '@shared/designsystem';
 import {chunk} from '../logic/discover';
 import type {CommerceProduct} from '../store/commerceTypes';
@@ -22,7 +22,7 @@ export function ProductGrid({items, onOpenProduct, ranked = 0, testID}: ProductG
   return (
     <View style={{gap: spacing.lg}} testID={testID}>
       {chunk(items, COLUMNS).map((row, r) => (
-        <View key={row[0].id} style={{flexDirection: 'row', gap: spacing.md, paddingHorizontal: spacing.xl}}>
+        <View key={row[0].id} style={[styles.view1, {gap: spacing.md, paddingHorizontal: spacing.xl}]}>
           {row.map((p, c) => {
             const index = r * COLUMNS + c;
             return (
@@ -34,9 +34,14 @@ export function ProductGrid({items, onOpenProduct, ranked = 0, testID}: ProductG
               />
             );
           })}
-          {row.length < COLUMNS ? <View style={{flex: 1}} /> : null}
+          {row.length < COLUMNS ? <View style={styles.view2} /> : null}
         </View>
       ))}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flexDirection: 'row'},
+  view2: {flex: 1},
+});

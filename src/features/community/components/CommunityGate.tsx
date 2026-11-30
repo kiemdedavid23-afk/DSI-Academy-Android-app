@@ -5,7 +5,7 @@
  */
 
 import React, {useEffect, useSyncExternalStore} from 'react';
-import {ActivityIndicator, View} from 'react-native';
+import {ActivityIndicator, View, StyleSheet} from 'react-native';
 import {sessionStore} from '@core/session';
 import {EmptyState, ErrorState, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
@@ -29,13 +29,13 @@ export function CommunityGate({children, onOpenProfile, onOpenSubscription}: Pro
   const view = communityProfileView(state, subscriptionActive);
 
   useEffect(() => {
-    void communityMeStore.load();
+    communityMeStore.load();
   }, []);
 
   if (view === 'loading') {
     return (
       <View
-        style={{flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl}}
+        style={[styles.view1, {padding: spacing.xl}]}
         testID="community-gate-loading">
         <ActivityIndicator color={colors.bluePrimary} />
       </View>
@@ -80,10 +80,14 @@ export function CommunityGate({children, onOpenProfile, onOpenSubscription}: Pro
         title={t('communityApp.errors.title')}
         message={t('communityApp.errors.generic')}
         retryLabel={t('common.retry')}
-        onRetry={() => void communityMeStore.load({force: true})}
+        onRetry={() => { communityMeStore.load({force: true}); }}
         testID="community-gate-error"
       />
     );
   }
   return <>{children}</>;
 }
+
+const styles = StyleSheet.create({
+  view1: {flex: 1, alignItems: 'center', justifyContent: 'center'},
+});

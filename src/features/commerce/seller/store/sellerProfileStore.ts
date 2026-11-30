@@ -47,7 +47,7 @@ const get = sellerProfileStore.getState;
 let generation = 0;
 
 function refreshOverview(): void {
-  void sellerOverviewStore.load({force: true});
+  sellerOverviewStore.load({force: true});
 }
 
 export const sellerProfile = {

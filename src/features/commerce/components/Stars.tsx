@@ -1,7 +1,7 @@
 /** Étoile or du site (StarMark) et rangée de 5 étoiles pour une note. */
 
 import React from 'react';
-import {View} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import Svg, {Path} from 'react-native-svg';
 import {useTheme} from '@shared/designsystem';
 
@@ -25,10 +25,14 @@ export function StarMark({size = 14, filled = true}: {size?: number; filled?: bo
 export function RatingStars({value, size = 14}: {value: number; size?: number}) {
   const full = Math.max(0, Math.min(5, Math.round(value)));
   return (
-    <View style={{flexDirection: 'row', gap: 2}} accessible={false}>
+    <View style={styles.view1} accessible={false}>
       {[1, 2, 3, 4, 5].map(n => (
         <StarMark key={n} size={size} filled={n <= full} />
       ))}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  view1: {flexDirection: 'row', gap: 2},
+});
