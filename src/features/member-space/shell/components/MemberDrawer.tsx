@@ -18,6 +18,7 @@ import {
   Image,
   useWindowDimensions,
 } from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Text, Icon, useTheme, type IconName} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {preferencesStore} from '@shared/preferences';
@@ -72,6 +73,7 @@ export function MemberDrawer({open, onClose, activeRoom, onNavigateRoom}: Props)
   const {t, i18n} = useTranslation();
   const {colors, elevation, isDark: isDarkMode} = useTheme();
   const {width: screenW} = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const panelW = Math.min(300, Math.round(screenW * 0.86));
 
   const reduceMotion = useSyncExternalStore(
@@ -239,7 +241,13 @@ export function MemberDrawer({open, onClose, activeRoom, onNavigateRoom}: Props)
             },
           ]}>
           <ScrollView
-            contentContainerStyle={styles.scroll}
+            contentContainerStyle={[
+              styles.scroll,
+              {
+                paddingTop: styles.scroll.paddingTop + insets.top,
+                paddingBottom: styles.scroll.paddingBottom + insets.bottom,
+              },
+            ]}
             showsVerticalScrollIndicator={false}
             bounces={false}>
             {/* En-tête */}
