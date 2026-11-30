@@ -218,6 +218,10 @@
       "emptyTitle": "Aucun contact pour l’instant",
       "emptyText": "Cherchez un membre par son pseudonyme pour lui envoyer une demande."
     },
+    "barToggle": {
+      "hide": "Masquer la barre du bas",
+      "show": "Afficher la barre du bas"
+    },
     "newChat": {
       "searchPlaceholder": "Rechercher un contact",
       "newGroup": "Nouveau groupe",

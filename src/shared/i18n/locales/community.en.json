@@ -218,6 +218,10 @@
       "emptyTitle": "No contacts yet",
       "emptyText": "Search for a member by username to send a request."
     },
+    "barToggle": {
+      "hide": "Hide the bottom bar",
+      "show": "Show the bottom bar"
+    },
     "newChat": {
       "searchPlaceholder": "Search contacts",
       "newGroup": "New group",

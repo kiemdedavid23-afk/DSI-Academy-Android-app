@@ -17,11 +17,14 @@ import {
 } from '@react-navigation/bottom-tabs';
 import {
   getFocusedRouteNameFromRoute,
+  useRoute,
   type NavigatorScreenParams,
 } from '@react-navigation/native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Svg, {Path, Circle} from 'react-native-svg';
 import {Text, useTheme} from '@shared/designsystem';
+import {CommunityBarToggle} from '@features/community/components/CommunityBarToggle';
+import {useCommunityBarHidden} from '@features/community/store/communityBarStore';
 import {useTranslation} from '@shared/i18n';
 import {
   CommunityStack,
@@ -170,10 +173,15 @@ function MemberTabBar({state, navigation}: BottomTabBarProps) {
   const {t} = useTranslation();
   const {colors} = useTheme();
   const insets = useSafeAreaInsets();
+  const communityBarHidden = useCommunityBarHidden();
 
   // Lecteurs (PDF, texte, audio, vidéo) : pas de barre du bas.
   const active = state.routes[state.index];
   const inner = active ? getFocusedRouteNameFromRoute(active) : undefined;
+  // Communauté : jamais dans une discussion ; ailleurs, selon l'interrupteur du bord gauche.
+  if (active?.name === 'Community' && (inner === 'Chat' || communityBarHidden)) {
+    return null;
+  }
   // Espace vendeur : sa propre barre d'onglets remplace celle-ci.
   if (inner === 'Reader' || inner === 'Player' || inner === 'SellerSpace') {
     return null;
@@ -257,13 +265,33 @@ function renderMemberTabBar(props: BottomTabBarProps) {
   return <MemberTabBar {...props} />;
 }
 
+/**
+ * Communauté : la pile, l'interrupteur de la barre du bas (sauf dans une discussion) et, quand la
+ * barre est absente, la marge du bas du système pour que rien ne passe dessous.
+ */
+function CommunityHouse() {
+  const {colors} = useTheme();
+  const insets = useSafeAreaInsets();
+  const route = useRoute();
+  const hidden = useCommunityBarHidden();
+  const inChat = getFocusedRouteNameFromRoute(route) === 'Chat';
+  const barVisible = !inChat && !hidden;
+  return (
+    <View
+      style={[styles.house, {backgroundColor: colors.bgApp, paddingBottom: barVisible ? 0 : insets.bottom}]}>
+      <CommunityStack />
+      {inChat ? null : <CommunityBarToggle />}
+    </View>
+  );
+}
+
 export function MemberTabs() {
   return (
     <Tab.Navigator
       initialRouteName="MemberSpace"
       tabBar={renderMemberTabBar}
       screenOptions={{headerShown: false}}>
-      <Tab.Screen name="Community" component={CommunityStack} />
+      <Tab.Screen name="Community" component={CommunityHouse} />
       <Tab.Screen name="Academy" component={AcademyStack} />
       <Tab.Screen name="MemberSpace" component={MemberSpaceStack} />
       <Tab.Screen name="Shop" component={ShopStack} />
@@ -273,6 +301,7 @@ export function MemberTabs() {
 }
 
 const styles = StyleSheet.create({
+  house: {flex: 1},
   bar: {
     flexDirection: 'row',
     alignItems: 'stretch',
