@@ -5,4 +5,6 @@ module.exports = {
   onTokenRefresh: jest.fn(() => jest.fn()),
   onMessage: jest.fn(() => jest.fn()),
   setBackgroundMessageHandler: jest.fn(),
+  getInitialNotification: jest.fn(() => Promise.resolve(null)),
+  onNotificationOpenedApp: jest.fn(() => jest.fn()),
 };

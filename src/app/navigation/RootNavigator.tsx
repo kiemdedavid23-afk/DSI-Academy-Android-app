@@ -13,6 +13,7 @@ import {useHasSession} from '@core/session';
 import {AuthStack} from './AuthStack';
 import {MemberTabs} from './MemberTabs';
 import {linking} from './linking';
+import {navigationRef} from './navigationRef';
 import {ShellBanner} from '@features/member-space/shell/components/ShellBanner';
 
 export function RootNavigator() {
@@ -20,7 +21,7 @@ export function RootNavigator() {
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer linking={linking}>
+      <NavigationContainer ref={navigationRef} linking={linking}>
         {hasSession ? <MemberTabs /> : <AuthStack />}
       </NavigationContainer>
       {hasSession ? null : <ShellBanner topOffset={56} />}

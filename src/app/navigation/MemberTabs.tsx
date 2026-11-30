@@ -23,7 +23,10 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Svg, {Path, Circle} from 'react-native-svg';
 import {Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
-import {CommunityStack} from './house-stacks/CommunityStack';
+import {
+  CommunityStack,
+  type CommunityStackParamList,
+} from './house-stacks/CommunityStack';
 import {AcademyStack} from './house-stacks/AcademyStack';
 import {
   MemberSpaceStack,
@@ -33,7 +36,7 @@ import {ShopStack} from './house-stacks/ShopStack';
 import {MarketplaceStack} from './house-stacks/MarketplaceStack';
 
 export type MemberTabParamList = {
-  Community: undefined;
+  Community: NavigatorScreenParams<CommunityStackParamList> | undefined;
   Academy: undefined;
   MemberSpace: NavigatorScreenParams<MemberSpaceStackParamList> | undefined;
   Shop: undefined;

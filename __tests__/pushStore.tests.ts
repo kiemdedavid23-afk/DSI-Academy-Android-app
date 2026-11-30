@@ -78,6 +78,20 @@ describe('premier plan', () => {
     expect(await pushStore.handleForeground(visible)).toBe('displayed');
     expect(pushMessages.displayVisiblePush).toHaveBeenCalledWith(visible);
   });
+  it('discussion ou Support déjà affiché : pas de bannière en double', async () => {
+    pushStore.configure({
+      getLabels: () => ({messages: 'M', support: 'S', contacts: 'C', calls_missed: 'A', quota: 'Q'}),
+      isViewing: (kind, data) => (kind === 'message' ? data.conversationId === 'cv_1' : kind === 'support'),
+    });
+    const open = {...visible, data: {conversationId: 'cv_1', conversationType: 'direct'}};
+    expect(await pushStore.handleForeground(open)).toBe('ignored');
+    const other = {...visible, data: {conversationId: 'cv_2', conversationType: 'direct'}};
+    expect(await pushStore.handleForeground(other)).toBe('displayed');
+    const support = {...visible, channelId: 'support' as const, data: {conversationId: 's'}};
+    expect(await pushStore.handleForeground(support)).toBe('ignored');
+    const contact = {...visible, channelId: 'contacts' as const, data: {relationId: 'r'}};
+    expect(await pushStore.handleForeground(contact)).toBe('displayed');
+  });
   it('push de données (appels) : ignoré (Partie D)', async () => {
     expect(await pushStore.handleForeground({kind: 'data', type: 'call_incoming', data: {}})).toBe('ignored');
     expect(pushMessages.displayVisiblePush).not.toHaveBeenCalled();

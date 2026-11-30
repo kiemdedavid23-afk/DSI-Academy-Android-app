@@ -9,6 +9,8 @@ import {ThemeProvider, LoadingState, useTheme} from '@shared/designsystem';
 import {initI18n, changeLanguage, i18n} from '@shared/i18n';
 import {preferencesStore} from '@shared/preferences';
 import {installationsStore, pushStore} from '@shared/store';
+import {realtimeStore} from '@features/community/store/realtimeStore';
+import {startPushNavigation} from '../navigation/pushNavigation';
 import {sessionStore, sessionExpiryWatch} from '@core/session';
 import {RootNavigator} from '../navigation/RootNavigator';
 import {featureFlags} from '@core/config/featureFlags';
@@ -47,8 +49,15 @@ function Bootstrap({children}: {children: React.ReactNode}) {
           calls_missed: i18n.t('push.channel.calls_missed'),
           quota: i18n.t('push.channel.quota'),
         }),
+        isViewing: (kind, data) =>
+          kind === 'message'
+            ? realtimeStore.isChatOpen(data.conversationId)
+            : kind === 'support'
+              ? realtimeStore.isSupportOpen()
+              : false,
       });
       pushStore.start();
+      startPushNavigation();
       if (!cancelled) {
         setReady(true);
       }

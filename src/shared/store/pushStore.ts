@@ -21,6 +21,7 @@ import {
   requestNotificationPermission,
   type NotificationPermission,
 } from '@core/platform/notificationPermission';
+import {classifyPush, type PushKind} from '@core/platform/pushKind';
 import {
   displayVisiblePush,
   watchForegroundPush,
@@ -35,13 +36,19 @@ const identityLabels = (): Record<ChannelId, string> =>
   Object.fromEntries(CHANNEL_IDS.map(id => [id, id])) as Record<ChannelId, string>;
 
 let getLabels: () => Record<ChannelId, string> = identityLabels;
+/** L'écran concerné est-il déjà affiché ? (injecté par l'app : pas de bannière en double) */
+let isViewing: (kind: PushKind, data: Record<string, string>) => boolean = () => false;
 let stop: (() => void) | null = null;
 let askedThisProcess = false;
 
 export const pushStore = {
   /** Les libellés des canaux viennent de l'i18n (injectés par l'app, R-LAY-3). */
-  configure(ports: {getLabels: () => Record<ChannelId, string>}): void {
+  configure(ports: {
+    getLabels: () => Record<ChannelId, string>;
+    isViewing?: (kind: PushKind, data: Record<string, string>) => boolean;
+  }): void {
     getLabels = ports.getLabels;
+    isViewing = ports.isViewing ?? (() => false);
   },
 
   /**
@@ -80,6 +87,10 @@ export const pushStore = {
     if (!sessionStore.hasSession()) {
       return 'ignored';
     }
+    // Discussion ou Support déjà affiché : le direct (ou la relecture) suffit, pas de bannière en double.
+    if (isViewing(classifyPush({channelId: push.channelId, data: push.data}), push.data)) {
+      return 'ignored';
+    }
     if ((await readNotificationPermission()) !== 'granted') {
       return 'ignored';
     }
@@ -112,5 +123,6 @@ export const pushStore = {
     stop?.();
     askedThisProcess = false;
     getLabels = identityLabels;
+    isViewing = () => false;
   },
 };

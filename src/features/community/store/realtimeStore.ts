@@ -315,6 +315,15 @@ export function createRealtimeStore(client: RealtimeClient, ports: RealtimePorts
       supportOpen = open;
     },
 
+    /** La discussion `conversationId` est-elle affichée ? (pas de bannière en double au premier plan) */
+    isChatOpen(conversationId: string | undefined): boolean {
+      return conversationId !== undefined && activeChatId === conversationId;
+    },
+    /** L'écran Support est-il affiché ? */
+    isSupportOpen(): boolean {
+      return supportOpen;
+    },
+
     /** Événements d'appel (Partie D). Dédoublonnés par `id` (`<callId>:<type>`). */
     subscribeCalls(listener: (event: CallEvent) => void): () => void {
       callListeners.add(listener);
