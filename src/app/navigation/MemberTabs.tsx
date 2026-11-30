@@ -251,11 +251,17 @@ function MemberTabBar({state, navigation}: BottomTabBarProps) {
   );
 }
 
+// React Navigation appelle `tabBar` comme une fonction : on retourne un élément,
+// pour que les hooks de MemberTabBar s'exécutent dans son propre composant.
+function renderMemberTabBar(props: BottomTabBarProps) {
+  return <MemberTabBar {...props} />;
+}
+
 export function MemberTabs() {
   return (
     <Tab.Navigator
       initialRouteName="MemberSpace"
-      tabBar={MemberTabBar}
+      tabBar={renderMemberTabBar}
       screenOptions={{headerShown: false}}>
       <Tab.Screen name="Community" component={CommunityStack} />
       <Tab.Screen name="Academy" component={AcademyStack} />
