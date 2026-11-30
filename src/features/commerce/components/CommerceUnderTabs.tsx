@@ -46,7 +46,7 @@ export function CommerceUnderTabs<T extends string>({
               style={[
                 styles.view3,
                 on ? {backgroundColor: colors.goldPrestige} : styles.view2,
-                {marginBottom: -1},
+                styles.underlineOverlap,
               ]}
             />
           </Pressable>
@@ -58,6 +58,7 @@ export function CommerceUnderTabs<T extends string>({
 }
 
 const styles = StyleSheet.create({
+  underlineOverlap: {marginBottom: -1},
   view1: {borderBottomWidth: 1},
   scrollView1: {flexGrow: 0},
   pressable1: {minHeight: 44, justifyContent: 'center'},

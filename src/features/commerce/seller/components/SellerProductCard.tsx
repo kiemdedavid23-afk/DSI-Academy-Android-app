@@ -67,7 +67,7 @@ export function SellerProductCard({
         ) : (
           <>
             <View
-              style={[styles.view4, {backgroundColor: sellerColors.accentDot, bottom: -40, right: -30}]}
+              style={[styles.view4, styles.accentDotOffset, {backgroundColor: sellerColors.accentDot}]}
             />
             <Text variant="caption" style={[styles.text1, {color: sellerColors.inkMuted}]}>
               {categoryLabel}
@@ -106,6 +106,7 @@ export function SellerProductCard({
 }
 
 const styles = StyleSheet.create({
+  accentDotOffset: {bottom: -40, right: -30},
   view1: {opacity: 0.5},
   view2: {opacity: 1},
   view3: {flex: 1, gap: 8},
