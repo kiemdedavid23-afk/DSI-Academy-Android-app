@@ -17,6 +17,8 @@ import appFr from './locales/app.fr.json';
 import appEn from './locales/app.en.json';
 import commerceFr from './locales/commerce.fr.json';
 import commerceEn from './locales/commerce.en.json';
+import pushFr from './locales/push.fr.json';
+import pushEn from './locales/push.en.json';
 
 export type AppLanguage = 'fr' | 'en';
 
@@ -28,6 +30,7 @@ const resources = {
       ...communityFr,
       ...appFr,
       ...commerceFr,
+      ...pushFr,
     },
   },
   en: {
@@ -37,6 +40,7 @@ const resources = {
       ...communityEn,
       ...appEn,
       ...commerceEn,
+      ...pushEn,
     },
   },
 };

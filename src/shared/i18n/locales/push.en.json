@@ -1,0 +1,11 @@
+{
+  "push": {
+    "channel": {
+      "messages": "Messages",
+      "support": "DSI Support",
+      "contacts": "Contact requests",
+      "calls_missed": "Missed calls",
+      "quota": "Call quota"
+    }
+  }
+}

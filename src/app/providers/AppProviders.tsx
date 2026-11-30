@@ -8,7 +8,7 @@ import {View, StyleSheet} from 'react-native';
 import {ThemeProvider, LoadingState, useTheme} from '@shared/designsystem';
 import {initI18n, changeLanguage, i18n} from '@shared/i18n';
 import {preferencesStore} from '@shared/preferences';
-import {installationsStore} from '@shared/store';
+import {installationsStore, pushStore} from '@shared/store';
 import {sessionStore, sessionExpiryWatch} from '@core/session';
 import {RootNavigator} from '../navigation/RootNavigator';
 import {featureFlags} from '@core/config/featureFlags';
@@ -39,6 +39,16 @@ function Bootstrap({children}: {children: React.ReactNode}) {
         getLocale: () => preferencesStore.get().language,
       });
       installationsStore.start();
+      pushStore.configure({
+        getLabels: () => ({
+          messages: i18n.t('push.channel.messages'),
+          support: i18n.t('push.channel.support'),
+          contacts: i18n.t('push.channel.contacts'),
+          calls_missed: i18n.t('push.channel.calls_missed'),
+          quota: i18n.t('push.channel.quota'),
+        }),
+      });
+      pushStore.start();
       if (!cancelled) {
         setReady(true);
       }
@@ -49,9 +59,14 @@ function Bootstrap({children}: {children: React.ReactNode}) {
   }, []);
 
   useEffect(() => {
+    let lastLang = preferencesStore.get().language;
     const unsub = preferencesStore.subscribe(() => {
       const lang = preferencesStore.get().language;
-      void changeLanguage(lang);
+      if (lang === lastLang) {
+        return; // autre préférence (thème…) : rien à renvoyer
+      }
+      lastLang = lang;
+      void changeLanguage(lang).then(() => pushStore.refreshChannels());
       installationsStore.request('locale');
     });
     return unsub;

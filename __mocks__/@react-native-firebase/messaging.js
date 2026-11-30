@@ -3,4 +3,6 @@ module.exports = {
   getMessaging: jest.fn(() => ({})),
   getToken: jest.fn(() => Promise.resolve('test-token')),
   onTokenRefresh: jest.fn(() => jest.fn()),
+  onMessage: jest.fn(() => jest.fn()),
+  setBackgroundMessageHandler: jest.fn(),
 };
