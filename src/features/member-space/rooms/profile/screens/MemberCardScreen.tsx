@@ -41,7 +41,15 @@ export function MemberCardScreen() {
     setBusyId(id);
     setSavedName('');
     try {
-      const fileBase = `Carte-DSI-${card.identifiantDsi || 'membre'}`.replace(/[^\w-]+/g, '_');
+      const clean = (v: string) =>
+        v
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .trim()
+          .replace(/[^\w]+/g, '_')
+          .replace(/^_+|_+$/g, '');
+      const parts = [clean(card.nom || ''), clean(card.prenom || '')].filter(Boolean);
+      const fileBase = parts.length ? `Carte-${parts.join('-')}` : 'Carte-DSI-membre';
       const name = await format.run({cardRef, fileBase});
       setSavedName(name);
     } catch {
