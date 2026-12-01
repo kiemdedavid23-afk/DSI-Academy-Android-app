@@ -23,6 +23,7 @@ import {
   Text,
   Icon,
   BrandIcon,
+  MemberAvatar,
   isBrandIconName,
   useTheme,
   type IconName,
@@ -32,6 +33,7 @@ import {preferencesStore} from '@shared/preferences';
 import {
   memberProfileStore,
   memberSubscriptionStore,
+  useMemberAvatar,
 } from '@shared/store';
 import {sessionStore} from '@core/session';
 import {computeSubscription} from '@core/utils/subscription';
@@ -99,6 +101,9 @@ export function MemberDrawer({open, onClose, activeRoom, onNavigateRoom}: Props)
     () => memberSubscriptionStore.getState(),
     () => memberSubscriptionStore.getState(),
   );
+
+  // Photo : origine unique (profil communautaire), demandée seulement tiroir ouvert.
+  const {avatarThumbUrl, onImageError} = useMemberAvatar(open);
 
   const slide = useRef(new Animated.Value(-panelW)).current;
   const fade = useRef(new Animated.Value(0)).current;
@@ -307,19 +312,13 @@ export function MemberDrawer({open, onClose, activeRoom, onNavigateRoom}: Props)
               ]}
               accessibilityRole="button"
               accessibilityLabel={fullName}>
-              <View
-                style={[
-                  styles.avatar,
-                  {
-                    borderColor: colors.goldBorder,
-                    backgroundColor: colors.bluePrimary,
-                  },
-                ]}>
-                <Text
-                  style={[styles.text3, {color: colors.textOnPrimary}]}>
-                  {initials(prenom, nom)}
-                </Text>
-              </View>
+              <MemberAvatar
+                initials={initials(prenom, nom)}
+                size="sm"
+                tone="royal"
+                src={avatarThumbUrl}
+                onImageError={onImageError}
+              />
               <View style={styles.userText}>
                 <Text
                   style={[styles.text4, {color: colors.goldText}]}>
@@ -647,15 +646,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 16,
   },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    // fond = blue-primary (appliqué au rendu via le thème)
-    borderWidth: 2,
-  },
   userText: {
     flex: 1,
     minWidth: 0,
@@ -779,7 +769,6 @@ const styles = StyleSheet.create({
   },
   text1: {fontFamily: 'Fraunces-Bold'},
   text2: {fontFamily: 'Fraunces-MediumItalic'},
-  text3: {fontWeight: '700', fontSize: 14.4, fontFamily: 'Manrope-Bold'},
   text4: {fontFamily: 'Fraunces-MediumItalic', fontSize: 12.8, fontWeight: '500'},
   text5: {fontFamily: 'Fraunces-Bold', fontSize: 15.7, fontWeight: '700'},
   text6: {fontWeight: '700'},

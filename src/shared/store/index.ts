@@ -51,3 +51,14 @@ export type {
 export {installationsStore} from './installationsStore';
 export {logoutMember} from './logoutAction';
 export {pushStore} from './pushStore';
+export {
+  useMemberAvatar,
+  ensureMemberAvatar,
+  getMemberAvatarUrls,
+  isMemberAvatarExpiring,
+  AVATAR_EXPIRY_MARGIN_MS,
+  resetMemberAvatarGuard,
+  resetMemberAvatarMemory,
+  AVATAR_CACHE_KEY,
+} from './memberAvatar';
+export type {MemberAvatarUrls} from './memberAvatar';

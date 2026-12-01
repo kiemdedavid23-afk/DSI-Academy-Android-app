@@ -7,7 +7,11 @@ import {View, Pressable, Alert, BackHandler, StyleSheet} from 'react-native';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {Text, useTheme, Icon, MemberAvatar} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
-import {logoutMember, memberProfileStore} from '@shared/store';
+import {
+  logoutMember,
+  memberProfileStore,
+  useMemberAvatar,
+} from '@shared/store';
 import {SettingsVersionFooter} from '../views/SettingsVersionFooter';
 import {SettingsAccountView} from '../views/SettingsAccountView';
 import {SettingsPreferencesView} from '../views/SettingsPreferencesView';
@@ -27,6 +31,8 @@ export function MemberSettingsScreen() {
   const {colors, radii} = useTheme();
   const navigation = useNavigation<any>();
   const [section, setSection] = useState<Section>('hub');
+  // Photo : même origine que le tiroir (une seule requête pour tous les écrans).
+  const {avatarUrl, onImageError} = useMemberAvatar();
 
   const profile = useSyncExternalStore(
     cb => memberProfileStore.subscribe(() => cb()),
@@ -105,6 +111,8 @@ export function MemberSettingsScreen() {
         <MemberAvatar
           initials={`${p?.prenom?.[0] || 'D'}${p?.nom?.[0] || ''}`.toUpperCase()}
           size="md"
+          src={avatarUrl}
+          onImageError={onImageError}
         />
         <View style={styles.view1}>
           <Text style={[styles.text1, {color: colors.textPrimary}]}>

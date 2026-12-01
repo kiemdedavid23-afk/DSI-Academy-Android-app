@@ -4,7 +4,7 @@
  * Sans photo, les initiales s'affichent.
  */
 
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Image, StyleSheet, View} from 'react-native';
 import Svg, {Defs, LinearGradient, Rect, Stop} from 'react-native-svg';
 import {Text} from './Text';
@@ -18,9 +18,13 @@ const SIZES: Record<MemberAvatarSize, {box: number; font: number}> = {
   lg: {box: 84, font: 28.8},
 };
 
+/** gold : dégradé or (défaut). royal : fond bleu, anneau or, initiales claires (tiroir). */
+export type MemberAvatarTone = 'gold' | 'royal';
+
 export type MemberAvatarProps = {
   initials: string;
   size?: MemberAvatarSize;
+  tone?: MemberAvatarTone;
   src?: string | null;
   onImageError?: () => void;
 };
@@ -28,6 +32,7 @@ export type MemberAvatarProps = {
 export function MemberAvatar({
   initials,
   size = 'md',
+  tone = 'gold',
   src = null,
   onImageError,
 }: MemberAvatarProps) {
@@ -35,22 +40,36 @@ export function MemberAvatar({
   const [failed, setFailed] = useState(false);
   const {box, font} = SIZES[size];
   const showImage = Boolean(src) && !failed;
+  const royal = tone === 'royal';
+
+  // Une nouvelle adresse redonne sa chance à la photo (adresse expirée puis renouvelée).
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   return (
     <View
       style={[
         styles.view1,
-        {width: box, height: box, borderRadius: box / 2, borderColor: colors.memberCardAvatarBorder},
+        {
+          width: box,
+          height: box,
+          borderRadius: box / 2,
+          borderColor: royal ? colors.goldBorder : colors.memberCardAvatarBorder,
+        },
+        royal && {backgroundColor: colors.bluePrimary},
       ]}>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
-        <Defs>
-          <LinearGradient id="avGrad" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0%" stopColor="#D4AF37" />
-            <Stop offset="100%" stopColor="#8A7343" />
-          </LinearGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill="url(#avGrad)" />
-      </Svg>
+      {royal ? null : (
+        <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+          <Defs>
+            <LinearGradient id="avGrad" x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0%" stopColor="#D4AF37" />
+              <Stop offset="100%" stopColor="#8A7343" />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill="url(#avGrad)" />
+        </Svg>
+      )}
       {showImage ? (
         <Image
           source={{uri: src as string}}
@@ -62,7 +81,12 @@ export function MemberAvatar({
           }}
         />
       ) : (
-        <Text style={[styles.text1, {fontSize: font}]}>
+        <Text
+          style={[
+            styles.text1,
+            {fontSize: font},
+            royal && {color: colors.textOnPrimary},
+          ]}>
           {initials}
         </Text>
       )}
