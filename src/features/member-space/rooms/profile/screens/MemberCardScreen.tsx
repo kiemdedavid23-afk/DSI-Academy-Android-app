@@ -13,11 +13,10 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import type {View as RNView} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
-import {Icon, Text, useTheme} from '@shared/designsystem';
+import {Icon, Text, useTheme, memberCardPalette as pal} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
-import {MemberCard} from '../../../components/MemberCard';
+import {MemberCard, type CardViewRef} from '../../../components/MemberCard';
 import {useMemberCardData} from '../../../components/useMemberCardData';
 import {DownloadFormatFan} from '../../../components/DownloadFormatFan';
 import {EXPORT_FORMATS} from '../../../components/memberCardExport';
@@ -28,7 +27,7 @@ export function MemberCardScreen() {
   const navigation = useNavigation<any>();
   const {width: screenW} = useWindowDimensions();
   const {ready, card, subscriptionActive} = useMemberCardData();
-  const cardRef = useRef<RNView | null>(null);
+  const cardRef = useRef<CardViewRef | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [savedName, setSavedName] = useState('');
 
@@ -125,15 +124,15 @@ const styles = StyleSheet.create({
   },
   backText: {fontSize: 14, fontWeight: '600'},
   sheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: pal.white,
     alignItems: 'center',
     paddingVertical: 24,
     paddingHorizontal: 16,
     gap: 16,
     elevation: 3,
   },
-  sheetTitle: {fontSize: 15, fontWeight: '700', color: '#0F172A'},
-  sheetHint: {fontSize: 12, color: '#64748B'},
+  sheetTitle: {fontSize: 15, fontWeight: '700', color: pal.ink},
+  sheetHint: {fontSize: 12, color: pal.muted},
   loader: {marginVertical: 60},
   saved: {textAlign: 'center', fontSize: 13.5, fontWeight: '600'},
 });

@@ -6,19 +6,21 @@
  * Props locales uniquement (R-LAY-6).
  */
 
-import React, {forwardRef} from 'react';
+import React, {forwardRef, type ComponentRef} from 'react';
 import {Image, StyleSheet, View} from 'react-native';
-import {Text} from '@shared/designsystem';
+import {Text, memberCardPalette as pal} from '@shared/designsystem';
 
 const LOGO = require('@assets/images/dsi-logo.webp');
 
 export const CARD_RATIO = 85.6 / 54;
 
-const NAVY = '#0B2A5B';
-const GOLD = '#C9A227';
-const PAPER = '#FBFAF4';
-const INK = '#0F172A';
-const MUTED = '#64748B';
+const NAVY = pal.navy;
+const GOLD = pal.gold;
+const PAPER = pal.paper;
+const INK = pal.ink;
+const MUTED = pal.muted;
+
+export type CardViewRef = ComponentRef<typeof View>;
 
 export type MemberCardProfile = {
   identifiantDsi: string;
@@ -67,7 +69,7 @@ function Field({
   );
 }
 
-export const MemberCard = forwardRef<View, MemberCardProps>(function MemberCard(
+export const MemberCard = forwardRef<CardViewRef, MemberCardProps>(function MemberCardView(
   {profile, subscriptionActive, width = 340},
   ref,
 ) {
@@ -88,7 +90,7 @@ export const MemberCard = forwardRef<View, MemberCardProps>(function MemberCard(
         overflow: 'hidden',
         backgroundColor: PAPER,
         borderWidth: 1,
-        borderColor: '#D9D4C0',
+        borderColor: pal.paperBorder,
       }}
       testID="member-card">
       {/* Filigrane */}
@@ -109,7 +111,7 @@ export const MemberCard = forwardRef<View, MemberCardProps>(function MemberCard(
       <View
         style={{
           height: 46 * s,
-          backgroundColor: '#FFFFFF',
+          backgroundColor: pal.white,
           flexDirection: 'row',
           alignItems: 'center',
           paddingHorizontal: 12 * s,
@@ -158,7 +160,7 @@ export const MemberCard = forwardRef<View, MemberCardProps>(function MemberCard(
           ) : (
             <Text
               allowFontScaling={false}
-              style={{color: '#FFFFFF', fontSize: 30 * s, fontWeight: '800'}}>
+              style={{color: pal.white, fontSize: 30 * s, fontWeight: '800'}}>
               {initials}
             </Text>
           )}
@@ -198,7 +200,7 @@ export const MemberCard = forwardRef<View, MemberCardProps>(function MemberCard(
             paddingVertical: 2.5 * s,
             paddingHorizontal: 8 * s,
             borderRadius: 999,
-            backgroundColor: subscriptionActive ? '#DCFCE7' : '#E2E8F0',
+            backgroundColor: subscriptionActive ? pal.activeBg : pal.inactiveBg,
           }}>
           <Text
             allowFontScaling={false}
@@ -206,7 +208,7 @@ export const MemberCard = forwardRef<View, MemberCardProps>(function MemberCard(
               fontSize: 8 * s,
               fontWeight: '800',
               letterSpacing: 0.8 * s,
-              color: subscriptionActive ? '#166534' : '#475569',
+              color: subscriptionActive ? pal.activeText : pal.inactiveText,
             }}>
             {subscriptionActive ? (fr ? 'ACTIF' : 'ACTIVE') : fr ? 'INACTIF' : 'INACTIVE'}
           </Text>

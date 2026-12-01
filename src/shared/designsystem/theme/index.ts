@@ -32,3 +32,4 @@ export {useSellerColors} from './useSellerColors';
 export type {SellerColors} from './sellerTheme';
 export {CHAT_THEMES, DEFAULT_CHAT_THEME_ID, chatThemeById} from './chatThemes';
 export type {ChatPattern, ChatThemeDef} from './chatThemes';
+export {memberCardPalette} from './memberCardPalette';

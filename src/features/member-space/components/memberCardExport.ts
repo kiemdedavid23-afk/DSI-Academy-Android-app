@@ -10,7 +10,8 @@
  */
 
 import type {RefObject} from 'react';
-import type {View} from 'react-native';
+import {memberCardPalette as pal} from '@shared/designsystem';
+import type {CardViewRef} from './MemberCard';
 import {captureRef} from 'react-native-view-shot';
 import RNBlobUtil from 'react-native-blob-util';
 
@@ -19,7 +20,7 @@ const PX_W = 1011;
 const PX_H = 638;
 
 export type ExportContext = {
-  cardRef: RefObject<View | null>;
+  cardRef: RefObject<CardViewRef | null>;
   fileBase: string;
 };
 
@@ -177,7 +178,7 @@ export const EXPORT_FORMATS: ExportFormat[] = [
   {
     id: 'pdf',
     label: 'PDF',
-    color: '#E5484D',
+    color: pal.formatPdf,
     mime: 'application/pdf',
     ext: 'pdf',
     run: async ({cardRef, fileBase}) => {
@@ -198,7 +199,7 @@ export const EXPORT_FORMATS: ExportFormat[] = [
   {
     id: 'png',
     label: 'PNG',
-    color: '#16A34A',
+    color: pal.formatPng,
     mime: 'image/png',
     ext: 'png',
     run: async ({cardRef, fileBase}) => {

@@ -6,7 +6,7 @@
 
 import React, {useEffect, useRef, useState} from 'react';
 import {ActivityIndicator, Animated, Pressable, StyleSheet, View} from 'react-native';
-import {Text, useTheme} from '@shared/designsystem';
+import {Text, useTheme, memberCardPalette as pal} from '@shared/designsystem';
 import {DownloadGlyph} from '../rooms/profile/components/ProfileIcons';
 
 export type FanFormat = {id: string; label: string; color: string};
@@ -87,7 +87,7 @@ export function DownloadFormatFan({formats, busyId, onSelect, label}: Props) {
                 disabled={busyId !== null}
                 accessibilityRole="button"
                 accessibilityLabel={`${label ?? 'Télécharger'} ${f.label}`}
-                style={[styles.chip, {backgroundColor: '#FFFFFF', elevation: elevation.card}]}
+                style={[styles.chip, {backgroundColor: pal.white, elevation: elevation.card}]}
                 testID={`download-format-${f.id}`}>
                 <View style={[styles.fold, {borderTopColor: f.color}]} />
                 {busy ? (
@@ -107,9 +107,9 @@ export function DownloadFormatFan({formats, busyId, onSelect, label}: Props) {
           style={[styles.btn, {backgroundColor: colors.bgDarkPremium, elevation: elevation.card}]}
           testID="download-button">
           {busyId ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color={pal.white} />
           ) : (
-            <DownloadGlyph size={30} color="#FFFFFF" />
+            <DownloadGlyph size={30} color={pal.white} />
           )}
         </Pressable>
       </>
@@ -119,7 +119,7 @@ export function DownloadFormatFan({formats, busyId, onSelect, label}: Props) {
 
 const styles = StyleSheet.create({
   zone: {width: ZONE_W, height: ZONE_H, alignSelf: 'center'},
-  catcher: StyleSheet.absoluteFillObject,
+  catcher: StyleSheet.absoluteFill,
   btn: {
     position: 'absolute',
     left: ZONE_W / 2 - BTN / 2,
@@ -152,5 +152,5 @@ const styles = StyleSheet.create({
     borderLeftWidth: 18,
     borderLeftColor: 'transparent',
   },
-  chipText: {fontSize: 14, fontWeight: '700', color: '#1F2937'},
+  chipText: {fontSize: 14, fontWeight: '700', color: pal.chipText},
 });
