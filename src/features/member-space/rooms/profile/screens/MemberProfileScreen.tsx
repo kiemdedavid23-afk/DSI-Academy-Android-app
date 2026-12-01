@@ -96,7 +96,7 @@ export function MemberProfileScreen() {
 
   const [copied, setCopied] = useState<string | null>(null);
   const [copyError, setCopyError] = useState(false);
-  const {card, subscriptionActive} = useMemberCardData();
+  const {card} = useMemberCardData();
   const {avatarUrl, onImageError} = useMemberAvatar();
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState('');
@@ -269,7 +269,7 @@ export function MemberProfileScreen() {
       {/* Carte membre */}
       <View style={styles.cardBlock}>
         {card ? (
-          <MemberCard profile={card} subscriptionActive={subscriptionActive} width={cardWidth} />
+          <MemberCard profile={card} width={cardWidth} />
         ) : null}
         <Pressable
           onPress={() => navigation.navigate('MemberCard')}

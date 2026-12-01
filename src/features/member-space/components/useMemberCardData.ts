@@ -9,6 +9,7 @@ import {
   memberProfileStore,
   memberSubscriptionStore,
   referralStore,
+  buildReferralInviteLink,
   useMemberAvatar,
 } from '@shared/store';
 import {referralLevel} from '@core/utils/referralLevel';
@@ -63,6 +64,9 @@ export function useMemberCardData(): {
         : null,
       pays:
         p.pays && p.pays.length === 2 ? countryLabel(p.pays, lang) : p.pays || null,
+      email: p.email,
+      whatsapp: p.whatsapp,
+      inviteLink: buildReferralInviteLink(p.codeParrainagePersonnel),
       photoUrl: avatarUrl,
       language: lang,
     },

@@ -1,6 +1,6 @@
 /**
- * « Ma carte » : la carte membre en grand sur une feuille blanche, prête pour
- * l'impression, avec le bouton Télécharger (formats en éventail).
+ * « Ma carte » : la carte membre en grand sur un fond bleu marine sobre, avec le
+ * bouton Télécharger (formats en éventail).
  */
 
 import React, {useRef, useState} from 'react';
@@ -13,8 +13,9 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import Svg, {Defs, LinearGradient, Rect, Stop} from 'react-native-svg';
 import {useNavigation} from '@react-navigation/native';
-import {Icon, Text, useTheme, memberCardPalette as pal} from '@shared/designsystem';
+import {Icon, Text, memberCardPalette as pal} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {MemberCard, type CardViewRef} from '../../../components/MemberCard';
 import {useMemberCardData} from '../../../components/useMemberCardData';
@@ -23,15 +24,14 @@ import {EXPORT_FORMATS} from '../../../components/memberCardExport';
 
 export function MemberCardScreen() {
   const {t} = useTranslation();
-  const {colors, radii, glass} = useTheme();
   const navigation = useNavigation<any>();
   const {width: screenW} = useWindowDimensions();
-  const {ready, card, subscriptionActive} = useMemberCardData();
+  const {ready, card} = useMemberCardData();
   const cardRef = useRef<CardViewRef | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [savedName, setSavedName] = useState('');
 
-  const cardWidth = Math.min(screenW - 64, 420);
+  const cardWidth = Math.min(screenW - 32, 460);
 
   const onSelect = async (id: string) => {
     const format = EXPORT_FORMATS.find(f => f.id === id);
@@ -56,83 +56,84 @@ export function MemberCardScreen() {
   };
 
   return (
-    <ScrollView
-      style={styles.fill}
-      contentContainerStyle={styles.content}
-      testID="screen-member-card">
-      <Pressable
-        onPress={() => navigation.goBack()}
-        accessibilityRole="button"
-        style={[styles.back, {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.md}]}>
-        <Icon name="ChevronLeftIcon" size={18} color={colors.textPrimary} />
-        <Text style={[styles.backText, {color: colors.textPrimary}]}>
-          {t('common.back', {defaultValue: 'Retour'})}
-        </Text>
-      </Pressable>
+    <View style={styles.fill} testID="screen-member-card">
+      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+        <Defs>
+          <LinearGradient id="cardPageBg" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0%" stopColor={pal.bgStart} />
+            <Stop offset="100%" stopColor={pal.bgEnd} />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill="url(#cardPageBg)" />
+      </Svg>
 
-      <View style={[styles.sheet, {borderRadius: radii.lg}]}>
-        <Text style={styles.sheetTitle}>
+      <ScrollView style={styles.fill} contentContainerStyle={styles.content}>
+        <Pressable
+          onPress={() => navigation.goBack()}
+          accessibilityRole="button"
+          style={styles.back}>
+          <Icon name="ChevronLeftIcon" size={18} color={pal.onDark} />
+          <Text style={styles.backText}>{t('common.back', {defaultValue: 'Retour'})}</Text>
+        </Pressable>
+
+        <Text style={styles.title}>
           {t('profile.card.title', {defaultValue: 'Ma carte de membre'})}
         </Text>
-        {ready && card ? (
-          <MemberCard
-            ref={cardRef}
-            profile={card}
-            subscriptionActive={subscriptionActive}
-            width={cardWidth}
-          />
-        ) : (
-          <ActivityIndicator color={colors.bluePrimary} style={styles.loader} />
-        )}
-        <Text style={styles.sheetHint}>
+
+        <View style={[styles.cardShadow, {width: cardWidth}]}>
+          {ready && card ? (
+            <MemberCard ref={cardRef} profile={card} width={cardWidth} />
+          ) : (
+            <ActivityIndicator color={pal.navy} style={styles.loader} />
+          )}
+        </View>
+
+        <Text style={styles.hint}>
           {t('profile.card.hint', {
             defaultValue: 'Format réel 85,6 × 54 mm (carte bancaire)',
           })}
         </Text>
-      </View>
 
-      {savedName ? (
-        <Text accessibilityRole="alert" style={[styles.saved, {color: colors.success}]}>
-          {t('profile.card.saved', {
-            defaultValue: 'Enregistré dans Téléchargements : {{name}}',
-            name: savedName,
-          })}
-        </Text>
-      ) : null}
+        {savedName ? (
+          <Text accessibilityRole="alert" style={styles.saved}>
+            {t('profile.card.saved', {
+              defaultValue: 'Enregistré dans Téléchargements : {{name}}',
+              name: savedName,
+            })}
+          </Text>
+        ) : null}
 
-      <DownloadFormatFan
-        formats={EXPORT_FORMATS}
-        busyId={busyId}
-        onSelect={onSelect}
-        label={t('profile.card.download', {defaultValue: 'Télécharger'})}
-      />
-    </ScrollView>
+        <DownloadFormatFan
+          formats={EXPORT_FORMATS}
+          busyId={busyId}
+          onSelect={onSelect}
+          label={t('profile.card.download', {defaultValue: 'Télécharger'})}
+        />
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: {flex: 1, backgroundColor: 'transparent'},
-  content: {padding: 16, paddingBottom: 40, gap: 20},
+  fill: {flex: 1},
+  content: {padding: 16, paddingBottom: 40, gap: 18, alignItems: 'center'},
   back: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 6,
-    borderWidth: 1,
     paddingVertical: 8,
-    paddingHorizontal: 12,
   },
-  backText: {fontSize: 14, fontWeight: '600'},
-  sheet: {
-    backgroundColor: pal.white,
-    alignItems: 'center',
-    paddingVertical: 24,
-    paddingHorizontal: 16,
-    gap: 16,
-    elevation: 3,
+  backText: {fontSize: 14, fontWeight: '600', color: pal.onDark},
+  title: {fontSize: 18, fontWeight: '700', color: pal.onDark},
+  cardShadow: {
+    borderRadius: 16,
+    backgroundColor: pal.paper,
+    elevation: 12,
+    minHeight: 120,
+    justifyContent: 'center',
   },
-  sheetTitle: {fontSize: 15, fontWeight: '700', color: pal.ink},
-  sheetHint: {fontSize: 12, color: pal.muted},
-  loader: {marginVertical: 60},
-  saved: {textAlign: 'center', fontSize: 13.5, fontWeight: '600'},
+  loader: {marginVertical: 40},
+  hint: {fontSize: 12.5, color: pal.onDarkMuted},
+  saved: {textAlign: 'center', fontSize: 13.5, fontWeight: '600', color: pal.savedText},
 });
