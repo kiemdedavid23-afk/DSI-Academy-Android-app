@@ -12,6 +12,7 @@ import {ShellBanner} from './ShellBanner';
 import {connectivityStore, notificationsStore} from '@shared/store';
 import {loadHomeDashboard} from '../../rooms/home/store/homeDashboardStore';
 import {MemberHeader} from './MemberHeader';
+import {ProfileMenuButton} from '../../rooms/profile/components/ProfileMenuButton';
 import {MemberDrawer, type MemberRoomId} from './MemberDrawer';
 import type {MemberSpaceStackParamList} from '@app/navigation/house-stacks/MemberSpaceStack';
 
@@ -32,6 +33,7 @@ const ROUTE_TO_ROOM: Record<string, MemberRoomId> = {
   MemberReferral: 'referral',
   MemberNotifications: 'notifications',
   MemberProfile: 'profile',
+  MemberCard: 'profile',
   MemberSettings: 'settings',
 };
 
@@ -150,6 +152,7 @@ export function MemberSpaceShell({children}: Props) {
           showMenu
           onOpenDrawer={() => setDrawerOpen(true)}
           onOpenNotifications={() => navigateRoom('notifications')}
+          rightExtra={routeName === 'MemberProfile' ? <ProfileMenuButton /> : undefined}
         />
         <View style={[styles.fill, styles.view1]}>
           {children}

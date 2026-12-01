@@ -16,18 +16,15 @@ import {sessionStore} from '@core/session';
 import {
   Button,
   Icon,
-  MemberAvatar,
   Text,
   useTheme,
 } from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
-import {communityProfileView, initialsOf} from '@shared/community';
+import {communityProfileView} from '@shared/community';
 import {
   communityMeStore,
   reconnectMember,
-  refreshAfterImageError,
 } from '@shared/store';
-import {CommunityAvatarPicker} from './CommunityAvatarPicker';
 import {CommunityProfileForm} from './CommunityProfileForm';
 
 type Props = {suggestedDisplayName?: string};
@@ -172,18 +169,8 @@ export function CommunityProfileCard({suggestedDisplayName = ''}: Props) {
     return (
       <View style={{gap: spacing.md}} testID="community-profile-ready">
         <View style={[styles.view3, {gap: spacing.md}]}>
-          <MemberAvatar
-            src={profile.avatarUrl}
-            initials={initialsOf(profile.displayName)}
-            size="md"
-            onImageError={refreshAfterImageError}
-          />
           <View style={styles.view4}>
-            <Text
-              style={[styles.text3, {color: colors.textPrimary}]}
-              accessibilityLabel={t('communityProfile.photo.alt', {
-                name: profile.displayName,
-              })}>
+            <Text style={[styles.text3, {color: colors.textPrimary}]}>
               {profile.displayName}
             </Text>
             <Text style={[styles.text4, {color: colors.textSecondary}]}>
@@ -215,7 +202,6 @@ export function CommunityProfileCard({suggestedDisplayName = ''}: Props) {
             ? t('communityProfile.visibleInSearch')
             : t('communityProfile.hiddenFromSearch')}
         </Text>
-        <CommunityAvatarPicker hasPhoto={Boolean(profile.avatarUrl)} />
         {copyError ? (
           <Text accessibilityRole="alert" style={[styles.text5, {color: colors.error}]}>
             {t('profile.copyError')}
@@ -226,12 +212,6 @@ export function CommunityProfileCard({suggestedDisplayName = ''}: Props) {
             label={t('communityProfile.edit')}
             onPress={() => setEditing(true)}
             testID="community-profile-edit"
-          />
-          <Button
-            variant="secondary"
-            label={t('communityProfile.open')}
-            onPress={() => navigation.getParent()?.navigate('Community')}
-            testID="community-profile-open"
           />
         </View>
       </View>

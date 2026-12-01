@@ -21,6 +21,8 @@ type Props = {
   welcomeKey?: string;
   /** Cloche avant l'horloge (maquette Academia). */
   bellFirst?: boolean;
+  /** Remplace l'horloge (ex. menu ⋮ de la page Profil). */
+  rightExtra?: React.ReactNode;
 };
 
 export function MemberHeader({
@@ -29,6 +31,7 @@ export function MemberHeader({
   onOpenNotifications,
   welcomeKey = 'houses.welcome.memberSpace',
   bellFirst = false,
+  rightExtra,
 }: Props) {
   const {t} = useTranslation();
   const {colors, elevation, isDark} = useTheme();
@@ -104,11 +107,11 @@ export function MemberHeader({
             <>
               <MemberBell onPress={onOpenNotifications} />
               <View style={styles.view1} />
-              <MemberClock />
+              {rightExtra ?? <MemberClock />}
             </>
           ) : (
             <>
-              <MemberClock />
+              {rightExtra ?? <MemberClock />}
               <View style={styles.view1} />
               <MemberBell onPress={onOpenNotifications} />
             </>

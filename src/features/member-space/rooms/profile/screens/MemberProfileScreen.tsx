@@ -2,7 +2,7 @@
  * Profil membre — données Worker Paiement uniquement (L3d).
  */
 
-import React, {useEffect, useState, useSyncExternalStore} from 'react';
+import React, {useEffect, useRef, useState, useSyncExternalStore} from 'react';
 import {
   View,
   ScrollView,
@@ -10,19 +10,27 @@ import {
   Pressable,
   StyleSheet,
   ActivityIndicator,
+  Animated,
+  useWindowDimensions,
+  type GestureResponderEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {useNavigation} from '@react-navigation/native';
-import {Text, useTheme, Icon, MemberAvatar} from '@shared/designsystem';
-import {PageHeader} from '../../../components/PageHeader';
+import {Text, useTheme, Icon} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 import {
   memberProfileStore,
   memberSubscriptionStore,
   referralStore,
+  useMemberAvatar,
 } from '@shared/store';
 import {MemberCard} from '../../../components/MemberCard';
+import {useMemberCardData} from '../../../components/useMemberCardData';
 import {CommunityProfileCard} from '../components/CommunityProfileCard';
+import {ProfileHero} from '../components/ProfileHero';
+import {changeProfilePhoto} from '../profilePhotoActions';
 import {referralLevel} from '@core/utils/referralLevel';
 import {countryLabel} from '@core/data/countries';
 
@@ -71,17 +79,15 @@ function CopyRow({
 
 export function MemberProfileScreen() {
   const {t, i18n} = useTranslation();
-  const {colors, radii, glass, elevation} = useTheme();
+  const {colors, radii, glass} = useTheme();
+  const {width: screenW} = useWindowDimensions();
+  const cardWidth = Math.min(screenW - 32, 420);
   const navigation = useNavigation<any>();
   const lang = i18n.language?.startsWith('en') ? 'en' : 'fr';
 
   const profile = useSyncExternalStore(
     cb => memberProfileStore.subscribe(() => cb()),
     () => memberProfileStore.getState(),
-  );
-  const sub = useSyncExternalStore(
-    cb => memberSubscriptionStore.subscribe(() => cb()),
-    () => memberSubscriptionStore.getState(),
   );
   const ref = useSyncExternalStore(
     referralStore.subscribe,
@@ -90,6 +96,74 @@ export function MemberProfileScreen() {
 
   const [copied, setCopied] = useState<string | null>(null);
   const [copyError, setCopyError] = useState(false);
+  const {card, subscriptionActive} = useMemberCardData();
+  const {avatarUrl, onImageError} = useMemberAvatar();
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+
+  // Photo qui grandit : 0 = rond, 1 = pleine largeur (voir ProfileHero).
+  const expand = useRef(new Animated.Value(0)).current;
+  const expandNow = useRef(0);
+  const scrollY = useRef(0);
+  const touchStartY = useRef(0);
+  const touchStartExpand = useRef(0);
+  const PULL = 260;
+
+  const setExpand = (v: number) => {
+    expandNow.current = v;
+    expand.setValue(v);
+  };
+  const settle = (to: number) => {
+    expandNow.current = to;
+    Animated.timing(expand, {toValue: to, duration: 220, useNativeDriver: false}).start();
+  };
+  const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    scrollY.current = e.nativeEvent.contentOffset.y;
+  };
+  const onTouchStart = (e: GestureResponderEvent) => {
+    expand.stopAnimation(v => {
+      expandNow.current = v;
+    });
+    touchStartY.current = e.nativeEvent.pageY;
+    touchStartExpand.current = expandNow.current;
+  };
+  const onTouchMove = (e: GestureResponderEvent) => {
+    const y = e.nativeEvent.pageY;
+    const dy = y - touchStartY.current;
+    if (scrollY.current > 0 && dy > 0) {
+      // On remonte la page : le geste ne compte qu'à partir du haut.
+      touchStartY.current = y;
+      touchStartExpand.current = expandNow.current;
+      return;
+    }
+    if (dy > 0 && scrollY.current <= 0) {
+      setExpand(clamp01(touchStartExpand.current + dy / PULL));
+    } else if (dy < 0 && touchStartExpand.current > 0) {
+      setExpand(clamp01(touchStartExpand.current + dy / PULL));
+    }
+  };
+  const onTouchEnd = () => {
+    const v = expandNow.current;
+    if (v > 0 && v < 1) {
+      settle(v > 0.4 ? 1 : 0);
+    }
+  };
+  const onTogglePhoto = () => settle(expandNow.current > 0.5 ? 0 : 1);
+
+  const onChangePhoto = async () => {
+    setPhotoError('');
+    setPhotoBusy(true);
+    try {
+      const errorKey = await changeProfilePhoto();
+      if (errorKey) {
+        setPhotoError(t(errorKey));
+      }
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
 
   useEffect(() => {
     memberProfileStore.load();
@@ -147,9 +221,6 @@ export function MemberProfileScreen() {
         defaultValue: levelInfo.level,
       })
     : '—';
-  const subActive =
-    (sub.data?.statut || '').toLowerCase() === 'active' ||
-    (sub.data?.statut || '').toLowerCase() === 'actif';
   const statusKey = `profile.status.${p.statut}`;
   const statusLabel = t(statusKey, {defaultValue: String(p.statut)});
   const np = t('profile.notProvided');
@@ -163,6 +234,13 @@ export function MemberProfileScreen() {
     <ScrollView
       style={styles.scrollView1}
       contentContainerStyle={styles.scrollView2}
+      overScrollMode="never"
+      scrollEventThrottle={16}
+      onScroll={onScroll}
+      onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
+      onTouchEnd={onTouchEnd}
+      onTouchCancel={onTouchEnd}
       refreshControl={
         <RefreshControl
           refreshing={profile.status === 'loading'}
@@ -174,109 +252,34 @@ export function MemberProfileScreen() {
         />
       }
       testID="screen-profile">
-      <PageHeader
-        title={t('profile.title')}
-        subtitle={t('profile.subtitle')}
-        icon="UserIcon"
+      <ProfileHero
+        expand={expand}
+        name={`${p.prenom} ${p.nom}`.trim() || t('profile.memberDefault')}
+        initials={initials}
+        avatarUrl={avatarUrl}
+        statusLabel={statusLabel}
+        active={p.statut === 'active'}
+        busy={photoBusy}
+        errorText={photoError}
+        onToggle={onTogglePhoto}
+        onChangePhoto={onChangePhoto}
+        onImageError={onImageError}
       />
 
-      {/* Héros */}
-      <View
-        style={[
-          styles.view4,
-          {backgroundColor: colors.bgDarkPremium, borderColor: colors.goldBorder, borderRadius: radii.lg, shadowColor: elevation.shadowColor, elevation: elevation.card},
-        ]}>
-        <MemberAvatar initials={initials} size="lg" />
-        <View style={styles.view5}>
-          <Text
-            style={[styles.text6, {color: colors.textOnDark}]}>
-            {`${p.prenom} ${p.nom}`.trim() || t('profile.memberDefault')}
+      {/* Carte membre */}
+      <View style={styles.cardBlock}>
+        {card ? (
+          <MemberCard profile={card} subscriptionActive={subscriptionActive} width={cardWidth} />
+        ) : null}
+        <Pressable
+          onPress={() => navigation.navigate('MemberCard')}
+          accessibilityRole="button"
+          style={[styles.seeCard, {backgroundColor: colors.bluePrimary, borderRadius: radii.md}]}
+          testID="see-my-card">
+          <Text style={[styles.seeCardText, {color: colors.textOnPrimary}]}>
+            {t('profile.card.see', {defaultValue: 'Voir ma carte'})}
           </Text>
-          <View style={styles.view6}>
-            <View
-              style={[
-                styles.view7,
-                {backgroundColor:
-                  p.statut === 'active'
-                    ? colors.statusActiveOnDarkBg
-                    : colors.statusInactiveOnDarkBg, borderColor:
-                  p.statut === 'active'
-                    ? colors.statusActiveOnDarkBorder
-                    : colors.statusInactiveOnDarkBorder},
-              ]}>
-              <View
-                style={[
-                  styles.view8,
-                  {backgroundColor:
-                    p.statut === 'active'
-                      ? colors.statusActiveOnDarkText
-                      : colors.textOnDark},
-                ]}
-              />
-              <Text
-                style={[
-                  styles.text7,
-                  {color:
-                    p.statut === 'active'
-                      ? colors.statusActiveOnDarkText
-                      : colors.textOnDark},
-                ]}>
-                {statusLabel}
-              </Text>
-            </View>
-          </View>
-        </View>
-      </View>
-
-      <MemberCard
-        profile={{
-          identifiantDsi: p.identifiantDsi,
-          nom: p.nom,
-          prenom: p.prenom,
-          codeParrainage: p.codeParrainagePersonnel,
-          levelLabel: levelInfo ? levelLabel : null,
-          language: lang as 'fr' | 'en',
-        }}
-        subscriptionActive={subActive}
-      />
-
-      {/* Profil communautaire : création et photo, uniquement ici */}
-      <CommunityProfileCard suggestedDisplayName={p.prenom || ''} />
-
-      {/* Chiffre clé — niveau seul : fond glass puis or 12 % par-dessus */}
-      <View
-        style={[
-          styles.card,
-          styles.view9,
-          {backgroundColor: glass.bg, borderColor: colors.goldBorder, borderRadius: radii.lg},
-        ]}>
-        <View
-          pointerEvents="none"
-          style={[StyleSheet.absoluteFill, {backgroundColor: colors.goldHalo12}]}
-        />
-        <Text style={[styles.text8, {color: colors.textMuted}]}>
-          {t('profile.level')}
-        </Text>
-        <Text
-          style={[styles.text9, {color: colors.textPrimary}]}>
-          {levelLabel}
-        </Text>
-      </View>
-
-      {/* Profil communautaire — grisé, bientôt disponible */}
-      <View
-        style={[
-          styles.card,
-          styles.view10,
-          {backgroundColor: glass.bg, borderColor: glass.border, borderRadius: radii.lg},
-        ]}
-        testID="profile-community-soon">
-        <Text style={[styles.text4, {color: colors.textPrimary}]}>
-          {t('communityProfile.title')}
-        </Text>
-        <Text style={[styles.text10, {color: colors.textSecondary}]}>
-          {t('common.comingSoon')}
-        </Text>
+        </Pressable>
       </View>
 
       {/* Identité */}
@@ -318,7 +321,14 @@ export function MemberProfileScreen() {
           value={p.codeParrainagePersonnel || np}
           onCopy={onCopy}
         />
+        <View style={styles.view12}>
+          <Text style={[styles.text1, {color: colors.textMuted}]}>{t('profile.level')}</Text>
+          <Text style={[styles.text2, {color: colors.textPrimary}]}>{levelLabel}</Text>
+        </View>
       </View>
+
+      {/* Communauté */}
+      <CommunityProfileCard suggestedDisplayName={p.prenom || ''} />
 
       {copyError ? (
         <Text style={[styles.text12, {color: colors.dangerText}]}>{t('profile.copyError')}</Text>
@@ -377,33 +387,9 @@ const styles = StyleSheet.create({
   text5: {fontWeight: '600'},
   scrollView1: {flex: 1, backgroundColor: 'transparent'},
   scrollView2: {padding: 16, paddingBottom: 32, gap: 20},
-  view4: {
-    borderWidth: 1,
-    paddingVertical: 20,
-    paddingHorizontal: 24,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 17.6,
-  },
-  view5: {flex: 1, gap: 9.6},
-  text6: {fontFamily: 'Fraunces-SemiBold', fontSize: 25.6, lineHeight: 29.4},
-  view6: {flexDirection: 'row', flexWrap: 'wrap', gap: 8},
-  view7: {
-    paddingVertical: 5,
-    paddingHorizontal: 12,
-    borderRadius: 999,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  view8: {width: 7, height: 7, borderRadius: 4},
-  text7: {fontSize: 12.8, fontWeight: '600'},
-  view9: {minHeight: 80, padding: 16, overflow: 'hidden'},
-  text8: {fontSize: 12, fontWeight: '500'},
-  text9: {fontFamily: 'Fraunces-SemiBold', fontSize: 17.6, marginTop: 4},
-  view10: {paddingHorizontal: 24, paddingVertical: 20, gap: 8, opacity: 0.55},
-  text10: {fontSize: 13.6},
+  cardBlock: {alignItems: 'center', gap: 12},
+  seeCard: {alignSelf: 'stretch', alignItems: 'center', paddingVertical: 13},
+  seeCardText: {fontSize: 15, fontWeight: '700'},
   view11: {paddingHorizontal: 24, paddingVertical: 20},
   text11: {fontWeight: '700', marginBottom: 8},
   view12: {paddingVertical: 12},
