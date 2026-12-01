@@ -51,6 +51,16 @@ jobs:
           fi
           npm ci --no-audit --no-fund
 
+      # react-native-blob-util demande encore l'ancien fichier ProGuard, refusé par
+      # la version actuelle d'Android Gradle Plugin. On le remplace par la version
+      # « optimize » avant la compilation.
+      - name: Patch react-native-blob-util (ProGuard)
+        run: |
+          f=node_modules/react-native-blob-util/android/build.gradle
+          [ -f "$f" ] || { echo "::error::$f introuvable"; exit 1; }
+          sed -i "s/proguard-android\.txt/proguard-android-optimize.txt/g" "$f"
+          grep -n "proguard" "$f" || true
+
       - name: Check DSI_REGISTRY_JSON secret
         env:
           DSI_REGISTRY_JSON: ${{ secrets.DSI_REGISTRY_JSON }}
