@@ -5,10 +5,12 @@ import {useTranslation} from '@shared/i18n';
 import {preferencesStore} from '@shared/preferences';
 import type {ThemePreference} from '@shared/designsystem/theme/themePreferences';
 import {
-  SettingsScaffold,
+  Reveal,
   SettingsGroup,
-  SettingsRow,
+  SettingsHero,
   SettingsLabel,
+  SettingsScaffold,
+  SettingsSwitchRow,
 } from '../components/SettingsKit';
 
 function Segment({
@@ -55,7 +57,6 @@ function Segment({
 
 export function SettingsPreferencesView({onBack}: {onBack: () => void}) {
   const {t, i18n} = useTranslation();
-  const {colors} = useTheme();
   const prefs = useSyncExternalStore(
     preferencesStore.subscribe,
     () => preferencesStore.get(),
@@ -66,62 +67,66 @@ export function SettingsPreferencesView({onBack}: {onBack: () => void}) {
     i18n.changeLanguage(language);
   };
   const setTheme = (theme: ThemePreference) => preferencesStore.set({theme});
-  const toggleMotion = () =>
-    preferencesStore.set({reduceMotion: !prefs.reduceMotion});
+  const toggleMotion = (value: boolean) => preferencesStore.set({reduceMotion: value});
 
 
   return (
     <SettingsScaffold
-      title={t('settings.preferences.title')}
+      title={t('settings.hub.appearance', {defaultValue: 'Apparence et langue'})}
       onBack={onBack}
       backLabel={t('settings.back')}
       testID="screen-settings-preferences">
-      <SettingsLabel>{t('settings.language', {defaultValue: 'Langue'})}</SettingsLabel>
-      <SettingsGroup>
-        <Segment
-          value={prefs.language}
-          onChange={id => setLang(id as 'fr' | 'en')}
-          options={[
-            {id: 'fr', label: 'Français'},
-            {id: 'en', label: 'English'},
-          ]}
-        />
-      </SettingsGroup>
+      <SettingsHero
+        icon="SunIcon"
+        title={t('settings.hub.appearance', {defaultValue: 'Apparence et langue'})}
+        text={t('settings.hub.appearanceHeroText', {defaultValue: 'Adaptez DSI Academy à votre confort : langue, thème et animations.'})}
+      />
 
-      <SettingsLabel>{t('settings.theme', {defaultValue: 'Thème'})}</SettingsLabel>
-      <SettingsGroup>
-        <Segment
-          value={prefs.theme}
-          onChange={id => setTheme(id as ThemePreference)}
-          options={[
-            {id: 'light', label: t('settings.themeLight', {defaultValue: 'Clair'})},
-            {id: 'dark', label: t('settings.themeDark', {defaultValue: 'Sombre'})},
-            {id: 'system', label: t('settings.themeSystem', {defaultValue: 'Système'})},
-          ]}
-        />
-      </SettingsGroup>
+      <Reveal index={1}>
+        <SettingsLabel>{t('settings.language', {defaultValue: 'Langue'})}</SettingsLabel>
+      </Reveal>
+      <Reveal index={2}>
+        <SettingsGroup>
+          <Segment
+            value={prefs.language}
+            onChange={id => setLang(id as 'fr' | 'en')}
+            options={[
+              {id: 'fr', label: 'Français'},
+              {id: 'en', label: 'English'},
+            ]}
+          />
+        </SettingsGroup>
+      </Reveal>
 
-      <SettingsGroup>
-        <SettingsRow
-          title={t('settings.reduceMotion', {defaultValue: 'Réduire les animations'})}
-          onPress={toggleMotion}
-          right={
-            <View
-              style={[
-                styles.view2,
-                {backgroundColor: prefs.reduceMotion ? colors.bluePrimary : colors.borderLight},
-              ]}>
-              <View
-                style={[
-                  styles.view5,
-                  prefs.reduceMotion ? styles.view3 : styles.view4,
-                  {backgroundColor: colors.switchKnob},
-                ]}
-              />
-            </View>
-          }
-        />
-      </SettingsGroup>
+      <Reveal index={3}>
+        <SettingsLabel>{t('settings.theme', {defaultValue: 'Thème'})}</SettingsLabel>
+      </Reveal>
+      <Reveal index={4}>
+        <SettingsGroup>
+          <Segment
+            value={prefs.theme}
+            onChange={id => setTheme(id as ThemePreference)}
+            options={[
+              {id: 'light', label: t('settings.themeLight', {defaultValue: 'Clair'})},
+              {id: 'dark', label: t('settings.themeDark', {defaultValue: 'Sombre'})},
+              {id: 'system', label: t('settings.themeSystem', {defaultValue: 'Système'})},
+            ]}
+          />
+        </SettingsGroup>
+      </Reveal>
+
+      <Reveal index={5}>
+        <SettingsGroup>
+          <SettingsSwitchRow
+            icon="ActivityIcon"
+            title={t('settings.reduceMotion', {defaultValue: 'Réduire les animations'})}
+            desc={t('settings.preferences.motionDesc')}
+            value={prefs.reduceMotion}
+            onValueChange={toggleMotion}
+            testID="settings-reduce-motion"
+          />
+        </SettingsGroup>
+      </Reveal>
     </SettingsScaffold>
   );
 }
@@ -136,8 +141,4 @@ const styles = StyleSheet.create({
   text1: {fontWeight: '700'},
   text2: {fontWeight: '500'},
   text3: {fontSize: 15},
-  view2: {width: 50, height: 30, borderRadius: 15, justifyContent: 'center', paddingHorizontal: 3},
-  view3: {alignSelf: 'flex-end'},
-  view4: {alignSelf: 'flex-start'},
-  view5: {width: 24, height: 24, borderRadius: 12},
 });

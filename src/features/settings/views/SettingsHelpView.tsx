@@ -5,12 +5,14 @@ import {SOCIAL_LINKS} from '@core/config/socialLinks';
 import {APPLICATION_ID, APP_VERSION} from '@core/config/appInfo';
 import {updateCheckStore} from '../store/updateCheckStore';
 import {
-  SettingsScaffold,
+  Reveal,
+  SettingsBadge,
   SettingsGroup,
-  SettingsRow,
+  SettingsHero,
   SettingsInfoRow,
   SettingsLabel,
-  SettingsBadge,
+  SettingsRow,
+  SettingsScaffold,
 } from '../components/SettingsKit';
 
 export function SettingsHelpView({onBack}: {onBack: () => void}) {
@@ -38,10 +40,16 @@ export function SettingsHelpView({onBack}: {onBack: () => void}) {
 
   return (
     <SettingsScaffold
-      title={t('settings.help.title')}
+      title={t('settings.hub.help', {defaultValue: 'Aide et à propos'})}
       onBack={onBack}
       backLabel={t('settings.back')}
       testID="screen-settings-help">
+      <SettingsHero
+        icon="HelpIcon"
+        title={t('settings.hub.help', {defaultValue: 'Aide et à propos'})}
+        text={t('settings.hub.helpHeroText', {defaultValue: 'Assistance, réseaux officiels et informations sur l’application.'})}
+      />
+      <Reveal index={1}>
       <SettingsGroup>
         <SettingsRow
           icon="HelpIcon"
@@ -50,8 +58,10 @@ export function SettingsHelpView({onBack}: {onBack: () => void}) {
           right={<SettingsBadge text={t('common.comingSoon')} />}
         />
       </SettingsGroup>
+      </Reveal>
 
       {SOCIAL_LINKS.length > 0 ? (
+        <Reveal index={2}>
         <SettingsGroup>
           {SOCIAL_LINKS.map(link => (
             <SettingsRow
@@ -66,9 +76,13 @@ export function SettingsHelpView({onBack}: {onBack: () => void}) {
             />
           ))}
         </SettingsGroup>
+        </Reveal>
       ) : null}
 
-      <SettingsLabel>{t('settings.about', {defaultValue: 'À propos'})}</SettingsLabel>
+      <Reveal index={3}>
+        <SettingsLabel>{t('settings.about', {defaultValue: 'À propos'})}</SettingsLabel>
+      </Reveal>
+      <Reveal index={4}>
       <SettingsGroup>
         <SettingsInfoRow label={APPLICATION_ID} value={`v${APP_VERSION}`} />
         <SettingsRow
@@ -79,6 +93,7 @@ export function SettingsHelpView({onBack}: {onBack: () => void}) {
           chevron
         />
       </SettingsGroup>
+      </Reveal>
     </SettingsScaffold>
   );
 }
