@@ -3,6 +3,8 @@ import Svg from 'react-native-svg';
 import {act, create, type ReactTestRenderer} from 'react-test-renderer';
 import {Icon, ICON_NAMES, iconShapes, ThemeProvider, darkColors, lightColors, themePreferences} from '@shared/designsystem';
 
+const mounted: ReactTestRenderer[] = [];
+
 async function render(ui: React.ReactElement, mode: 'light' | 'dark' = 'light') {
   themePreferences.reset();
   themePreferences.setTheme(mode);
@@ -10,8 +12,17 @@ async function render(ui: React.ReactElement, mode: 'light' | 'dark' = 'light') 
   await act(async () => {
     renderer = create(<ThemeProvider>{ui}</ThemeProvider>);
   });
+  mounted.push(renderer);
   return renderer;
 }
+
+// Chaque rendu est démonté : sinon les anciens ThemeProvider restent abonnés aux
+// préférences de thème et se mettent tous à jour hors act() au rendu suivant.
+afterEach(async () => {
+  await act(async () => {
+    mounted.splice(0).forEach(r => r.unmount());
+  });
+});
 
 describe('icônes (série complète, 39 icônes)', () => {
   it('la série contient exactement les icônes validées', () => {
@@ -105,6 +116,9 @@ describe('icônes (série complète, 39 icônes)', () => {
     for (const name of ICON_NAMES) {
       const r = await render(<Icon name={name} />);
       expect(r.toJSON()).not.toBeNull();
+      await act(async () => {
+        r.unmount();
+      });
     }
   });
 });
