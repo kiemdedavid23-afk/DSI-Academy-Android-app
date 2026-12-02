@@ -15,7 +15,6 @@ import {
   type NativeStackNavigationProp,
 } from '@react-navigation/native-stack';
 import {useTranslation} from '@shared/i18n';
-import {MemberHeader} from '@features/member-space/shell/components/MemberHeader';
 import {CommunityChatHeader} from '@features/community/components/CommunityChatHeader';
 import type {CommunityTarget} from '@features/community/components/CommunityHeader';
 import {CommunityActivityScreen} from '@features/community/screens/CommunityActivityScreen';
@@ -99,21 +98,6 @@ function navigateTo(
   }
 }
 
-/** En-tête de marque du site (icône, DSI Academy, mot d'accueil, cloche, heure). */
-function CommunityBrandHeader({navigation}: NativeStackHeaderProps) {
-  return (
-    <MemberHeader
-      showMenu={false}
-      bellFirst
-      welcomeKey="houses.welcome.community"
-      onOpenDrawer={() => {}}
-      onOpenNotifications={() =>
-        navigation.getParent()?.navigate('MemberSpace', {screen: 'MemberNotifications'})
-      }
-    />
-  );
-}
-
 /** En-tête d'une discussion : avatar, nom et accès à la fiche du membre. */
 function CommunityChatNavHeader({route, navigation}: NativeStackHeaderProps) {
   const {id, title, type} = route.params as CommunityStackParamList['Chat'];
@@ -132,7 +116,7 @@ export function CommunityStack() {
   const {t} = useTranslation();
   return (
     <Stack.Navigator screenOptions={{headerShown: true}}>
-      <Stack.Screen name="Chats" options={{header: CommunityBrandHeader}}>
+      <Stack.Screen name="Chats" options={{headerShown: false}}>
         {({navigation}) => {
           const parent = navigation.getParent();
           return (
@@ -181,7 +165,7 @@ export function CommunityStack() {
           );
         }}
       </Stack.Screen>
-      <Stack.Screen name="Spaces" options={{header: CommunityBrandHeader}}>
+      <Stack.Screen name="Spaces" options={{headerShown: false}}>
         {({navigation}) => {
           const parent = navigation.getParent();
           return (

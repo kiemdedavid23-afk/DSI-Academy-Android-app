@@ -139,11 +139,11 @@ export function CommunityChatsScreen({
   return (
     <CommunityGate onOpenProfile={onOpenProfile} onOpenSubscription={onOpenSubscription}>
       <View style={styles.view3}>
+        <CommunityHeader active="chats" />
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{padding: spacing.lg, paddingBottom: spacing.xxxl * 3, gap: spacing.lg}}
           testID="screen-community-chats">
-          <CommunityHeader active="chats" onNavigate={onNavigate} />
           {renderBody()}
         </ScrollView>
         <CommunityNewButton onNavigate={onNavigate} />

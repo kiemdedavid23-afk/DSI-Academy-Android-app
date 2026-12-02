@@ -30,7 +30,6 @@ type Props = {
 };
 
 export function CommunitySpacesScreen({
-  onNavigate,
   onOpenSpace,
   onCreateSpace,
   onOpenProfile,
@@ -175,38 +174,41 @@ export function CommunitySpacesScreen({
 
   return (
     <CommunityGate onOpenProfile={onOpenProfile} onOpenSubscription={onOpenSubscription}>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{padding: spacing.lg, gap: spacing.lg}}
-        testID="screen-community-spaces">
-        <CommunityHeader active="spaces" onNavigate={onNavigate} />
-        <View style={[styles.view4, {gap: spacing.sm}]}>
-          <CommunitySearch
-            value={query}
-            onChangeText={setQuery}
-            placeholder={t('communityApp.spaces.searchPlaceholder')}
-            testID="community-spaces-search"
-          />
-          <CommunityButton
-            variant="primary"
-            icon="PlusIcon"
-            label={t('communityApp.spaces.create')}
-            onPress={onCreateSpace}
-            testID="community-spaces-create"
-          />
-        </View>
-        {feedbackKey ? (
-          <Text variant="bodySmallStrong" color="error" accessibilityRole="alert">
-            {t(feedbackKey)}
-          </Text>
-        ) : null}
-        {renderBody()}
-      </ScrollView>
+      <View style={styles.root}>
+        <CommunityHeader active="spaces" />
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{padding: spacing.lg, gap: spacing.lg}}
+          testID="screen-community-spaces">
+          <View style={[styles.view4, {gap: spacing.sm}]}>
+            <CommunitySearch
+              value={query}
+              onChangeText={setQuery}
+              placeholder={t('communityApp.spaces.searchPlaceholder')}
+              testID="community-spaces-search"
+            />
+            <CommunityButton
+              variant="primary"
+              icon="PlusIcon"
+              label={t('communityApp.spaces.create')}
+              onPress={onCreateSpace}
+              testID="community-spaces-create"
+            />
+          </View>
+          {feedbackKey ? (
+            <Text variant="bodySmallStrong" color="error" accessibilityRole="alert">
+              {t(feedbackKey)}
+            </Text>
+          ) : null}
+          {renderBody()}
+        </ScrollView>
+      </View>
     </CommunityGate>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {flex: 1},
   view1: {alignItems: 'center'},
   imageBackground1: {
     minHeight: 190,
