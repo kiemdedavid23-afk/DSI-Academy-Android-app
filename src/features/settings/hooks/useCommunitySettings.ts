@@ -5,12 +5,8 @@
  */
 
 import {useCallback, useEffect, useState, useSyncExternalStore} from 'react';
-import {saveSettingsAction, settingsStore} from '@features/community/store/settingsStore';
-import type {
-  CommunitySettings,
-  PrefsKey,
-  PrivacyKey,
-} from '@features/community/store/communityTypes';
+import {saveSettingsAction, settingsStore} from '@shared/store';
+import type {CommunitySettings, PrefsKey, PrivacyKey} from '@shared/store';
 
 export type CommunitySettingsMessage = {key: string; error: boolean};
 

@@ -121,7 +121,10 @@ describe('photo du membre : une seule origine', () => {
 
   it('jamais chargé : une seule requête, même demandée deux fois', async () => {
     api.fetchCommunityMe.mockResolvedValue(me({url: 'https://x/a', thumb: 'https://x/t', expiresAt: NOW + HOUR}));
-    await Promise.all([ensure(), ensure()]);
+    await act(async () => {
+      await Promise.all([ensureMemberAvatar(NOW), ensureMemberAvatar(NOW)]);
+    });
+    await tick();
     expect(api.fetchCommunityMe).toHaveBeenCalledTimes(1);
     expect(getMemberAvatarUrls(NOW)).toEqual({avatarUrl: 'https://x/a', avatarThumbUrl: 'https://x/t'});
   });

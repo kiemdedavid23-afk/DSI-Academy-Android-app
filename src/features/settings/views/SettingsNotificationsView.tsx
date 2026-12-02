@@ -3,7 +3,7 @@
 import React from 'react';
 import {Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
-import {PushStatusCard} from '@features/community/components/PushStatusCard';
+import {PushStatusCard} from '@shared/community/PushStatusCard';
 import {useCommunitySettings} from '../hooks/useCommunitySettings';
 import {SettingsLoadState} from '../components/SettingsLoadState';
 import {

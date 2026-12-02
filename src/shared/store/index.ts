@@ -62,3 +62,12 @@ export {
   AVATAR_CACHE_KEY,
 } from './memberAvatar';
 export type {MemberAvatarUrls} from './memberAvatar';
+
+export {failureKey} from './communityFailureKey';
+export {settingsStore, saveSettingsAction} from './communitySettingsStore';
+export type {SaveSettingsResult} from './communitySettingsStore';
+export type {
+  CommunitySettings,
+  PrefsKey,
+  PrivacyKey,
+} from '@core/api/endpoints/community/settings.types';
