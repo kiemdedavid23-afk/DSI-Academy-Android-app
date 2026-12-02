@@ -343,12 +343,16 @@ export function MemberProfileScreen() {
           [
             {label: t('rooms.referral'), screen: 'MemberReferral', icon: 'ReferralIcon' as const},
             {label: t('rooms.subscription'), screen: 'MemberSubscription', icon: 'SubscriptionIcon' as const},
-            {label: t('rooms.settings'), screen: 'MemberSettings', icon: 'SettingsIcon' as const},
+            {label: t('rooms.settings'), screen: 'Settings', icon: 'SettingsIcon' as const},
           ] as const
         ).map(item => (
           <Pressable
             key={item.screen}
-            onPress={() => navigation.navigate(item.screen)}
+            onPress={() =>
+              item.screen === 'Settings'
+                ? navigation.getParent()?.navigate('Settings', {from: 'MemberSpace'})
+                : navigation.navigate(item.screen)
+            }
             style={[
               styles.pressable3,
               {borderRadius: radii.md, backgroundColor: colors.bgSurfaceAlt, borderColor: colors.borderLight},

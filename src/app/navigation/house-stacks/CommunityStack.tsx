@@ -27,7 +27,6 @@ import {CommunityFindMemberScreen} from '@features/community/screens/CommunityFi
 import {CommunityNotificationsScreen} from '@features/community/screens/CommunityNotificationsScreen';
 import {CommunityMemberScreen} from '@features/community/screens/CommunityMemberScreen';
 import {CommunityNewGroupScreen} from '@features/community/screens/CommunityNewGroupScreen';
-import {CommunitySettingsScreen} from '@features/community/screens/CommunitySettingsScreen';
 import {CommunitySpaceScreen} from '@features/community/screens/CommunitySpaceScreen';
 import {CommunitySpacesScreen} from '@features/community/screens/CommunitySpacesScreen';
 import {CommunitySupportScreen} from '@features/community/screens/CommunitySupportScreen';
@@ -43,7 +42,6 @@ export type CommunityStackParamList = {
   Activity: undefined;
   Notifications: undefined;
   Support: undefined;
-  Settings: undefined;
   ChatTheme: undefined;
   Find: undefined;
   Contacts: undefined;
@@ -87,7 +85,8 @@ function navigateTo(
       navigation.navigate('Activity');
       return;
     case 'settings':
-      navigation.navigate('Settings');
+      // Paramètres généraux de l'app (écran de la feature `settings`, niveau onglets).
+      navigation.getParent()?.navigate('Settings', {from: 'Community'});
       return;
     case 'chatTheme':
       navigation.navigate('ChatTheme');
@@ -244,19 +243,6 @@ export function CommunityStack() {
           const parent = navigation.getParent();
           return (
             <CommunitySupportScreen
-              onOpenProfile={() => parent?.navigate('MemberSpace', {screen: 'MemberProfile'})}
-              onOpenSubscription={() =>
-                parent?.navigate('MemberSpace', {screen: 'MemberSubscription'})
-              }
-            />
-          );
-        }}
-      </Stack.Screen>
-      <Stack.Screen name="Settings" options={{title: t('communityApp.titles.settings')}}>
-        {({navigation}) => {
-          const parent = navigation.getParent();
-          return (
-            <CommunitySettingsScreen
               onOpenProfile={() => parent?.navigate('MemberSpace', {screen: 'MemberProfile'})}
               onOpenSubscription={() =>
                 parent?.navigate('MemberSpace', {screen: 'MemberSubscription'})

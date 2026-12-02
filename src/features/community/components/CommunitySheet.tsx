@@ -13,6 +13,8 @@ export type SheetItem = {
   id: string;
   label: string;
   icon: IconName;
+  /** Entrée correspondant à l'écran affiché (tuile dorée + coche). */
+  active?: boolean;
   /** Action destructive (site : .is-danger). */
   danger?: boolean;
   onPress: () => void;
@@ -80,10 +82,25 @@ export function CommunitySheet({visible, title, items, onClose, testID}: Props) 
                 borderRadius: radii.md,
                 backgroundColor: pressed ? colors.bgSurfaceAlt : 'transparent',
               })}>
-              <Icon name={item.icon} size={22} color={item.danger ? colors.error : colors.textPrimary} />
-              <Text variant="bodyStrong" color={item.danger ? 'error' : 'primary'}>
+              <View
+                style={[
+                  styles.tile,
+                  {
+                    borderRadius: radii.md,
+                    backgroundColor: item.active ? colors.goldLight : colors.blueLight,
+                    borderColor: item.active ? colors.goldBorder : 'transparent',
+                  },
+                ]}>
+                <Icon
+                  name={item.icon}
+                  size={22}
+                  color={item.danger ? colors.error : item.active ? colors.goldPrestige : colors.blueActive}
+                />
+              </View>
+              <Text variant="bodyStrong" color={item.danger ? 'error' : 'primary'} style={styles.label}>
                 {item.label}
               </Text>
+              {item.active ? <Icon name="CheckIcon" size={20} color={colors.goldPrestige} /> : null}
             </Pressable>
           ))}
         </Pressable>
@@ -97,4 +114,6 @@ const styles = StyleSheet.create({
   pressable2: {borderWidth: 1},
   view1: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
   pressable3: {alignItems: 'center', justifyContent: 'center', borderWidth: 1},
+  tile: {width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderWidth: 1},
+  label: {flex: 1},
 });

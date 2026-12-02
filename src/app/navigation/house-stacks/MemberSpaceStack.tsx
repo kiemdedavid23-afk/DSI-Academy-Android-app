@@ -13,7 +13,6 @@ import {MemberDsiHoldingsScreen} from '@features/member-space/rooms/dsi/screens/
 import {MemberProfileScreen} from '@features/member-space/rooms/profile/screens/MemberProfileScreen';
 import {MemberCardScreen} from '@features/member-space/rooms/profile/screens/MemberCardScreen';
 import {MemberNotificationsScreen} from '@features/member-space/rooms/notifications/screens/MemberNotificationsScreen';
-import {MemberSettingsScreen} from '@features/member-space/rooms/settings/screens/MemberSettingsScreen';
 import {MemberSpaceShell} from '@features/member-space/shell/components/MemberSpaceShell';
 
 export type MemberSpaceStackParamList = {
@@ -26,7 +25,6 @@ export type MemberSpaceStackParamList = {
   MemberNotifications: undefined;
   MemberProfile: undefined;
   MemberCard: undefined;
-  MemberSettings: undefined;
 };
 
 const Stack = createNativeStackNavigator<MemberSpaceStackParamList>();
@@ -118,11 +116,6 @@ export function MemberSpaceStack() {
             <MemberCardScreen />
           </MemberSpaceShell>
         )}
-      />
-      <Stack.Screen
-        name="MemberSettings"
-        options={{headerShown: false}}
-        component={MemberSettingsScreen}
       />
     </Stack.Navigator>
   );

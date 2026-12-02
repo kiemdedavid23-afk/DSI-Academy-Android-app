@@ -30,6 +30,7 @@ import {
   CommunityStack,
   type CommunityStackParamList,
 } from './house-stacks/CommunityStack';
+import {SettingsHubScreen} from '@features/settings/screens/SettingsHubScreen';
 import {AcademyStack} from './house-stacks/AcademyStack';
 import {
   MemberSpaceStack,
@@ -44,6 +45,8 @@ export type MemberTabParamList = {
   MemberSpace: NavigatorScreenParams<MemberSpaceStackParamList> | undefined;
   Shop: undefined;
   Marketplace: undefined;
+  /** Paramètres généraux : écran de plein droit, ouvert depuis n'importe quel espace. `from` = espace d'origine (retour). */
+  Settings: {from?: Exclude<keyof MemberTabParamList, 'Settings'>} | undefined;
 };
 
 const Tab = createBottomTabNavigator<MemberTabParamList>();
@@ -182,6 +185,10 @@ function MemberTabBar({state, navigation}: BottomTabBarProps) {
   if (active?.name === 'Community' && (inner === 'Chat' || communityBarHidden)) {
     return null;
   }
+  // Paramètres généraux : plein écran, sans barre du bas.
+  if (active?.name === 'Settings') {
+    return null;
+  }
   // Espace vendeur : sa propre barre d'onglets remplace celle-ci.
   if (inner === 'Reader' || inner === 'Player' || inner === 'SellerSpace') {
     return null;
@@ -297,6 +304,8 @@ export function MemberTabs() {
       <Tab.Screen name="MemberSpace" component={MemberSpaceStack} />
       <Tab.Screen name="Shop" component={ShopStack} />
       <Tab.Screen name="Marketplace" component={MarketplaceStack} />
+      {/* Hors barre du bas (la barre ignore les routes qui ne sont pas des espaces). */}
+      <Tab.Screen name="Settings" component={SettingsHubScreen} />
     </Tab.Navigator>
   );
 }

@@ -57,6 +57,9 @@ describe('icônes (série complète, 38 icônes)', () => {
         'PlusIcon',
         'MenuIcon',
         'ActivityIcon',
+        'ChatIcon',
+        'SpacesIcon',
+        'GearIcon',
       ].sort(),
     );
   });

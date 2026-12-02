@@ -34,7 +34,6 @@ const ROUTE_TO_ROOM: Record<string, MemberRoomId> = {
   MemberNotifications: 'notifications',
   MemberProfile: 'profile',
   MemberCard: 'profile',
-  MemberSettings: 'settings',
 };
 
 type Props = {
@@ -102,7 +101,12 @@ export function MemberSpaceShell({children}: Props) {
 
   const navigateRoom = useCallback(
     (room: MemberRoomId) => {
-      const map: Record<MemberRoomId, keyof MemberSpaceStackParamList> = {
+      // Paramètres : écran général de l'app (feature `settings`), pas une pièce de l'Espace membre.
+      if (room === 'settings') {
+        (navigation.getParent() as any)?.navigate('Settings', {from: 'MemberSpace'});
+        return;
+      }
+      const map: Record<Exclude<MemberRoomId, 'settings'>, keyof MemberSpaceStackParamList> = {
         home: 'MemberHome',
         subscription: 'MemberSubscription',
         'dsi-holdings': 'MemberDsiHoldings',
@@ -111,7 +115,6 @@ export function MemberSpaceShell({children}: Props) {
         referral: 'MemberReferral',
         notifications: 'MemberNotifications',
         profile: 'MemberProfile',
-        settings: 'MemberSettings',
       };
       const target = map[room];
       if (target === 'MemberHome') {

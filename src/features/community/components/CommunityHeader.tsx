@@ -1,16 +1,17 @@
 /**
  * En-tête de la Communauté (façon Telegram) : ligne de marque « DSI Academy » en bleu de
- * marque (pas en or) avec les 3 points verticaux à droite (futur menu de navigation de la
- * page), puis sur-titre doré et titre de la page. Le tout est posé sous la zone système
+ * marque (pas en or) avec les 3 points verticaux à droite (menu de navigation de la
+ * page, en feuille : Discussions, Espaces, Paramètres), puis sur-titre doré et titre de la page. Le tout est posé sous la zone système
  * (barre d'état) et placé hors du défilement pour rester en place.
- * Le composant ne connaît pas la navigation : il appelle `onOpenMenu`.
+ * Le composant ne connaît pas la navigation : il appelle `onNavigate`.
  */
 
-import React from 'react';
+import React, {useState} from 'react';
 import {Pressable, View, StyleSheet} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Text, touch, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
+import {CommunitySheet, type SheetItem} from './CommunitySheet';
 
 export type CommunityTab = 'chats' | 'spaces';
 export type CommunityTarget =
@@ -28,14 +29,29 @@ export type CommunityTarget =
 
 type Props = {
   active: CommunityTab;
-  /** Appui sur les 3 points. Le contenu du menu est à définir : sans action pour l'instant. */
-  onOpenMenu?: () => void;
+  onNavigate: (target: CommunityTarget) => void;
 };
 
-export function CommunityHeader({active, onOpenMenu}: Props) {
+export function CommunityHeader({active, onNavigate}: Props) {
   const {t} = useTranslation();
   const {colors, spacing, isDark} = useTheme();
   const insets = useSafeAreaInsets();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const go = (target: CommunityTarget) => () => {
+    setMenuOpen(false);
+    // L'entrée de l'écran affiché ne fait que fermer la feuille.
+    if (target !== active) {
+      onNavigate(target);
+    }
+  };
+
+  // Menu de navigation de la page (3 points) : les entrées s'ajoutent ici au fur et à mesure.
+  const menuItems: SheetItem[] = [
+    {id: 'chats', label: t('communityApp.tabs.chats'), icon: 'ChatIcon', active: active === 'chats', onPress: go('chats')},
+    {id: 'spaces', label: t('communityApp.tabs.spaces'), icon: 'SpacesIcon', active: active === 'spaces', onPress: go('spaces')},
+    {id: 'settings', label: t('settings.title'), icon: 'GearIcon', onPress: go('settings')},
+  ];
 
   return (
     <View
@@ -53,7 +69,7 @@ export function CommunityHeader({active, onOpenMenu}: Props) {
           DSI Academy
         </Text>
         <Pressable
-          onPress={onOpenMenu}
+          onPress={() => setMenuOpen(true)}
           accessibilityRole="button"
           accessibilityLabel={t('communityApp.actions.menu')}
           testID="community-header-menu"
@@ -70,6 +86,13 @@ export function CommunityHeader({active, onOpenMenu}: Props) {
       <Text variant="greeting">
         {t(`communityApp.titles.${active}`)}
       </Text>
+      <CommunitySheet
+        visible={menuOpen}
+        title={t('communityApp.menu.title')}
+        items={menuItems}
+        onClose={() => setMenuOpen(false)}
+        testID="community-menu"
+      />
     </View>
   );
 }

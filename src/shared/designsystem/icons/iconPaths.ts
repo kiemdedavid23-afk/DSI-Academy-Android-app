@@ -195,6 +195,23 @@ export const iconShapes = {
   MenuIcon: [{type: 'path', d: 'M4 7h16M4 12h16M4 17h10'}],
   /** Activité (pouls) — fil d'activité de la Communauté */
   ActivityIcon: [{type: 'path', d: 'M3 12h4l3-8 4 16 3-8h4'}],
+  /** Discussions (bulle de message) — menu de la Communauté */
+  ChatIcon: [{type: 'path', d: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z'}],
+  /** Espaces (quatre tuiles) — menu de la Communauté */
+  SpacesIcon: [
+    {type: 'rect', x: 3, y: 3, width: 7.5, height: 7.5, rx: 2},
+    {type: 'rect', x: 13.5, y: 3, width: 7.5, height: 7.5, rx: 2},
+    {type: 'rect', x: 3, y: 13.5, width: 7.5, height: 7.5, rx: 2},
+    {type: 'rect', x: 13.5, y: 13.5, width: 7.5, height: 7.5, rx: 2},
+  ],
+  /** Paramètres généraux (engrenage) */
+  GearIcon: [
+    {
+      type: 'path',
+      d: 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z',
+    },
+    {type: 'circle', cx: 12, cy: 12, r: 3},
+  ],
 
 } as const satisfies Record<string, readonly IconShape[]>;
 

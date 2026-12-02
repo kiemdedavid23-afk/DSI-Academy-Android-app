@@ -30,6 +30,7 @@ type Props = {
 };
 
 export function CommunitySpacesScreen({
+  onNavigate,
   onOpenSpace,
   onCreateSpace,
   onOpenProfile,
@@ -175,7 +176,7 @@ export function CommunitySpacesScreen({
   return (
     <CommunityGate onOpenProfile={onOpenProfile} onOpenSubscription={onOpenSubscription}>
       <View style={styles.root}>
-        <CommunityHeader active="spaces" />
+        <CommunityHeader active="spaces" onNavigate={onNavigate} />
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{padding: spacing.lg, gap: spacing.lg}}

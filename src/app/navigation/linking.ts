@@ -23,11 +23,11 @@ export const linking: LinkingOptions<MemberTabParamList> = {
           MemberReferral: 'referral',
           MemberNotifications: 'notifications',
           MemberProfile: 'profile',
-          MemberSettings: 'settings',
         },
       },
       Shop: 'shop',
       Marketplace: 'marketplace',
+      Settings: 'settings',
     },
   },
 };
