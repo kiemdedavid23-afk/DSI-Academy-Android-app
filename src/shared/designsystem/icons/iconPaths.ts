@@ -191,6 +191,9 @@ export const iconShapes = {
     },
   ],
 
+  /** Plus d'actions (trois points verticaux) — menu d'une fiche */
+  MoreIcon: [{type: 'path', d: 'M12 5.5v.01M12 12v.01M12 18.5v.01'}],
+
   /** Menu (trois barres) — MenuIcon (site : Communauté) */
   MenuIcon: [{type: 'path', d: 'M4 7h16M4 12h16M4 17h10'}],
   /** Activité (pouls) — fil d'activité de la Communauté */

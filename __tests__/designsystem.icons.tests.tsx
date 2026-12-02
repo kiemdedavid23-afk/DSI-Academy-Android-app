@@ -24,7 +24,7 @@ afterEach(async () => {
   });
 });
 
-describe('icônes (série complète, 39 icônes)', () => {
+describe('icônes (série complète, 40 icônes)', () => {
   it('la série contient exactement les icônes validées', () => {
     expect([...ICON_NAMES].sort()).toEqual(
       [
@@ -72,6 +72,7 @@ describe('icônes (série complète, 39 icônes)', () => {
         'SpacesIcon',
         'GearIcon',
         'PhoneIcon',
+        'MoreIcon',
       ].sort(),
     );
   });

@@ -3,7 +3,7 @@
  * pour agrandir), nom, état, tuiles d'action, confirmation dans la page, carte
  * d'infos avec copie du pseudonyme, menu « Plus d'actions » (retirer, bloquer).
  * Aucune donnée privée. `blocked.byThem` n'est jamais affiché (décision D7).
- * Écrire arrive ici ; Appeler suivra avec les appels.
+ * Écrire et Appeler (maquette, voir store/callActions) sont réservés aux contacts.
  */
 
 import React, {useEffect, useRef, useState, useSyncExternalStore} from 'react';
@@ -35,7 +35,9 @@ import {
   unblockMemberAction,
   type ContactActionResult,
 } from '../store/contactActions';
+import {startCallAction} from '../store/callActions';
 import {startDirectChat} from '../store/conversationActions';
+import {memberTileIds, type MemberTileId} from '../store/memberTiles';
 import {memberDirectory} from '../store/memberDirectoryStore';
 
 type Props = {
@@ -127,6 +129,19 @@ export function CommunityMemberScreen({
     }
   };
 
+  /** Appeler : point d'entrée unique (store/callActions), en maquette pour l'instant. */
+  const call = async (userId: string) => {
+    if (busy) {
+      return;
+    }
+    setFeedbackKey('');
+    setInfoKey('');
+    const res = await startCallAction(userId, 'audio');
+    if (!res.ok) {
+      setFeedbackKey(res.errorKey);
+    }
+  };
+
   const copy = (value: string) => {
     try {
       Clipboard.setString(value);
@@ -187,65 +202,70 @@ export function CommunityMemberScreen({
     const photo = member.avatarUrl ?? member.avatarThumbUrl ?? null;
     const showPhoto = expanded && Boolean(photo);
 
-    // Tuiles : l'action principale d'abord, puis Copier.
-    const tiles: Tile[] = [];
-    if (self) {
-      tiles.push({
+    // Tuiles : les boutons viennent de memberTileIds (selon la relation).
+    const tileById: Record<MemberTileId, Tile> = {
+      edit: {
         id: 'edit',
         icon: 'UserIcon',
         label: t('communityApp.member.editProfileShort'),
         onPress: onOpenProfile,
-      });
-    } else if (blockedByMe) {
-      tiles.push({
+      },
+      unblock: {
         id: 'unblock',
         icon: 'ShieldIcon',
         label: t('communityApp.member.unblock'),
         onPress: () => { run(() => unblockMemberAction(member.userId)); },
-      });
-    } else if (status === 'ACCEPTED') {
-      tiles.push({
+      },
+      write: {
         id: 'write',
-        icon: 'UserIcon',
+        icon: 'ChatIcon',
         label: t('communityApp.member.tileMessage'),
         onPress: () => { write(member.userId, member.displayName); },
-      });
-    } else if (status === 'NONE') {
-      tiles.push({
+      },
+      call: {
+        id: 'call',
+        icon: 'PhoneIcon',
+        label: t('communityApp.member.tileCall'),
+        onPress: () => { call(member.userId); },
+      },
+      add: {
         id: 'add',
         icon: 'PlusIcon',
         label: t('communityApp.member.tileAdd'),
         onPress: () => { run(() => requestContactAction(member.userId)); },
-      });
-    } else if (status === 'PENDING_INCOMING' && relationId) {
-      tiles.push({
+      },
+      accept: {
         id: 'accept',
         icon: 'CheckIcon',
         label: t('communityApp.member.accept'),
-        onPress: () => { run(() => acceptRequestAction(relationId)); },
-      });
-      tiles.push({
+        onPress: () => { run(() => acceptRequestAction(relationId ?? '')); },
+      },
+      reject: {
         id: 'reject',
         icon: 'CloseIcon',
         label: t('communityApp.member.reject'),
-        onPress: () => { run(() => rejectRequestAction(relationId)); },
-      });
-    } else if (status === 'PENDING_OUTGOING' && relationId) {
-      tiles.push({
+        onPress: () => { run(() => rejectRequestAction(relationId ?? '')); },
+      },
+      cancel: {
         id: 'cancel',
         icon: 'CloseIcon',
         label: t('communityApp.member.cancelRequest'),
-        onPress: () => { run(() => cancelRequestAction(relationId)); },
-      });
-    }
-    if (handle) {
-      tiles.push({
+        onPress: () => { run(() => cancelRequestAction(relationId ?? '')); },
+      },
+      copy: {
         id: 'copy',
         icon: copied ? 'CheckIcon' : 'CopyIcon',
         label: copied ? t('communityApp.member.copied') : t('communityApp.member.copy'),
         onPress: () => copy(handle),
-      });
-    }
+      },
+    };
+    const tiles: Tile[] = memberTileIds({
+      self,
+      blockedByMe,
+      status,
+      hasRelationId: Boolean(relationId),
+      hasHandle: Boolean(handle),
+    }).map(id => tileById[id]);
 
     const menuItems: SheetItem[] = [];
     if (!self) {
@@ -326,7 +346,7 @@ export function CommunityMemberScreen({
               accessibilityLabel={t('communityApp.member.more')}
               testID="community-member-more"
               style={roundBtn}>
-              <Icon name="MenuIcon" size={20} color={onPhoto ? colors.onPhotoIcon : colors.textPrimary} />
+              <Icon name="MoreIcon" size={20} color={onPhoto ? colors.onPhotoIcon : colors.textPrimary} />
             </Pressable>
           </View>
         ) : null}
