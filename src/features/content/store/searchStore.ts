@@ -1,6 +1,7 @@
 /**
  * Recherche (GET /search) : visibilité imposée par le Worker (published + active).
  * Pagination par offset. Requête vide : aucun appel réseau, retour à l'état « idle ».
+ * Catégorie facultative : recherche dans la catégorie et ses sous-catégories (category_id du Worker).
  */
 
 import {searchContent} from '@core/api/endpoints/content/catalogue.api';
@@ -17,6 +18,8 @@ export const SEARCH_PAGE_SIZE = 20;
 
 export type SearchState = {
   query: string;
+  /** Catégorie de la recherche en cours (null : tout le type). */
+  categoryId: number | null;
   items: Content[];
   offset: number;
   hasMore: boolean;
@@ -27,6 +30,7 @@ export type SearchState = {
 
 const INITIAL: SearchState = {
   query: '',
+  categoryId: null,
   items: [],
   offset: 0,
   hasMore: false,
@@ -39,7 +43,7 @@ export function createSearchStore(type: ContentType) {
   const store = createSimpleStore<SearchState>(INITIAL);
   let generation = 0;
 
-  async function setQuery(raw: string): Promise<void> {
+  async function setQuery(raw: string, categoryId: number | null = null): Promise<void> {
     const query = raw.trim();
     generation += 1;
     const mine = generation;
@@ -47,10 +51,11 @@ export function createSearchStore(type: ContentType) {
       store.replace(INITIAL);
       return;
     }
-    store.replace({...INITIAL, query, status: 'loading'});
+    store.replace({...INITIAL, query, categoryId, status: 'loading'});
     const res = await searchContent({
       query,
       type,
+      categoryId: categoryId ?? undefined,
       limit: SEARCH_PAGE_SIZE,
       offset: 0,
     });
@@ -79,6 +84,7 @@ export function createSearchStore(type: ContentType) {
     const res = await searchContent({
       query: s.query,
       type,
+      categoryId: s.categoryId ?? undefined,
       limit: SEARCH_PAGE_SIZE,
       offset: s.offset,
     });

@@ -109,11 +109,11 @@ export function LibraryDiscoverScreen({
   // Recherche différée : un appel par pause de saisie, jamais à chaque lettre.
   useEffect(() => {
     const id = setTimeout(
-      () => { stores.search.setQuery(text); },
+      () => { stores.search.setQuery(text, cat.categoryId); },
       SEARCH_DEBOUNCE_MS,
     );
     return () => clearTimeout(id);
-  }, [stores, text]);
+  }, [stores, text, cat.categoryId]);
 
   const searching = text.trim() !== '';
   const list = searching ? search : cat;
@@ -350,7 +350,7 @@ export function LibraryDiscoverScreen({
           </Pressable>
         </View>
       ) : null}
-      {!searching && !showCategories && (cat.categoryId !== null || browseAll) ? (
+      {!showCategories && (cat.categoryId !== null || (browseAll && !searching)) ? (
         <View style={{gap: spacing.sm, paddingHorizontal: spacing.xl}}>
           <Pressable onPress={goBack} accessibilityRole="button" testID="explore-back">
             <Text variant="bodySmallStrong" color="secondary">
@@ -395,7 +395,7 @@ export function LibraryDiscoverScreen({
         retryLabel={t('common.retry')}
         onRetry={() => {
           if (searching) {
-            stores.search.setQuery(text);
+            stores.search.setQuery(text, cat.categoryId);
           } else {
             stores.catalogue.load({force: true});
           }
