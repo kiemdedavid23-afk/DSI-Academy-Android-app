@@ -5,9 +5,14 @@
  */
 
 import {clearContentCache} from '@core/cache/diskCache';
-import {fetchCatalogue, fetchCategories} from '@core/api/endpoints/content/catalogue.api';
-import type {Content, ContentErrorKind, ContentType} from '@core/utils/contentDisplay';
+import {
+  fetchCatalogue,
+  fetchCategories,
+  fetchCategoryTree,
+} from '@core/api/endpoints/content/catalogue.api';
+import type {CategoryNode, Content, ContentErrorKind, ContentType} from '@core/utils/contentDisplay';
 import {storeRegistry} from '@shared/store';
+import {fromFlat, railCategories} from '../logic/categoryTree';
 import {sortByNewest} from '../logic/recent';
 import type {DiscoverHouse} from './houseStores';
 import {createSimpleStore} from './simpleStore';
@@ -59,11 +64,26 @@ export function createRailsStore(type: ContentType) {
     // Les nouveautés s'affichent tout de suite ; les rangées par catégorie suivent.
     store.replace({...INITIAL, status: 'success', newest: sortByNewest(res.items)});
 
-    const cats = await fetchCategories(type);
-    if (mine !== generation || cats.kind === 'failure') {
+    // Rangées = catégories principales de l'arbre, classées par total_count
+    // (descendants compris) : plus de doublon parent/enfant, et une catégorie
+    // sans contenu direct a sa rangée. Worker v1 (arbre absent) : liste à plat.
+    const tree = await fetchCategoryTree(type);
+    if (mine !== generation) {
       return;
     }
-    const top = [...cats.items].sort((a, b) => b.count - a.count).slice(0, RAIL_COUNT);
+    let nodes: CategoryNode[];
+    if (tree.kind === 'success') {
+      nodes = tree.items;
+    } else if (tree.errorKind === 'notFound' && tree.code === 'NOT_FOUND') {
+      const flat = await fetchCategories(type);
+      if (mine !== generation || flat.kind === 'failure') {
+        return;
+      }
+      nodes = fromFlat(flat.items);
+    } else {
+      return;
+    }
+    const top = railCategories(nodes, RAIL_COUNT);
     const rails = await Promise.all(
       top.map(async c => {
         const r = await fetchCatalogue({type, categoryId: c.id, limit: RAIL_LIMIT});

@@ -71,6 +71,23 @@ export function categoryChips(tree: CategoryNode[], selectedId: number | null): 
   }));
 }
 
+/**
+ * Catégories des rangées de Découvrir : les catégories PRINCIPALES de l'arbre
+ * (sous-arbres disjoints : aucun contenu ne peut figurer dans deux rangées),
+ * classées par total_count (catégorie + descendants), les vides écartées.
+ */
+export function railCategories(tree: CategoryNode[], count: number): CategoryNode[] {
+  return tree
+    .filter(n => n.totalCount > 0)
+    .sort(
+      (a, b) =>
+        b.totalCount - a.totalCount ||
+        a.name.localeCompare(b.name, 'fr', {sensitivity: 'base'}) ||
+        a.id - b.id,
+    )
+    .slice(0, count);
+}
+
 /** Repli (Worker v1, route absente) : liste à plat vue comme un arbre sans enfants. */
 export function fromFlat(categories: Category[]): CategoryNode[] {
   return categories.map(c => ({
