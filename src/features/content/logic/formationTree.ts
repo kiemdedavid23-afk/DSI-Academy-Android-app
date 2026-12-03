@@ -97,7 +97,8 @@ export function flattenParts(parts: PartItem[]): ProgramItem[] {
           title: c.title,
           type: c.type,
           depth,
-          durationSeconds: c.durationSeconds,
+          // Durée de la partie : celle calculée par le Worker (repli sur la durée du fichier).
+          durationSeconds: part.durationSeconds ?? c.durationSeconds,
         });
       }
     }
@@ -105,6 +106,23 @@ export function flattenParts(parts: PartItem[]): ProgramItem[] {
 
   walk(parts, 0);
   return out;
+}
+
+/**
+ * Durée totale d'un programme : somme des durées des modules. `complete` est
+ * faux si au moins un module n'a pas de durée connue (le total est alors un minimum).
+ */
+export function programDuration(items: ProgramItem[]): {seconds: number | null; complete: boolean} {
+  const modules = modulesOf(items);
+  let seconds = 0;
+  let known = 0;
+  modules.forEach(m => {
+    if (m.durationSeconds !== null && m.durationSeconds > 0) {
+      seconds += m.durationSeconds;
+      known += 1;
+    }
+  });
+  return {seconds: known > 0 ? seconds : null, complete: known === modules.length};
 }
 
 /** Nombre de lignes montrées avant « Voir tout » dans la fiche. */

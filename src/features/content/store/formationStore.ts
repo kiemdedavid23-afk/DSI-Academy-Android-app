@@ -8,7 +8,7 @@ import {fetchComponentTree} from '@core/api/endpoints/content/composition.api';
 import {fetchPartsTree} from '@core/api/endpoints/content/parts.api';
 import type {ContentErrorKind} from '@core/utils/contentDisplay';
 import {continueStore, progressStore, storeRegistry} from '@shared/store';
-import {flattenParts, flattenProgram, modulesOf, summarize, type ProgramItem} from '../logic/formationTree';
+import {flattenParts, flattenProgram, modulesOf, programDuration, summarize, type ProgramItem} from '../logic/formationTree';
 import {createSimpleStore} from './simpleStore';
 
 export type FormationState = {
@@ -18,6 +18,9 @@ export type FormationState = {
   house: string;
   status: 'idle' | 'loading' | 'success' | 'error';
   items: ProgramItem[];
+  /** Durée totale du programme en secondes (minimum si !durationComplete), null si inconnue. */
+  totalSeconds: number | null;
+  durationComplete: boolean;
   progress: Record<number, number>;
   errorKind: ContentErrorKind | null;
 };
@@ -28,6 +31,8 @@ const INITIAL: FormationState = {
   house: 'formations',
   status: 'idle',
   items: [],
+  totalSeconds: null,
+  durationComplete: true,
   progress: {},
   errorKind: null,
 };
@@ -74,7 +79,14 @@ export function createFormationStore() {
       parts.overview.isWork &&
       parts.overview.items.length > 0
     ) {
-      store.setState({status: 'success', items: flattenParts(parts.overview.items)});
+      const ov = parts.overview;
+      store.setState({
+        status: 'success',
+        items: flattenParts(ov.items),
+        // Total calculé par le Worker (parties sans durée comprises).
+        totalSeconds: ov.totalDurationSeconds !== null && ov.totalDurationSeconds > 0 ? ov.totalDurationSeconds : null,
+        durationComplete: ov.durationComplete,
+      });
       await refreshProgress();
       return;
     }
@@ -86,7 +98,9 @@ export function createFormationStore() {
       store.setState({status: 'error', errorKind: res.errorKind});
       return;
     }
-    store.setState({status: 'success', items: flattenProgram(res.tree)});
+    const items = flattenProgram(res.tree);
+    const total = programDuration(items);
+    store.setState({status: 'success', items, totalSeconds: total.seconds, durationComplete: total.complete});
     await refreshProgress();
   }
 

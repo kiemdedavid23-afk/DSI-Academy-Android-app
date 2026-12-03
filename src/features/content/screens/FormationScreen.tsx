@@ -3,6 +3,7 @@
 import React, {useEffect, useMemo, useSyncExternalStore} from 'react';
 import {FlatList, Pressable, View, StyleSheet} from 'react-native';
 import {Button, EmptyState, ErrorState, LoadingState, Text, useTheme} from '@shared/designsystem';
+import {formatDuration} from '@core/utils/contentDisplay';
 import {useTranslation} from '@shared/i18n';
 import {contentErrorKey} from '../logic/errorKey';
 import {DONE_PERCENT, modulesOf, summarize, type ProgramItem, type ProgramModule} from '../logic/formationTree';
@@ -52,6 +53,7 @@ export function FormationScreen({id, title, house, onOpenModule}: FormationScree
 
   const modules = modulesOf(st.items);
   const next = modules.find(m => m.contentId === sum.nextModuleId) ?? null;
+  const totalLabel = formatDuration(st.totalSeconds);
 
   const renderItem = ({item}: {item: ProgramItem}) => {
     const indent = item.depth * spacing.lg;
@@ -64,6 +66,7 @@ export function FormationScreen({id, title, house, onOpenModule}: FormationScree
     }
     const pct = st.progress[item.contentId] ?? 0;
     const done = pct >= DONE_PERCENT;
+    const dur = formatDuration(item.durationSeconds);
     return (
       <Pressable
         onPress={() => onOpenModule(item)}
@@ -76,6 +79,7 @@ export function FormationScreen({id, title, house, onOpenModule}: FormationScree
         <Text variant="bodySmallStrong">{item.title}</Text>
         <Text variant="bodySmall" color="muted">
           {t(TYPE_KEY[item.type])}
+          {dur ? ` · ${dur}` : ''}
           {' · '}
           {done ? t('app.formation.done') : pct > 0 ? t('app.formation.percent', {percent: Math.round(pct)}) : t('app.formation.notStarted')}
         </Text>
@@ -90,6 +94,11 @@ export function FormationScreen({id, title, house, onOpenModule}: FormationScree
         <Text variant="bodySmall" color="muted">
           {t('app.formation.progress', {done: sum.done, total: sum.total})}
         </Text>
+        {totalLabel ? (
+          <Text variant="bodySmall" color="muted" testID="formation-total-duration">
+            {t(st.durationComplete ? 'app.formation.totalDuration' : 'app.formation.totalDurationApprox', {duration: totalLabel})}
+          </Text>
+        ) : null}
         {next ? (
           <Button
             label={sum.started ? t('app.formation.continue') : t('app.formation.start')}

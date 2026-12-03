@@ -8,6 +8,7 @@
 import React, {useEffect, useMemo, useState, useSyncExternalStore} from 'react';
 import {Pressable, View, StyleSheet} from 'react-native';
 import {Text, useTheme} from '@shared/designsystem';
+import {formatDuration} from '@core/utils/contentDisplay';
 import {useTranslation} from '@shared/i18n';
 import {DONE_PERCENT, modulesOf, previewItems, type ProgramModule} from '../logic/formationTree';
 import {formationStore} from '../store/formationStore';
@@ -44,6 +45,7 @@ export function PartsSection({id, title, house, onOpenModule}: Props) {
     return null;
   }
   const hidden = st.items.length > rows.length;
+  const totalLabel = formatDuration(st.totalSeconds);
   let n = 0;
 
   return (
@@ -53,6 +55,11 @@ export function PartsSection({id, title, house, onOpenModule}: Props) {
       <Text variant="subtitle" accessibilityRole="header">
         {t('content.detail.partsTitle', {count: total})}
       </Text>
+      {totalLabel ? (
+        <Text variant="bodySmall" color="muted" testID="detail-parts-total">
+          {t(st.durationComplete ? 'app.formation.totalDuration' : 'app.formation.totalDurationApprox', {duration: totalLabel})}
+        </Text>
+      ) : null}
       {rows.map(item => {
         const indent = item.depth * spacing.lg;
         if (item.kind === 'section') {
@@ -67,6 +74,7 @@ export function PartsSection({id, title, house, onOpenModule}: Props) {
           );
         }
         n += 1;
+        const dur = formatDuration(item.durationSeconds);
         const pct = st.progress[item.contentId] ?? 0;
         const done = pct >= DONE_PERCENT;
         const state = done
@@ -94,6 +102,7 @@ export function PartsSection({id, title, house, onOpenModule}: Props) {
               </Text>
               <Text variant="bodySmall" color="muted">
                 {t(TYPE_KEY[item.type])}
+                {dur ? ` · ${dur}` : ''}
                 {' · '}
                 {state}
               </Text>

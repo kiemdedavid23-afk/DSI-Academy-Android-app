@@ -124,6 +124,8 @@
       "percent": "{{percent}} %",
       "notStarted": "Pas commencé",
       "completed": "Formation terminée",
+      "totalDuration": "Durée totale : {{duration}}",
+      "totalDurationApprox": "Durée totale : au moins {{duration}}",
       "empty": "Cette formation n'a pas encore de module.",
       "typeBook": "Lecture",
       "typeAudio": "Audio",
