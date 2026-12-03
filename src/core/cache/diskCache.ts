@@ -13,6 +13,12 @@ import {storageGet, storageSet} from '../storage/kvStorage';
 const PREFIX = 'dsi.cache.v2:';
 const LEGACY_PREFIXES = ['dsi.cache.v1:'];
 export const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+/**
+ * Catégories (liste et arbre) : durée courte. L'administrateur peut les
+ * déplacer ou les désactiver (une catégorie inactive masque aussi ses
+ * descendants) ; l'app ne doit pas montrer une structure périmée pendant 24 h.
+ */
+export const CATEGORY_CACHE_TTL_MS = 10 * 60 * 1000;
 const STALE_MAX_MS = 7 * CACHE_TTL_MS;
 
 type Entry<T> = {at: number; value: T};
@@ -60,6 +66,7 @@ async function purgeExpiredOnce(): Promise<void> {
 export async function cached<T extends {kind: string}>(
   key: string,
   fetcher: () => Promise<T>,
+  ttlMs: number = CACHE_TTL_MS,
 ): Promise<T> {
   if (!enabled) {
     return fetcher();
@@ -74,7 +81,7 @@ export async function cached<T extends {kind: string}>(
       memory.set(key, disk);
     }
   }
-  if (entry && now - entry.at < CACHE_TTL_MS) {
+  if (entry && now - entry.at < ttlMs) {
     return entry.value;
   }
   const result = await fetcher();
@@ -96,6 +103,29 @@ export async function clearContentCache(): Promise<void> {
   memory.clear();
   try {
     const keys = (await AsyncStorage.getAllKeys()).filter(k => k.startsWith(PREFIX));
+    if (keys.length > 0) {
+      await AsyncStorage.multiRemove(keys);
+    }
+  } catch {
+    // Best effort.
+  }
+}
+
+/**
+ * Retire du cache les entrées dont la clé commence par l'un des préfixes
+ * (ex. « categoryTree:video ») : actualisation ciblée, sans vider le reste.
+ */
+export async function invalidateCache(prefixes: string[]): Promise<void> {
+  const match = (key: string) => prefixes.some(p => key.startsWith(p));
+  for (const key of [...memory.keys()]) {
+    if (match(key)) {
+      memory.delete(key);
+    }
+  }
+  try {
+    const keys = (await AsyncStorage.getAllKeys()).filter(
+      k => k.startsWith(PREFIX) && match(k.slice(PREFIX.length)),
+    );
     if (keys.length > 0) {
       await AsyncStorage.multiRemove(keys);
     }

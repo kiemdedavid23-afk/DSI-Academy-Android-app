@@ -1,5 +1,5 @@
 import {http} from '@core/network';
-import {cached} from '../../../cache/diskCache';
+import {CATEGORY_CACHE_TTL_MS, cached} from '../../../cache/diskCache';
 import {catchNet} from './common.api';
 import {failure} from './common.mapper';
 import type {ContentType} from './common.types';
@@ -144,7 +144,7 @@ export function fetchContentBySlug(type: ContentType, slug: string): Promise<Con
 }
 
 export function fetchCategories(type: ContentType): Promise<CategoriesResult> {
-  return cached(`categories:${type}`, () => fetchCategoriesRemote(type));
+  return cached(`categories:${type}`, () => fetchCategoriesRemote(type), CATEGORY_CACHE_TTL_MS);
 }
 
 /** GET /content/categories/tree?type= (Worker v1.2 ; 404 NOT_FOUND sur un v1). */
@@ -162,5 +162,5 @@ async function fetchCategoryTreeRemote(
 }
 
 export function fetchCategoryTree(type: ContentType): Promise<CategoryTreeResult> {
-  return cached(`categoryTree:${type}`, () => fetchCategoryTreeRemote(type));
+  return cached(`categoryTree:${type}`, () => fetchCategoryTreeRemote(type), CATEGORY_CACHE_TTL_MS);
 }

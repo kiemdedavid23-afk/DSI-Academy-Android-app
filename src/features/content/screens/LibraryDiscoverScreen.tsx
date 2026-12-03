@@ -6,7 +6,7 @@
  * Source site : LibraryPages.jsx / ContentLists.jsx. Ne parle qu'aux stores (R-LAY-5).
  */
 
-import React, {useCallback, useEffect, useMemo, useState, useSyncExternalStore} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore} from 'react';
 import {ActivityIndicator, FlatList, Pressable, ScrollView, View, StyleSheet} from 'react-native';
 import type {Content} from '@core/utils/contentDisplay';
 import {
@@ -31,9 +31,10 @@ import {ContentCard} from '../components/ContentCard';
 import {ContentFeatured} from '../components/ContentFeatured';
 import {ContentRail} from '../components/ContentRail';
 import {HouseBanner, type HouseSection} from '../components/HouseBanner';
-import {categoryChips, childrenOf, flattenNodes, pathTo} from '../logic/categoryTree';
+import {categoryChips, childrenOf, findNode, flattenNodes, pathTo} from '../logic/categoryTree';
 import {contentErrorKey} from '../logic/errorKey';
 import {isRecent} from '../logic/recent';
+import {refreshHouseCategories} from '../store/categoryRefresh';
 import {HOUSE_STORES, type DiscoverHouse} from '../store/houseStores';
 import {contentDetailStore} from '../store/detailStore';
 import {HOUSE_RAILS} from '../store/railsStore';
@@ -139,6 +140,24 @@ export function LibraryDiscoverScreen({
     [nameById],
   );
 
+  // Catégorie ouverte mais vide : la structure du téléphone est peut-être périmée
+  // (catégorie désactivée ou déplacée depuis). Une seule actualisation par catégorie ;
+  // si elle a disparu de l'arbre, retour à la liste des catégories.
+  const checkedEmpty = useRef<number | null>(null);
+  useEffect(() => {
+    const id = cat.categoryId;
+    if (id === null || searching || cat.status !== 'success' || items.length > 0 || checkedEmpty.current === id) {
+      return;
+    }
+    checkedEmpty.current = id;
+    refreshHouseCategories(house).then(() => {
+      const fresh = stores.tree.getState().data;
+      if (fresh && findNode(fresh, id) === null) {
+        stores.catalogue.setCategory(null);
+      }
+    });
+  }, [cat.categoryId, cat.status, items.length, searching, house, stores]);
+
   const open = useCallback(
     (item: Content) => {
       contentDetailStore.seed(item);
@@ -179,7 +198,7 @@ export function LibraryDiscoverScreen({
         <ErrorState
           message={t(contentErrorKey(rails.errorKind))}
           retryLabel={t('common.retry')}
-          onRetry={() => { railsStore.load({force: true}); }}
+          onRetry={() => { refreshHouseCategories(house); railsStore.load({force: true}); }}
           testID="library-error"
         />
       );
@@ -397,6 +416,7 @@ export function LibraryDiscoverScreen({
           if (searching) {
             stores.search.setQuery(text, cat.categoryId);
           } else {
+            refreshHouseCategories(house);
             stores.catalogue.load({force: true});
           }
         }}
