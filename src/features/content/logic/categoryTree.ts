@@ -72,6 +72,14 @@ export function categoryChips(tree: CategoryNode[], selectedId: number | null): 
 }
 
 /**
+ * Texte d'un chip : « Nom · N », N = contenus de la catégorie descendants compris
+ * (total_count du Worker, le même nombre que sous la carte d'Explorer).
+ */
+export function categoryChipLabel(name: string, count: number, showCount: boolean): string {
+  return showCount && count > 0 ? `${name} · ${count}` : name;
+}
+
+/**
  * Catégories des rangées de Découvrir : les catégories PRINCIPALES de l'arbre
  * (sous-arbres disjoints : aucun contenu ne peut figurer dans deux rangées),
  * classées par total_count (catégorie + descendants), les vides écartées.

@@ -3,6 +3,7 @@
 import React from 'react';
 import {Pressable, ScrollView, StyleSheet} from 'react-native';
 import type {Category} from '@core/utils/contentDisplay';
+import {categoryChipLabel} from '../logic/categoryTree';
 import {Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
 
@@ -10,12 +11,15 @@ export type CategoryChipsProps = {
   categories: Category[];
   selectedId: number | null;
   onSelect: (id: number | null) => void;
+  /** Affiche le nombre de contenus (descendants compris) après le nom. */
+  showCount?: boolean;
 };
 
 export function CategoryChips({
   categories,
   selectedId,
   onSelect,
+  showCount = false,
 }: CategoryChipsProps) {
   const {t} = useTranslation();
   const {colors, spacing, radii, touch} = useTheme();
@@ -48,7 +52,11 @@ export function CategoryChips({
       contentContainerStyle={styles.scrollView1}>
       {chip(null, t('app.catalogue.allCategories'), t('app.catalogue.allCategories'))}
       {categories.map(c =>
-        chip(c.id, c.name, t('app.catalogue.filterCategory', {name: c.name})),
+        chip(
+          c.id,
+          categoryChipLabel(c.name, c.count, showCount),
+          t('app.catalogue.filterCategory', {name: c.name}),
+        ),
       )}
     </ScrollView>
   );

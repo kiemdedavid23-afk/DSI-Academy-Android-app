@@ -270,6 +270,7 @@ export function LibraryDiscoverScreen({
               <CategoryChips
                 categories={categoryList}
                 selectedId={null}
+                showCount
                 onSelect={id => {
                   stores.catalogue.setCategory(id);
                   setSection('explore');
