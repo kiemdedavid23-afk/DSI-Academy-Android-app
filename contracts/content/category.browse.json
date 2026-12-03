@@ -1,0 +1,78 @@
+{
+  "category": {
+    "id": 1,
+    "name": "Mathématiques",
+    "slug": "mathematiques",
+    "type": "book",
+    "status": "active",
+    "parent_id": null,
+    "depth": 1,
+    "content_count": 2,
+    "total_count": 4,
+    "thumbnail_url": null,
+    "has_children": true
+  },
+  "path": [
+    {
+      "id": 1,
+      "name": "Mathématiques",
+      "slug": "mathematiques"
+    }
+  ],
+  "subcategories": [
+    {
+      "id": 3,
+      "name": "5e",
+      "slug": "5e",
+      "type": "book",
+      "status": "active",
+      "parent_id": 1,
+      "depth": 2,
+      "content_count": 1,
+      "total_count": 1,
+      "thumbnail_url": null,
+      "has_children": false
+    },
+    {
+      "id": 2,
+      "name": "6e",
+      "slug": "6e",
+      "type": "book",
+      "status": "active",
+      "parent_id": 1,
+      "depth": 2,
+      "content_count": 1,
+      "total_count": 1,
+      "thumbnail_url": null,
+      "has_children": false
+    }
+  ],
+  "items": [
+    {
+      "id": 4,
+      "uid": "<uid>",
+      "type": "book",
+      "slug": "geometrie",
+      "title": "Géométrie",
+      "description": null,
+      "language": "fr",
+      "category_id": 1,
+      "editorial_status": "published",
+      "moderation_status": "active",
+      "metadata": {},
+      "level": null,
+      "duration_seconds": null,
+      "view_count": 0,
+      "like_count": 0,
+      "thumbnail_url": null,
+      "created_at": 1800000024,
+      "updated_at": 1800000025,
+      "parts_count": 0
+    }
+  ],
+  "next_cursor": {
+    "cursor_created_at": 1800000024,
+    "cursor_id": 4
+  },
+  "max_depth": 8
+}

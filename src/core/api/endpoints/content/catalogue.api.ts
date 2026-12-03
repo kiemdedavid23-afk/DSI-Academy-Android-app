@@ -6,6 +6,7 @@ import type {ContentType} from './common.types';
 import {
   mapCatalogue,
   mapCategories,
+  mapCategoryBrowse,
   mapCategoryTree,
   mapContentDetail,
   mapSearch,
@@ -14,6 +15,8 @@ import type {
   CatalogueParams,
   CatalogueResult,
   CategoriesResult,
+  CategoryBrowseParams,
+  CategoryBrowseResult,
   CategoryTreeResult,
   ContentDetailResult,
   SearchParams,
@@ -163,4 +166,38 @@ async function fetchCategoryTreeRemote(
 
 export function fetchCategoryTree(type: ContentType): Promise<CategoryTreeResult> {
   return cached(`categoryTree:${type}`, () => fetchCategoryTreeRemote(type), CATEGORY_CACHE_TTL_MS);
+}
+
+/**
+ * GET /content/categories/:id/browse?limit=&language= : sous-catégories directes +
+ * contenus directs (première page) en UN appel. Les pages suivantes passent par
+ * fetchCatalogue avec exactCategory. Route absente d'un Worker plus ancien : 404 NOT_FOUND.
+ */
+async function fetchCategoryBrowseRemote(
+  params: CategoryBrowseParams,
+): Promise<CategoryBrowseResult> {
+  if (!Number.isInteger(params.categoryId) || params.categoryId <= 0) {
+    return failure('validation', null, 'INVALID_CATEGORY_ID');
+  }
+  try {
+    const response = await http
+      .service('content')
+      .get(`/content/categories/${params.categoryId}/browse`, {
+        auth: 'none',
+        query: {language: params.language, limit: params.limit},
+      });
+    return mapCategoryBrowse(response.status, response.body, response.bodyKind);
+  } catch (err) {
+    return catchNet(err);
+  }
+}
+
+export function fetchCategoryBrowse(
+  params: CategoryBrowseParams,
+): Promise<CategoryBrowseResult> {
+  return cached(
+    `browse:${params.type}:${params.categoryId}:${params.language ?? ''}:${params.limit ?? ''}`,
+    () => fetchCategoryBrowseRemote(params),
+    CATEGORY_CACHE_TTL_MS,
+  );
 }

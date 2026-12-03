@@ -9,7 +9,13 @@ import type {Content} from '../api/endpoints/content/common.types';
 // Types réexportés : les écrans et composants n'importent pas core/api (R-LAY-5).
 export type {Content, ContentErrorKind, ContentType} from '../api/endpoints/content/common.types';
 export type {ContentTreeNode} from '../api/endpoints/content/composition.types';
-export type {Category, CatalogueCursor, CategoryNode} from '../api/endpoints/content/catalogue.types';
+export type {
+  Category,
+  CatalogueCursor,
+  CategoryBrowse,
+  CategoryNode,
+  CategoryPathStep,
+} from '../api/endpoints/content/catalogue.types';
 export type {PartItem, NavigationNeighbor} from '../api/endpoints/content/parts.types';
 export type {Asset} from '../api/endpoints/content/assets.types';
 

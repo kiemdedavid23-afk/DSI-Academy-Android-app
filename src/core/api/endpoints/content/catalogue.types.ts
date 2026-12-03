@@ -80,3 +80,31 @@ export type CategoryNode = {
 export type CategoryTreeResult =
   | {kind: 'success'; items: CategoryNode[]; maxDepth: number}
   | ContentFailure;
+
+export type CategoryBrowseParams = {
+  type: ContentType;
+  categoryId: number;
+  language?: string;
+  limit?: number;
+};
+
+/** Étape du fil d'Ariane (de la catégorie principale jusqu'à la catégorie ouverte). */
+export type CategoryPathStep = {id: number; name: string; slug: string};
+
+/**
+ * GET /content/categories/:id/browse : la catégorie, ses sous-catégories directes
+ * (nœuds sans enfants imbriqués) et ses SEULS contenus directs, première page.
+ */
+export type CategoryBrowse = {
+  category: CategoryNode;
+  path: CategoryPathStep[];
+  subcategories: CategoryNode[];
+  items: Content[];
+  nextCursor: CatalogueCursor | null;
+  /** Éléments reçus mais écartés (non publiés ou modérés). */
+  hiddenCount: number;
+};
+
+export type CategoryBrowseResult =
+  | ({kind: 'success'} & CategoryBrowse)
+  | ContentFailure;

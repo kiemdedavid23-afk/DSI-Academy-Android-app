@@ -27,6 +27,7 @@ import {
 } from '@shared/houses/houseVisuals';
 import {CategoryChips} from '../components/CategoryChips';
 import {CategoryGrid} from '../components/CategoryGrid';
+import {CategoryRail} from '../components/CategoryRail';
 import {ContentCard} from '../components/ContentCard';
 import {ContentFeatured} from '../components/ContentFeatured';
 import {ContentRail} from '../components/ContentRail';
@@ -74,6 +75,12 @@ export function LibraryDiscoverScreen({
     stores.catalogue.subscribe,
     stores.catalogue.getState,
   );
+  const browse = useSyncExternalStore(
+    stores.browse.subscribe,
+    stores.browse.getState,
+  );
+  // Catégorie ouverte dans Explorer (null : liste des catégories principales).
+  const categoryId = browse.categoryId;
   const search = useSyncExternalStore(
     stores.search.subscribe,
     stores.search.getState,
@@ -110,21 +117,22 @@ export function LibraryDiscoverScreen({
   // Recherche différée : un appel par pause de saisie, jamais à chaque lettre.
   useEffect(() => {
     const id = setTimeout(
-      () => { stores.search.setQuery(text, cat.categoryId); },
+      () => { stores.search.setQuery(text, categoryId); },
       SEARCH_DEBOUNCE_MS,
     );
     return () => clearTimeout(id);
-  }, [stores, text, cat.categoryId]);
+  }, [stores, text, categoryId]);
 
   const searching = text.trim() !== '';
-  const list = searching ? search : cat;
+  // Catégorie ouverte : liste de la route de navigation (contenus DIRECTS seulement).
+  const list = searching ? search : categoryId !== null ? browse : cat;
   const items = list.items;
   const loading = list.status === 'loading' || list.status === 'idle';
   const treeNodes = useMemo(() => tree.data ?? [], [tree.data]);
   // Chips = chemin de la catégorie choisie + son niveau suivant (arbre du Worker).
   const categoryList = useMemo(
-    () => categoryChips(treeNodes, cat.categoryId),
-    [treeNodes, cat.categoryId],
+    () => categoryChips(treeNodes, categoryId),
+    [treeNodes, categoryId],
   );
   // Noms de TOUTES les catégories (y compris celles sans contenu direct).
   const nameById = useMemo(() => {
@@ -145,18 +153,34 @@ export function LibraryDiscoverScreen({
   // si elle a disparu de l'arbre, retour à la liste des catégories.
   const checkedEmpty = useRef<number | null>(null);
   useEffect(() => {
-    const id = cat.categoryId;
-    if (id === null || searching || cat.status !== 'success' || items.length > 0 || checkedEmpty.current === id) {
+    const id = categoryId;
+    if (
+      id === null ||
+      searching ||
+      browse.status !== 'success' ||
+      browse.items.length > 0 ||
+      browse.subcategories.length > 0 ||
+      checkedEmpty.current === id
+    ) {
       return;
     }
     checkedEmpty.current = id;
     refreshHouseCategories(house).then(() => {
       const fresh = stores.tree.getState().data;
       if (fresh && findNode(fresh, id) === null) {
-        stores.catalogue.setCategory(null);
+        stores.browse.open(null);
       }
     });
-  }, [cat.categoryId, cat.status, items.length, searching, house, stores]);
+  }, [categoryId, browse.status, browse.items.length, browse.subcategories.length, searching, house, stores]);
+
+  // Catégorie introuvable côté Worker (désactivée ou sans contenu publié depuis) :
+  // on actualise la structure, puis retour à la liste des catégories.
+  useEffect(() => {
+    if (categoryId === null || browse.status !== 'error' || browse.errorCode !== 'CATEGORY_NOT_FOUND') {
+      return;
+    }
+    refreshHouseCategories(house).then(() => { stores.browse.open(null); });
+  }, [categoryId, browse.status, browse.errorCode, house, stores]);
 
   const open = useCallback(
     (item: Content) => {
@@ -169,10 +193,12 @@ export function LibraryDiscoverScreen({
   const onEnd = useCallback(() => {
     if (searching) {
       stores.search.loadMore();
+    } else if (categoryId !== null) {
+      stores.browse.loadMore();
     } else {
       stores.catalogue.loadMore();
     }
-  }, [searching, stores.catalogue, stores.search]);
+  }, [searching, categoryId, stores.browse, stores.catalogue, stores.search]);
 
   const banner = (
     <HouseBanner
@@ -251,7 +277,7 @@ export function LibraryDiscoverScreen({
               categoryName={categoryName}
               onOpen={open}
               onSeeAll={() => {
-                stores.catalogue.setCategory(null);
+                stores.browse.open(null);
                 setBrowseAll(true);
                 setSection('explore');
               }}
@@ -272,7 +298,7 @@ export function LibraryDiscoverScreen({
                 selectedId={null}
                 showCount
                 onSelect={id => {
-                  stores.catalogue.setCategory(id);
+                  stores.browse.open(id);
                   setSection('explore');
                 }}
               />
@@ -288,7 +314,7 @@ export function LibraryDiscoverScreen({
               categoryName={categoryName}
               onOpen={open}
               onSeeAll={() => {
-                stores.catalogue.setCategory(r.categoryId);
+                stores.browse.open(r.categoryId);
                 setSection('explore');
               }}
               testID={`rail-category-${r.categoryId}`}
@@ -314,19 +340,27 @@ export function LibraryDiscoverScreen({
   const columns = wide ? 1 : 2;
 
   // Explorer : cartes de catégories (niveau racine), puis on descend de niveau en niveau.
-  const showCategories = !searching && !browseAll && cat.categoryId === null && treeNodes.length > 0;
-  const path = cat.categoryId !== null ? pathTo(treeNodes, cat.categoryId) : [];
-  const subCategories = !searching && cat.categoryId !== null ? childrenOf(treeNodes, cat.categoryId) : [];
+  const showCategories = !searching && !browseAll && categoryId === null && treeNodes.length > 0;
+  const path = categoryId !== null ? pathTo(treeNodes, categoryId) : [];
+  // Sous-catégories : celles de la route de navigation une fois reçues, l'arbre connu en attendant.
+  const subCategories =
+    !searching && categoryId !== null
+      ? browse.status === 'success'
+        ? browse.subcategories
+        : childrenOf(treeNodes, categoryId)
+      : [];
+  // Catégorie avec sous-catégories : cartes en haut, puis SES contenus directs en rangée séparée.
+  const subsMode = subCategories.length > 0;
   const parentName = path.length > 1 ? path[path.length - 2].name : t('content.allCategories');
   const goBack = () => {
     if (path.length > 1) {
-      stores.catalogue.setCategory(path[path.length - 2].id);
+      stores.browse.open(path[path.length - 2].id);
     } else {
-      stores.catalogue.setCategory(null);
+      stores.browse.open(null);
       setBrowseAll(false);
     }
   };
-  const selectCategory = (id: number) => { stores.catalogue.setCategory(id); };
+  const selectCategory = (id: number) => { stores.browse.open(id); };
 
   const header = (
     <View style={{gap: spacing.md, paddingBottom: spacing.md}}>
@@ -370,7 +404,7 @@ export function LibraryDiscoverScreen({
           </Pressable>
         </View>
       ) : null}
-      {!showCategories && (cat.categoryId !== null || (browseAll && !searching)) ? (
+      {!showCategories && (categoryId !== null || (browseAll && !searching)) ? (
         <View style={{gap: spacing.sm, paddingHorizontal: spacing.xl}}>
           <Pressable onPress={goBack} accessibilityRole="button" testID="explore-back">
             <Text variant="bodySmallStrong" color="secondary">
@@ -378,19 +412,43 @@ export function LibraryDiscoverScreen({
             </Text>
           </Pressable>
           <Text variant="subtitle" accessibilityRole="header">
-            {cat.categoryId !== null
-              ? path.map(n => n.name).join(' › ') || nameById.get(cat.categoryId) || ''
+            {categoryId !== null
+              ? path.map(n => n.name).join(' › ') || nameById.get(categoryId) || ''
               : t('content.allContents')}
           </Text>
         </View>
       ) : null}
-      {subCategories.length > 0 ? (
+      {subsMode ? (
         <View style={{gap: spacing.md}}>
           <Text variant="bodySmallStrong" color="secondary" style={{paddingHorizontal: spacing.xl}}>
             {t('content.subcategoriesTitle')}
           </Text>
-          <CategoryGrid categories={subCategories} houseId={house} columns={columns} onSelect={selectCategory} />
+          <CategoryRail categories={subCategories} houseId={house} onSelect={selectCategory} />
         </View>
+      ) : null}
+      {subsMode && browse.items.length > 0 ? (
+        <ContentRail
+          title={t('content.inCategoryTitle')}
+          houseId={house}
+          items={browse.items}
+          categoryName={categoryName}
+          onOpen={open}
+          onEndReached={onEnd}
+          loadingMore={browse.loadingMore}
+          inset={spacing.xl}
+          testID="category-direct-files"
+        />
+      ) : null}
+      {subsMode && browse.status === 'loading' && browse.items.length === 0 ? (
+        <LoadingState accessibilityLabel={t('content.loading')} />
+      ) : null}
+      {subsMode && browse.status === 'error' && categoryId !== null ? (
+        <ErrorState
+          message={t(contentErrorKey(browse.errorKind))}
+          retryLabel={t('common.retry')}
+          onRetry={() => { stores.browse.open(categoryId, {force: true}); }}
+          testID="library-error"
+        />
       ) : null}
       {searching && list.status === 'success' && items.length > 0 ? (
         <Text
@@ -404,7 +462,7 @@ export function LibraryDiscoverScreen({
   );
 
   let body: React.ReactNode = null;
-  if (showCategories) {
+  if (showCategories || subsMode) {
     body = null;
   } else if (loading && items.length === 0) {
     body = <LoadingState accessibilityLabel={t('content.loading')} />;
@@ -415,7 +473,10 @@ export function LibraryDiscoverScreen({
         retryLabel={t('common.retry')}
         onRetry={() => {
           if (searching) {
-            stores.search.setQuery(text, cat.categoryId);
+            stores.search.setQuery(text, categoryId);
+          } else if (categoryId !== null) {
+            refreshHouseCategories(house);
+            stores.browse.open(categoryId, {force: true});
           } else {
             refreshHouseCategories(house);
             stores.catalogue.load({force: true});
@@ -427,7 +488,7 @@ export function LibraryDiscoverScreen({
   } else if (items.length === 0) {
     const message = searching
       ? t('app.catalogue.noResults')
-      : cat.categoryId !== null
+      : categoryId !== null
       ? t('content.categoryEmpty')
       : house === 'audio'
       ? t('app.player.audioEmpty')
@@ -442,7 +503,7 @@ export function LibraryDiscoverScreen({
   return (
     <View style={[styles.view2, {backgroundColor: colors.bgApp}]} testID="screen-library">
       <FlatList
-        data={body || showCategories ? [] : items}
+        data={body || showCategories || subsMode ? [] : items}
         key={columns}
         numColumns={columns}
         keyExtractor={item => String(item.id)}
@@ -463,10 +524,10 @@ export function LibraryDiscoverScreen({
             />
           </View>
         )}
-        onEndReached={showCategories ? undefined : onEnd}
+        onEndReached={showCategories || subsMode ? undefined : onEnd}
         onEndReachedThreshold={0.4}
         ListFooterComponent={
-          list.loadingMore ? (
+          list.loadingMore && !subsMode ? (
             <ActivityIndicator
               color={colors.bluePrimary}
               accessibilityLabel={t('content.loading')}

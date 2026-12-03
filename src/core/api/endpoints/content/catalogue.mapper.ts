@@ -15,7 +15,9 @@ import type {
   CatalogueResult,
   CategoriesResult,
   Category,
+  CategoryBrowseResult,
   CategoryNode,
+  CategoryPathStep,
   CategoryTreeResult,
   ContentDetailResult,
   SearchResult,
@@ -208,4 +210,63 @@ export function mapCategoryTree(
     }
   });
   return {kind: 'success', items, maxDepth: asInt(r.max_depth) ?? 8};
+}
+
+function mapPath(raw: unknown): CategoryPathStep[] {
+  const steps: CategoryPathStep[] = [];
+  if (Array.isArray(raw)) {
+    raw.forEach(entry => {
+      const e = asRecord(entry);
+      const id = asInt(e?.id);
+      const name = asString(e?.name);
+      const slug = asString(e?.slug);
+      if (e && id !== null && name !== null && slug !== null) {
+        steps.push({id, name, slug});
+      }
+    });
+  }
+  return steps;
+}
+
+/**
+ * GET /content/categories/:id/browse → { category, path, subcategories, items,
+ * next_cursor }. Sous-catégories : jamais d'arbre imbriqué (children vide).
+ * Route absente (Worker plus ancien) : 404 NOT_FOUND, traité par le store ;
+ * catégorie introuvable : 404 CATEGORY_NOT_FOUND.
+ */
+export function mapCategoryBrowse(
+  status: number,
+  body: unknown,
+  bodyKind?: string,
+): CategoryBrowseResult {
+  const bad = checkResponse(status, body, bodyKind);
+  if (bad) {
+    return bad;
+  }
+  const r = asRecord(body);
+  if (!r || !Array.isArray(r.items) || !Array.isArray(r.subcategories)) {
+    return failure('invalidResponse', status, 'MISSING_ITEMS');
+  }
+  const budget = {left: TREE_MAX_NODES};
+  const category = mapCategoryNode(r.category, budget);
+  if (category === null) {
+    return failure('invalidResponse', status, 'INVALID_CATEGORY');
+  }
+  const subcategories: CategoryNode[] = [];
+  r.subcategories.forEach(entry => {
+    const node = mapCategoryNode(entry, budget);
+    if (node) {
+      subcategories.push(node);
+    }
+  });
+  const {items, hidden} = mapContentList(r.items);
+  return {
+    kind: 'success',
+    category,
+    path: mapPath(r.path),
+    subcategories,
+    items,
+    nextCursor: mapCursor(r.next_cursor),
+    hiddenCount: hidden,
+  };
 }

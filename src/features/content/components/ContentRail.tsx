@@ -1,7 +1,7 @@
 /** Rangée horizontale de cartes sous un titre de section (site : ContentRail). */
 
 import React from 'react';
-import {FlatList, Pressable, View, StyleSheet} from 'react-native';
+import {ActivityIndicator, FlatList, Pressable, View, StyleSheet} from 'react-native';
 import type {Content} from '@core/utils/contentDisplay';
 import {Icon, Text, useTheme} from '@shared/designsystem';
 import {useTranslation} from '@shared/i18n';
@@ -10,7 +10,7 @@ import {isRecent} from '../logic/recent';
 import {ContentCard} from './ContentCard';
 
 /** Largeur d'une carte dans la rangée, selon le format (site : --rail-w). */
-const RAIL_WIDTH = {book: 140, video: 250, course: 250, audio: 150} as const;
+export const RAIL_WIDTH = {book: 140, video: 250, course: 250, audio: 150} as const;
 
 export type ContentRailProps = {
   title: string;
@@ -20,6 +20,12 @@ export type ContentRailProps = {
   onOpen: (item: Content) => void;
   /** Lien « Voir tout → » à droite du titre (absent = pas de lien). */
   onSeeAll?: () => void;
+  /** Fin de rangée atteinte : demande la suite (curseur). Absent = rangée figée. */
+  onEndReached?: () => void;
+  /** Suite en cours de chargement : un indicateur s'affiche au bout de la rangée. */
+  loadingMore?: boolean;
+  /** Marge horizontale de la rangée (défaut 0 : pleine largeur, comme Découvrir). */
+  inset?: number;
   testID?: string;
 };
 
@@ -30,6 +36,9 @@ export function ContentRail({
   categoryName,
   onOpen,
   onSeeAll,
+  onEndReached,
+  loadingMore,
+  inset = 0,
   testID,
 }: ContentRailProps) {
   const {t} = useTranslation();
@@ -39,7 +48,7 @@ export function ContentRail({
   return (
     <View style={{gap: spacing.md}} testID={testID}>
       <View
-        style={styles.view1}>
+        style={[styles.view1, inset > 0 ? {paddingLeft: inset, paddingRight: inset} : null]}>
         <Text variant="subtitle" accessibilityRole="header" style={styles.text1}>
           {title}
         </Text>
@@ -61,8 +70,19 @@ export function ContentRail({
         data={items}
         keyExtractor={item => String(item.id)}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.flatList1}
+        contentContainerStyle={[styles.flatList1, {paddingHorizontal: inset}]}
         ItemSeparatorComponent={RailSeparator}
+        onEndReached={onEndReached}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={
+          loadingMore ? (
+            <ActivityIndicator
+              color={colors.bluePrimary}
+              accessibilityLabel={t('content.loading')}
+              style={{marginLeft: spacing.md}}
+            />
+          ) : undefined
+        }
         renderItem={({item}) => (
           <View style={{width}}>
             <ContentCard
