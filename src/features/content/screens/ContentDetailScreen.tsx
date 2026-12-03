@@ -29,6 +29,7 @@ import {contentErrorKey} from '../logic/errorKey';
 import type {ProgramModule} from '../logic/formationTree';
 import {isRecent} from '../logic/recent';
 import {contentDetailStore} from '../store/detailStore';
+import {contentBestAssetStore} from '../store/bestAssetStore';
 import {contentSimilarStore} from '../store/similarStore';
 
 /** Hauteur minimale du héros selon le format (site : .dsi-cd-hero). */
@@ -72,6 +73,11 @@ export function ContentDetailScreen({id, onRead, onOpenParts, onOpenModule, onOp
     contentSimilarStore.getState,
   );
 
+  const best = useSyncExternalStore(
+    contentBestAssetStore.subscribe,
+    contentBestAssetStore.getState,
+  );
+
   const [favorite, setFavorite] = useState(false);
   const [selected, setSelected] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -104,6 +110,7 @@ export function ContentDetailScreen({id, onRead, onOpenParts, onOpenModule, onOp
   useEffect(() => {
     if (loaded) {
       contentSimilarStore.load(loaded);
+      contentBestAssetStore.load(loaded);
     }
   }, [loaded]);
 
@@ -125,7 +132,9 @@ export function ContentDetailScreen({id, onRead, onOpenParts, onOpenModule, onOp
   const houseId = houseOfType(item.type);
   const visual = HOUSE_VISUALS[houseId];
   const author = contentAuthor(item);
-  const duration = formatDuration(item.durationSeconds);
+  // Fichier retenu par le Worker : sa durée complète celle de la fiche, sa qualité et sa langue deviennent des puces.
+  const asset = best.id === item.id ? best.asset : null;
+  const duration = formatDuration(item.durationSeconds ?? asset?.durationSeconds);
   const lk = levelKey(item.level);
   const description = item.description ?? '';
   const longText = description.length > LONG_TEXT;
@@ -142,6 +151,12 @@ export function ContentDetailScreen({id, onRead, onOpenParts, onOpenModule, onOp
   }
   if (duration) {
     chips.push(duration);
+  }
+  if (asset?.quality) {
+    chips.push(asset.quality.toUpperCase());
+  }
+  if (asset?.language && asset.language.toLowerCase() !== item.language.toLowerCase()) {
+    chips.push(asset.language.toUpperCase());
   }
   if (item.partsCount > 0) {
     chips.push(t('content.partsCount', {count: item.partsCount}));

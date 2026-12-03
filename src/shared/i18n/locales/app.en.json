@@ -124,6 +124,7 @@
       "percent": "{{percent}} %",
       "notStarted": "Not started",
       "completed": "Course completed",
+      "position": "Module {{index}} / {{total}}",
       "totalDuration": "Total duration: {{duration}}",
       "totalDurationApprox": "Total duration: at least {{duration}}",
       "empty": "This course has no modules yet.",

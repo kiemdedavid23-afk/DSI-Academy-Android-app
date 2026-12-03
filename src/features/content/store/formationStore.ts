@@ -5,7 +5,7 @@
  */
 
 import {fetchComponentTree} from '@core/api/endpoints/content/composition.api';
-import {fetchPartsTree} from '@core/api/endpoints/content/parts.api';
+import {fetchParts, fetchPartsTree} from '@core/api/endpoints/content/parts.api';
 import type {ContentErrorKind} from '@core/utils/contentDisplay';
 import {continueStore, progressStore, storeRegistry} from '@shared/store';
 import {flattenParts, flattenProgram, modulesOf, programDuration, summarize, type ProgramItem} from '../logic/formationTree';
@@ -70,7 +70,14 @@ export function createFormationStore() {
     store.replace({...INITIAL, id, title, house, status: 'loading'});
     // Worker v1.2 : le programme vient des parties de l'œuvre. Si le contenu
     // n'est pas une œuvre composée (ou Worker v1), repli sur les composants.
-    const parts = await fetchPartsTree(id);
+    let parts = await fetchPartsTree(id);
+    // Arbre en panne (serveur, réseau) : la liste des parties directes suffit pour afficher un programme.
+    if (
+      parts.kind === 'failure' &&
+      (parts.errorKind === 'server' || parts.errorKind === 'network' || parts.errorKind === 'unavailable')
+    ) {
+      parts = await fetchParts(id);
+    }
     if (mine !== generation) {
       return;
     }

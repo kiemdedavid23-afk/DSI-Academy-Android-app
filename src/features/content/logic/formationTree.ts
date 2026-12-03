@@ -4,7 +4,7 @@
  * demande la livraison avec l'id du MODULE, jamais celui de la formation.
  */
 
-import type {ContentTreeNode, PartItem} from '@core/utils/contentDisplay';
+import type {ContentTreeNode, NavigationNeighbor, PartItem} from '@core/utils/contentDisplay';
 
 export type ModuleType = 'book' | 'audio' | 'video';
 
@@ -180,4 +180,30 @@ export function neighbors(
     return {prev: null, next: null};
   }
   return {prev: modules[i - 1] ?? null, next: modules[i + 1] ?? null};
+}
+
+/**
+ * Voisin renvoyé par GET /content/:id/navigation → module du programme.
+ * Un voisin de type « training » (section) n'est pas lisible : rien.
+ */
+export function moduleFromNeighbor(n: NavigationNeighbor | null): ProgramModule | null {
+  if (!n || n.content.type === 'training') {
+    return null;
+  }
+  return {
+    kind: 'module',
+    key: `m${n.linkId}`,
+    contentId: n.content.id,
+    title: n.content.title,
+    type: n.content.type,
+    depth: 0,
+    durationSeconds: n.content.durationSeconds,
+  };
+}
+
+/** Rang du module (à partir de 1) et nombre de modules du programme ouvert ; null si absent. */
+export function positionOf(items: ProgramItem[], contentId: number): {index: number; total: number} | null {
+  const modules = modulesOf(items);
+  const i = modules.findIndex(m => m.contentId === contentId);
+  return i < 0 ? null : {index: i + 1, total: modules.length};
 }
